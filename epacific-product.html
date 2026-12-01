@@ -415,8 +415,10 @@
   /* 색상 칸: 사진을 크게, 이름은 사진 아래 (2026-09-05).
      색 한 칸은 SC·CA·합계 3줄을 rowspan 으로 차지해서 세로로 200px 가까이 비어 있었다.
      42px 짜리 썸네일을 옆에 붙여 놓으니 그 자리가 다 놀았고, 색을 눈으로 고르기엔 너무 작았다. */
-  .colcell{display:flex;flex-direction:column;align-items:stretch;gap:0;text-align:center;cursor:pointer;transition:background .12s}
-  .colcell:hover{background:var(--accent-soft)}
+  /* COLHOVER-1 (2026-12-01) - 칸 전체 hover 배경을 뺐다.
+     COVERLOCK-v1 이후 손님 화면에서는 이름을 눌러도 아무 일도 안 한다 - 하이라이트가 거짓 신호였다.
+     사진의 crosshair(zoom-in)와 .active-row 는 그대로 둔다. */
+  .colcell{display:flex;flex-direction:column;align-items:stretch;gap:0;text-align:center;cursor:default}
   /* flex-basis 를 0 으로 둬야 사진이 "제 원래 크기" 로 칸을 밀지 않는다.
      auto 로 두면 사진 크기 → 줄 높이 → 사진 크기 로 서로 밀어서 줄이 부푼다 */
   /* COLPAD-1 - 전에는 padding 이 0 이라 사진 요소(230x210)가 칸(200x183)보다 커서

@@ -592,6 +592,63 @@ window.PacificData = (function () {
     try{ return await r.json(); }
     catch(e){ _authErr={code:-1}; console.error('authGet bad JSON', path, e); return null; }
   }
+  /* ===== VIEWTRK-1 (2026-12-03) · 누가 무엇을 보고 있나 =================
+     보내고 잊는다 - 실패해도 손님 화면은 아무 일 없다.
+     ⚠⚠ `web_views` 는 **읽기가 직원 전용**이라 반드시 `Prefer: return=minimal` 로 보낸다.
+        안 붙이면 PostgREST 가 넣은 줄을 돌려주려다가 42501 로 **전부 거절**된다 (2026-12-03 실측).
+     ⚠ 거래처 번호는 **안 보낸다** - DB 트리거가 그 계정의 진짜 거래처를 직접 박는다.
+     ⚠ 직원이 본 것도 DB 가 조용히 버린다 (화면에서 따로 안 걸러도 된다). */
+  const WV_WINDOW_MS = 30 * 60 * 1000;
+  function _wvSid(){
+    try{
+      let s = sessionStorage.getItem('pacific_sid');
+      if(!s){ s = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+              sessionStorage.setItem('pacific_sid', s); }
+      return s;
+    }catch(e){ return null; }
+  }
+  /* 같은 것을 계속 보아도 30분에 한 번만 적는다 - 안 그러면 스크롤마다 쌓여 표가 못 쓰게 된다 */
+  function _wvSeen(key){
+    try{
+      const raw = sessionStorage.getItem('pacific_wv');
+      const m = raw ? JSON.parse(raw) : {};
+      const now = Date.now();
+      Object.keys(m).forEach(function(k){ if(now - m[k] > WV_WINDOW_MS) delete m[k]; });
+      if(m[key] && (now - m[key]) < WV_WINDOW_MS) return true;
+      m[key] = now;
+      sessionStorage.setItem('pacific_wv', JSON.stringify(m));
+      return false;
+    }catch(e){ return false; }
+  }
+  function _track(kind, styleNo, opts){
+    try{
+      if(SOURCE !== 'supabase') return false;
+      if(['view','color','cart'].indexOf(kind) < 0) return false;
+      const ss = _sess();
+      if(!ss || !ss.token || !ss.userId) return false;      /* 로그인 안 했으면 안 보낸다 */
+      const st = String(styleNo == null ? '' : styleNo).trim();
+      if(!st) return false;
+      const o = opts || {};
+      const color = o.color ? String(o.color) : null;
+      /* cart 는 늘 보낸다 (수량이 바뀔다). view·color 만 30분에 한 번 */
+      if(kind !== 'cart' && _wvSeen(kind + '|' + st + '|' + (color || ''))) return false;
+      const row = {
+        user_id: ss.userId, kind: kind, style_number: st, color: color,
+        size: o.size ? String(o.size) : null,
+        qty: (o.qty != null && isFinite(Number(o.qty))) ? Math.round(Number(o.qty)) : null,
+        source: o.source ? String(o.source) : null,
+        session_id: _wvSid()
+      };
+      fetch(SUPABASE_URL + '/rest/v1/web_views', {
+        method: 'POST', keepalive: true,
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + ss.token,
+                   'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify([row])
+      }).catch(function(){});
+      return true;
+    }catch(e){ return false; }
+  }
+
   let _myCustomerId; // undefined=아직 안 봄, null=없음
   async function _customerId(){
     if(_myCustomerId!==undefined) return _myCustomerId;
@@ -792,6 +849,8 @@ window.PacificData = (function () {
     getPricing: function(styleNo, category){ return _pricing(styleNo, category); },
     priceOf: function(P, color, size){ return _priceOf(P, color, size); },
     casePerFor: function(styleNo){ return casePerFor(styleNo); },
+    /* VIEWTRK-1 - 보내고 잊는다. 돌려주는 값은 「보냈나」 뿐이다 */
+    track: function(kind, styleNo, opts){ return _track(kind, styleNo, opts); },
     listPrice: function(P, size){ return _listPrice(P, size); },
     config: {
       sizeOrder: SIZE_ORDER, casePer: CASE_PER,

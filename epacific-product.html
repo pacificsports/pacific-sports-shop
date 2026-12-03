@@ -2677,6 +2677,15 @@
       if(ex) ex.qty+=n.qty; else cart.push(n);
     });
     cartSet(cart); refreshCartBadge();
+    /* VIEWTRK-1 - 담았다 (색마다 한 줄, 수량은 합친다). 샀는지는 web_orders 가 안다 */
+    try{
+      const _per={};
+      items.forEach(function(n){ _per[n.color]=(_per[n.color]||0)+n.qty; });
+      Object.keys(_per).forEach(function(cl){
+        if(window.PacificData && PacificData.track)
+          PacificData.track('cart', currentStyle, { color: cl, qty: _per[cl], source: 'product' });
+      });
+    }catch(e){}
     const colorCount=colorSet.size;
     let whTxt=[]; if(scPcs>0) whTxt.push('SC '+scPcs); if(caPcs>0) whTxt.push('CA '+caPcs);
     toast.innerHTML=`✓ ${total} pcs · ${colorCount} color${colorCount>1?'s':''} · ${whTxt.join(' + ')} — <a href="epacific-cart.html" style="color:#fff;text-decoration:underline">Review order →</a>`;
@@ -3472,6 +3481,24 @@ const ORDER_PAGE_SCROLL = true;
       }catch(e){}
     }catch(e){ if(_oldJump) _oldJump(name); }
   };
+
+  /* ══════ VIEWTRK-1 (2026-12-03) · 보고 있는 것을 적는다 ══════
+     화면은 한 픽셀도 안 바뀐다. 보내고 잊는다 - 실패해도 손님은 모른다.
+     ⚠ 적는 곳은 PacificData.track 한 군데다 (두 군데 적으면 반드시 어긋난다). */
+  (function(){
+    function _trk(kind, opts){
+      try{ if(window.PacificData && PacificData.track) PacificData.track(kind, currentStyle, opts || {}); }
+      catch(e){}
+    }
+    /* ① 이 상품을 열었다 - 값이 다 들어온 뒤에 한 번 */
+    setTimeout(function(){ _trk('view', { source: 'product' }); }, 1500);
+    /* ② 색을 골랐다 - 색칩도 검색도 모두 jumpTo 를 지나간다 */
+    var _jt = window.jumpTo;
+    window.jumpTo = function(name){
+      _trk('color', { color: name, source: 'product' });
+      return _jt.apply(this, arguments);
+    };
+  })();
 })();
 </script>
 </body>

@@ -161,12 +161,13 @@
   .brk-toggle{font-size:11px;margin-top:4px;cursor:pointer;color:var(--faint);user-select:none}
   .brk-toggle.on{color:var(--accent,#6b7b5e);font-weight:600}
   .gap-toggle{font-size:11px;margin-top:2px;cursor:pointer;color:var(--faint);user-select:none}
-  /* SALE-2 - 카드 왼쪽 위, 눈에 확 띄게 */
-  .sale-tag{position:absolute;left:10px;top:10px;background:#c62828;color:#fff;font-size:13px;
-    font-weight:800;letter-spacing:.1em;padding:5px 12px;border-radius:4px;z-index:6;
-    box-shadow:0 2px 6px rgba(0,0,0,.22);text-transform:uppercase}
-  /* 직원 Edit 중에는 위 칸을 show/hide 띠가 쓴다 - 그만큼 내려 준다 */
-  .card.editable .sale-tag{top:44px}
+  /* SALE-3 - 왼쪽 위 모서리 리본. .thumb 가 overflow:hidden 이라 모서리에서 잘린다. */
+  .sale-tag{position:absolute;left:-34px;top:15px;width:140px;text-align:center;
+    transform:rotate(-45deg);background:#c62828;color:#fff;font-size:12px;font-weight:800;
+    letter-spacing:.12em;padding:6px 0;z-index:6;box-shadow:0 1px 5px rgba(0,0,0,.28);
+    text-transform:uppercase;pointer-events:none}
+  /* 직원 Edit 중에는 위 칸을 show/hide 띠가 쓴다 - 리본을 그 밑으로 내린다 */
+  .card.editable .sale-tag{top:58px}
   .clr-toggle{font-size:11px;margin-top:2px;cursor:pointer;color:var(--faint);user-select:none}
   .clr-toggle.on{color:#c62828;font-weight:600}
   .sale-toggle{font-size:11px;margin-top:2px;cursor:pointer;color:var(--faint);user-select:none}

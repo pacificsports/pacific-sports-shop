@@ -1170,12 +1170,14 @@
          ⭐ 계약가가 없는 거래처도 이 줄을 본다. style_prices 값이 **그 거래처의 가격**이 맞다
             (실측 2026-10-22: 거래처 44곳 중 25곳이 계약가 없이 정가를 낸다).
          ⚠ 세일 줄 긋기(pwas)는 그대로 둔다 - 그건 자기 정가 대비라 진짜 former price 다. */
-      /* SALE-4 - 세일 물건이면 이름과 빛깔을 바꾼다.
-         [stated] 하윤: "sale에 들어가있는 아이템은 your account price가 아니라 your sale price 로
-         나오게 하고 칼라도 빨간색으로". 판정은 셋 중 하나면 참이다:
-          \u2460 Sale 탭에 있다  \u2461 SALE 스티커를 켰다  \u2462 웹 세일가가 지금 살아 있다
-         \u2460\u2461 이 필요한 까닭: 값을 깎아 준 곳이 **거래처 티어 가격표**이면 onSale 이 거짓이다. */
-      const saleNow = !!(isClearance || isSaleTag || mine.onSale);
+      /* SALE-6 - **값이 실제로 깎였을 때만** Sale Price 라고 적는다.
+         [stated] 하윤 2026-12-07: Sale 탭에 있기만 해도 Sale Price 라고 적히던 것을 고친다.
+         \u26a0 Sale 탭에 넣는 것과 값을 깎는 것은 다른 일이다. 안 깎인 값에 Sale 딱지를 붙이면
+            손님이 눌러 보고 제값이면 다음부터 그 글자를 안 믿는다.
+         \u2b50 리본은 그대로 깃발(Sale 탭/스티커)이 켠다 - 리본은 「없어진다」를 말하는 것이고
+            이 줄은 「지금 깎였다」를 말하는 것이라 서로 다른 말이다.
+         \u2b50 onSale 은 Web Price 의 % 세일이 그 거래처 **자기 값**을 깎았을 때 참이 된다. */
+      const saleNow = !!mine.onSale;
       html='<div class="prow pmine'+(saleNow?' psale':'')+'">'
          + (saleNow ? 'Your Sale Price : ' : 'Your Account Price : ')
          + _pbMoney(mine)+_pbSaleNote(mine)+'</div>';

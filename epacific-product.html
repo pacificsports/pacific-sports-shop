@@ -1178,14 +1178,15 @@
          ⭐ 계약가가 없는 거래처도 이 줄을 본다. style_prices 값이 **그 거래처의 가격**이 맞다
             (실측 2026-10-22: 거래처 44곳 중 25곳이 계약가 없이 정가를 낸다).
          ⚠ 세일 줄 긋기(pwas)는 그대로 둔다 - 그건 자기 정가 대비라 진짜 former price 다. */
-      /* SALE-6 - **값이 실제로 깎였을 때만** Sale Price 라고 적는다.
-         [stated] 하윤 2026-12-07: Sale 탭에 있기만 해도 Sale Price 라고 적히던 것을 고친다.
-         \u26a0 Sale 탭에 넣는 것과 값을 깎는 것은 다른 일이다. 안 깎인 값에 Sale 딱지를 붙이면
-            손님이 눌러 보고 제값이면 다음부터 그 글자를 안 믿는다.
-         \u2b50 리본은 그대로 깃발(Sale 탭/스티커)이 켠다 - 리본은 「없어진다」를 말하는 것이고
-            이 줄은 「지금 깎였다」를 말하는 것이라 서로 다른 말이다.
-         \u2b50 onSale 은 Web Price 의 % 세일이 그 거래처 **자기 값**을 깎았을 때 참이 된다. */
-      const saleNow = !!mine.onSale;
+      /* SALE-8 - [stated] 하윤 2026-12-07 이 정한 집 규칙:
+          \u2460 Sale 탭에 옮기는 스타일은 **티어 가격 자체를 세일 가격으로** 넣는다
+             (단종품이라 돌아갈 원래 값이 없다. 웹이든 PO든 같은 값이 나와야 한다).
+          \u2461 그러니 Sale 탭/스티커가 켜져 있으면 그 값이 곧 세일가다 - Your Sale Price 라고 적는다.
+          \u2462 거기서 **더** 깎을 때만 Web Price 에 % 를 건다. 그때 onSale 이 참이 되고
+             `Was $2.80` 취소선이 **지금 티어가 대비**로 나온다 - 진짜 former price 다.
+         \u26a0 SALE-6 에서 이 조건을 뺐다가 되돌렸다. 그때는 티어 가격이 아직 제 값이라
+            안 깎인 값에 Sale 딱지가 붙었기 때문이고, \u2460 이 정해지면서 그 문제가 사라졌다. */
+      const saleNow = !!(isClearance || isSaleTag || mine.onSale);
       html='<div class="prow pmine'+(saleNow?' psale':'')+'">'
          + (saleNow ? 'Your Sale Price : ' : 'Your Account Price : ')
          + _pbMoney(mine)+_pbSaleNote(mine)+'</div>';

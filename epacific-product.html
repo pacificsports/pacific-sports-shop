@@ -169,9 +169,10 @@
   .pblock{display:none;margin:0 0 22px}
   .pblock .prow{line-height:1.65}
   .pblock .pstd{font-size:13px;color:#a8a8a0}
-  .pblock .pmine{font-size:16px;font-weight:700;color:var(--accent)}
-  /* SALE-4 - 세일 물건은 빨강 */
-  .pblock .pmine.psale{color:#c62828}
+  /* SALE-5 - 가격 줄을 키웠다 ([stated] "너무 작아서 잘 안 보일듯해") */
+  .pblock .pmine{font-size:20px;font-weight:700;color:var(--accent);line-height:1.45}
+  /* SALE-4/5 - 세일 물건은 빨강, 그리고 한 치수 더 크게 */
+  .pblock .pmine.psale{color:#c62828;font-size:24px;font-weight:800}
   .pblock .pcall{font-size:14px;color:var(--soft-ink)}
   .pblock .pwas{color:var(--faint);text-decoration:line-through;font-weight:400;margin-right:4px}
   /* 🏷 좁게 걸린 세일 한 줄 — "Artichoke XS on sale until 10/1/2026"
@@ -543,11 +544,11 @@
   .subhint:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
   /* CLEARANCE-1 - 단종·사이즈 깨진 스타일 메뉴 */
   nav.main .nav-item a.nav-clr{color:#b04a3a}
-  /* SALE-2 */
-  /* SALESTICK-1 */
-  .sale-chip{display:inline-block;background:#c62828;color:#fff;font-size:12px;font-weight:800;
-    letter-spacing:.1em;padding:3px 10px;border-radius:4px;vertical-align:3px;margin-left:8px;
-    box-shadow:0 2px 6px rgba(0,0,0,.22)}
+  /* SALE-5 - 사진 왼쪽 위 모서리 리본 (목록 카드와 같은 모양, 사진이 크니 한 치수 크게) */
+  .sale-ribbon{position:absolute;left:-46px;top:28px;width:190px;text-align:center;
+    transform:rotate(-45deg);background:#c62828;color:#fff;font-size:15px;font-weight:800;
+    letter-spacing:.14em;padding:8px 0;z-index:6;box-shadow:0 1px 6px rgba(0,0,0,.28);
+    text-transform:uppercase;pointer-events:none}
 </style>
 </head>
 <body>
@@ -2918,9 +2919,18 @@
         : (_desc ? '<span style="color:var(--soft-ink)">' + _escS(_desc) + '</span>'
                  : ('Style #' + _escS(STYLE)));
       /* CLEARANCE-1 - 이름 옆에 딱지 하나. 손님이 「다시 안 들어온다」를 알고 사야 한다. */
-      /* SALE-2 - 딱지는 하나다. Sale 탭에 있거나 스티커를 켰거나 둘 중 하나면 붙는다.
-         값은 그 거래처 가격표가 말한다 - 여기서는 「싸다」만 말한다. */
-      if(sn && (isClearance || isSaleTag)) sn.innerHTML += ' <span class="sale-chip">SALE</span>';
+      /* SALE-5 - [stated] 하윤: "저 세일 적어 놓은거 없애도 사진에 똑같이 sale ribbon을 다는건"
+         이름 옆 딱지를 떼고 **사진 왼쪽 위 모서리에 리본**을 단다 (목록 카드와 같은 모양).
+         .main-img 가 position:relative + overflow:hidden 이라 모서리에서 잘린다. */
+      if(isClearance || isSaleTag){
+        const mi = document.querySelector('.main-img');
+        if(mi && !mi.querySelector('.sale-ribbon')){
+          const rb = document.createElement('div');
+          rb.className = 'sale-ribbon';
+          rb.textContent = 'SALE';
+          mi.appendChild(rb);
+        }
+      }
       const cr=document.getElementById('pCrumb'); if(cr) cr.textContent='Style #'+STYLE;
       // 빵부스러기 중간 단계도 카테고리에 맞게 (Men's/Kids, Short Sleeve/Long Sleeve/Tank Top 등)
       (function(){

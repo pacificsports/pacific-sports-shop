@@ -161,6 +161,11 @@
   .brk-toggle{font-size:11px;margin-top:4px;cursor:pointer;color:var(--faint);user-select:none}
   .brk-toggle.on{color:var(--accent,#6b7b5e);font-weight:600}
   .gap-toggle{font-size:11px;margin-top:2px;cursor:pointer;color:var(--faint);user-select:none}
+  /* CLEARANCE-1 */
+  .clr-tag{position:absolute;left:8px;bottom:8px;background:#b04a3a;color:#fff;font-size:10px;
+    font-weight:700;letter-spacing:.08em;padding:3px 7px;border-radius:5px;z-index:4}
+  .clr-toggle{font-size:11px;margin-top:2px;cursor:pointer;color:var(--faint);user-select:none}
+  .clr-toggle.on{color:#b04a3a;font-weight:600}
   /* GAPFREE-1 (2026-11-18) - 빈 칸을 「아무거나 올려놓는 자리」로.
      [stated] 하윤: "우리가 원하는거 그냥 다 넣을수있게 근데 자유 자재로 자리 배정하고
               font바꾸고 사이즈 수정할수있게"
@@ -230,6 +235,8 @@
   /* FOOTERPAGES-1 - Customer Service 칸이 하나 늘어서 넷 -> 다섯이 됐다 */
   .f-in{grid-template-columns:1.45fr repeat(4,1fr);gap:36px}
 @media(max-width:1000px){ .f-in{grid-template-columns:1fr 1fr;gap:30px} }
+  /* CLEARANCE-1 - 단종·사이즈 깨진 스타일 메뉴 */
+  nav.main .nav-item a.nav-clr{color:#b04a3a}
 </style>
 </head>
 <body>
@@ -253,6 +260,7 @@
         <div class="mega"><div><h4>Fabric</h4><a href="epacific-category.html?fabric=cotton">100% Cotton</a><a href="epacific-category.html?fabric=cvc">60/40 CVC Blend</a><a href="epacific-category.html?fabric=tri">Tri-Blend</a><a href="epacific-category.html?fabric=htr">Heather</a><a href="epacific-category.html?fabric=pfd">PFD</a><a href="epacific-category.html?fabric=perf">Athletic</a></div><div><h4>Featured</h4><a href="epacific-category.html">All Styles</a><a href="epacific-shopbycolor.html">Shop by Color</a></div></div>
       </div>
       <div class="nav-item"><a href="epacific-shopbycolor.html">Shop by Color</a></div>
+      <div class="nav-item"><a href="epacific-category.html?clearance=1" class="nav-clr">Clearance</a></div>
     </nav>
     <div class="h-icons">
       <button id="searchBtn">Search</button>
@@ -370,6 +378,12 @@
   const _SBcfg=window.PACIFIC_CONFIG||{};
   const RANK_KEY='__RANK__';             // color_names 안 예약 키에 진열 순서(rank) 저장 (별도 컬럼 불필요)
   const BRK_KEY='__ROWBRK__';            // 이 스타일부터 새 줄에서 시작 (ROWBRK-1)
+  /* CLEARANCE-1 - 세일로 옮긴 스타일. RANK/ROWBRK 와 같은 자리(color_names 예약 키)다. */
+  const CLR_KEY=(window.PacificData&&PacificData.CLEAR_KEY)||'__CLEAR__';
+  let clearSet=new Set();                // Clearance 로 옮긴 스타일 번호
+  let clearOn=false;                     // 지금 화면이 Clearance 목록인가
+  /* 세는 곳도 그리는 곳과 같아야 한다 - Clearance 로 옮긴 것은 다른 숫자에 안 들어간다 */
+  function shopStyles(){ return clearSet.size ? allStyles.filter(s=>!clearSet.has(String(s.no))) : allStyles; }
   let brkSet=new Set();                  // 새 줄에서 시작하는 스타일 번호
   const GAP_KEY='__GAP__';               // 이 스타일 앞에 둘 빈 칸 수 (GAPCELL-1)
   const GAP_MAX=2;                       // 3칸짜리 줄이라 2개까지만 - 3개면 그냥 새 줄이다
@@ -490,6 +504,7 @@
         if(Array.isArray(x.hidden_colors)&&x.hidden_colors.length) styleHiddenColors[no]=x.hidden_colors.map(c=>String(c).toUpperCase());
         const rk=cn[RANK_KEY]; if(typeof rk==='number') rankMap[no]=rk;
         if(cn[BRK_KEY]===true) brkSet.add(no);
+        if(cn[CLR_KEY]===true) clearSet.add(no);      /* CLEARANCE-1 */
         const gp=cn[GAP_KEY]; if(typeof gp==='number' && gp>0) gapMap[no]=Math.min(GAP_MAX, Math.round(gp));
         const gt=cn[GAPTXT_KEY]; if(Array.isArray(gt)) gapTxt[no]=gt.map(x=>String(x==null?'':x));
         const gb=cn[GAPBOX_KEY]; if(Array.isArray(gb)) gapBox[no]=gb.map(a=>Array.isArray(a)?a.map(gfNorm):[]);
@@ -683,6 +698,18 @@
     const okb=await saveGapBox(no, gapBox[no]||[]);
     if(!okb){ alert('Could not save.'); }
   }
+  /* CLEARANCE-1 - 깃발 저장. 여럿이 같이 쓰는 jsonb 한 줄이라 통째로 덮지 않는다. */
+  async function saveClearance(styleNo, on){
+    const tk=(()=>{try{return (JSON.parse(localStorage.getItem('pacific_user')||'null')||{}).token;}catch(e){return null;}})();
+    if(!tk){ alert('Session expired. Please log in again.'); return false; }
+    const no=String(styleNo); const cn=Object.assign({}, colorNamesMap[no]||{});
+    if(on) cn[CLR_KEY]=true; else delete cn[CLR_KEY];
+    colorNamesMap[no]=cn;
+    const H={apikey:_SBcfg.SUPABASE_ANON_KEY,Authorization:'Bearer '+tk,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'};
+    const r=await fetch(_SBcfg.SUPABASE_URL+'/rest/v1/style_settings',
+      {method:'POST',headers:H,body:JSON.stringify({style_number:no,color_names:cn,updated_at:new Date().toISOString()})});
+    return r.ok;
+  }
   // 스타일 숨김 저장
   async function saveStyleHidden(styleNo, hidden){
     const tk=(()=>{try{return (JSON.parse(localStorage.getItem('pacific_user')||'null')||{}).token;}catch(e){return null;}})();
@@ -732,7 +759,9 @@
 
   function renderGrid(){
     let list;
-    if(groupKey && GROUPS[groupKey]){
+    /* CLEARANCE-1 - Clearance 목록은 깃발이 꽂힌 것만 */
+    if(clearOn){ list = allStyles.filter(s=>clearSet.has(String(s.no))); }
+    else if(groupKey && GROUPS[groupKey]){
       /* KIDSLS-1 - 묶음이 켜져 있으면 그 카테고리들만 */
       const _cs=GROUPS[groupKey].cats;
       list = allStyles.filter(s=>_cs.indexOf(String(s.cat||''))>=0); }
@@ -741,11 +770,14 @@
          빈 목록이 돼버렸다 — 카테고리(Adult Performance)에는 남아 있으므로 거기서 잡는다. */
       list = allStyles.filter(s=>re.test(String(s.desc||'')+' '+String(s.cat||''))); }
     else { list = activeCat==='All' ? allStyles : allStyles.filter(s=>s.cat===activeCat); }
+    /* CLEARANCE-1 - 옮긴 것은 다른 어느 목록에도 안 나온다 (단종품이 신상 옆에 서면 안 된다) */
+    if(!clearOn && clearSet.size) list = list.filter(s=>!clearSet.has(String(s.no)));
     if(yarnKey) list = list.filter(s=>yarnRe(yarnKey).test(String(s.desc||'')));
     // 손님(또는 Edit 꺼짐)에겐 숨긴 스타일 제외. 직원 Edit 모드면 전부 표시(숨긴 건 흐리게)
     if(!(isStaff && editOn)) list = list.filter(s=>!hiddenStyles.has(String(s.no)));
     grid.innerHTML='';
-    if(!list.length){ grid.innerHTML='<div style="grid-column:1/-1;padding:40px;color:var(--faint)">No styles in this category.</div>'; return; }
+    if(!list.length){ grid.innerHTML='<div style="grid-column:1/-1;padding:40px;color:var(--faint)">'
+      + (clearOn ? 'Nothing is on clearance right now.' : 'No styles in this category.') + '</div>'; return; }
     lastRenderList = list;
     list.forEach((p,idx)=>{
       const no=String(p.no);
@@ -959,6 +991,11 @@
       const brkBtn = editing
         ? `<div class="brk-toggle${brkOn?' on':''}" data-brk="${no}" title="${brkOn?'지금 이 스타일부터 새 줄에서 시작합니다 — 누르면 풀립니다':'누르면 이 스타일부터 새 줄에서 시작합니다'}">${brkOn?'↵ 새 줄에서 시작 — 누르면 해제':'↵ 여기서 새 줄'}</div>`
         : '';
+      /* CLEARANCE-1 */
+      const clrOnCard = clearSet.has(no);
+      const clrBtn = editing
+        ? `<div class="clr-toggle${clrOnCard?' on':''}" data-clr="${no}" title="${clrOnCard?'Clearance 에 있습니다 \u2014 누르면 원래 카테고리로 돌아갑니다':'누르면 이 스타일을 Clearance 로 옮깁니다'}">${clrOnCard?'\u2691 Clearance \u2014 누르면 되돌리기':'\u2691 Clearance 로 옮기기'}</div>`
+        : '';
       const gapBtn = editing
         ? `<div class="gap-toggle" data-gap="${no}" title="누를 때마다 앞에 빈 칸이 하나씩 늘어난다 (최대 ${GAP_MAX})">${gapN?('▫ 앞칸 '+gapN+((gapTxt[no]||[]).some(t=>String(t||'').trim())?' (글자 있음)':'')):'▫ 앞에 빈 칸'}</div>`
         : '';
@@ -968,6 +1005,7 @@
           <div class="quick">View &amp; order →</div>
           ${favOn ? '<button class="fav-star on" type="button" data-fav="'+no+'" title="Saved — click to remove">\u2605</button>'
                   : '<button class="fav-star" type="button" data-fav="'+no+'" title="Save to My Styles">\u2606</button>'}
+          ${clrOnCard ? '<div class="clr-tag">CLEARANCE</div>' : ''}
           ${editBadge}
         </div>
         <div class="style-no">${no}</div>
@@ -978,6 +1016,7 @@
         ${dragHint}
         ${brkBtn}
         ${gapBtn}
+        ${clrBtn}
       `;
       const _st=card.querySelector('.fav-star');
       if(_st){
@@ -1003,6 +1042,20 @@
           renderGrid();
           const okg=await saveGap(no,next);
           if(!okg){ alert('Could not save.'); }
+        });
+        /* CLEARANCE-1 - 옮기기 / 되돌리기 */
+        const ct=card.querySelector('.clr-toggle');
+        if(ct) ct.addEventListener('click',async(e)=>{
+          e.stopPropagation();
+          const willOn=!clearSet.has(no);
+          if(willOn) clearSet.add(no); else clearSet.delete(no);
+          buildCategoryFilter(); renderGrid();
+          const okc=await saveClearance(no,willOn);
+          if(!okc){
+            if(willOn) clearSet.delete(no); else clearSet.add(no);
+            buildCategoryFilter(); renderGrid();
+            alert('Could not save.');
+          }
         });
         const bt=card.querySelector('.brk-toggle');
         if(bt) bt.addEventListener('click',async(e)=>{
@@ -1035,7 +1088,7 @@
         card.addEventListener('dragleave',()=>card.classList.remove('drag-over-top','drag-over-bottom'));
         card.addEventListener('drop',async e=>{ e.preventDefault(); const after=card._after; card.classList.remove('drag-over-top','drag-over-bottom'); if(!dragNo||dragNo===no)return; await handleReorder(dragNo,no,after?'after':'before'); });
       }
-      card.addEventListener('click',(e)=>{ if(editing && (e.target.closest('.hide-toggle')||e.target.closest('.brk-toggle')||e.target.closest('.gap-toggle')))return; location.href='epacific-product.html?style='+encodeURIComponent(no); });
+      card.addEventListener('click',(e)=>{ if(editing && (e.target.closest('.hide-toggle')||e.target.closest('.brk-toggle')||e.target.closest('.gap-toggle')||e.target.closest('.clr-toggle')))return; location.href='epacific-product.html?style='+encodeURIComponent(no); });
       grid.appendChild(card);
     });
     const cnt=document.getElementById('resultCount');
@@ -1045,7 +1098,28 @@
   // 사이드 카테고리 필터를 IMS 카테고리로 동적 생성
   /* 화면에 쓰는 카테고리 이름. 저장된 값은 'Adult Performance' 그대로 두고
      보이는 글자만 Athletic 로 바꾼다 — 배송무게표·재고가 카테고리 값으로 물려 있다 */
-  function catLabel(c){ return String(c||'').replace(/Performance/i,'Athletic'); }
+  function catLabel(c){
+    if(c===CLR_KEY) return 'Clearance';                /* CLEARANCE-1 */
+    return String(c||'').replace(/Performance/i,'Athletic');
+  }
+  /* CLEARANCE-1 - 제목줄. 끄면 원래 글로 돌아간다. */
+  let _hdOrig=null;
+  function clrHead(){
+    const h1=document.querySelector('h1.rise');
+    const cr=document.querySelector('.crumb');
+    const sub=document.querySelector('h1.rise + p.rise');
+    if(!_hdOrig) _hdOrig={ h1:h1?h1.textContent:'', cr:cr?cr.innerHTML:'', sub:sub?sub.textContent:'' };
+    if(clearOn){
+      if(h1) h1.textContent='Clearance';
+      if(cr) cr.innerHTML='<a href="epacific-timeless.html">Home</a><span>/</span>'
+        + '<a href="epacific-category.html">Shop All</a><span>/</span>Clearance';
+      if(sub) sub.textContent='Discontinued styles and broken size runs \u2014 while they last.';
+    } else if(_hdOrig){
+      if(h1) h1.textContent=_hdOrig.h1;
+      if(cr) cr.innerHTML=_hdOrig.cr;
+      if(sub) sub.textContent=_hdOrig.sub;
+    }
+  }
   /* 카드 이름에서 **맨 앞 대상 단어 하나**만 뗀다 — 바로 아래 줄이 'Adult S/S' 라고 이미 말한다.
      [stated] 하윤: "이부분이 보면 repetitive하잖아" (2026-09-22)
      ⚠ 중간에 들어간 Adult 는 건드리지 않는다. 뗀 뒤 남는 게 없으면 원래 이름을 쓴다. */
@@ -1085,7 +1159,7 @@
     const keys=Object.keys(FABRIC_MATCH);
     box.innerHTML = ['<label class="fopt"><input type="radio" name="fab" value=""'+(fabricKey?'':' checked')+'> All</label>']
       .concat(keys.map(k=>{
-        const n=allStyles.filter(s=>FABRIC_MATCH[k].re.test(String(s.desc||'')+' '+String(s.cat||''))).length;
+        const n=shopStyles().filter(s=>FABRIC_MATCH[k].re.test(String(s.desc||'')+' '+String(s.cat||''))).length;
         return '<label class="fopt"><input type="radio" name="fab" value="'+k+'"'+(fabricKey===k?' checked':'')+'> '
              + FABRIC_MATCH[k].label + '<span class="count">'+n+'</span></label>';
       })).join('');
@@ -1107,7 +1181,7 @@
     if(!box) return;
     box.innerHTML = ['<label class="fopt"><input type="radio" name="yarn" value=""'+(yarnKey?'':' checked')+'> All</label>']
       .concat(YARNS.map(y=>{
-        const n=allStyles.filter(s=>yarnRe(y).test(String(s.desc||''))).length;
+        const n=shopStyles().filter(s=>yarnRe(y).test(String(s.desc||''))).length;
         return '<label class="fopt"><input type="radio" name="yarn" value="'+y+'"'+(yarnKey===y?' checked':'')+'> '
              + y + '<span class="count">'+n+'</span></label>';
       })).join('');
@@ -1126,13 +1200,16 @@
     const found=[...new Set(allStyles.map(s=>s.cat))].filter(c=>!HIDE_CATS.includes(c));
     const sorted=[...ORDER.filter(c=>found.includes(c)), ...found.filter(c=>!ORDER.includes(c))];
     const cats=['All',...sorted];
+    if(clearSet.size) cats.push(CLR_KEY);              /* CLEARANCE-1 - 맨 아래 */
     const box=document.getElementById('catFilter');
     if(!box) return;
     box.innerHTML=cats.map(c=>
       `<label class="fopt"><input type="radio" name="cat" value="${c}" ${c===activeCat?'checked':''}> ${catLabel(c)}</label>`
     ).join('');
     box.querySelectorAll('input[name=cat]').forEach(r=>r.addEventListener('change',()=>{
-      activeCat=r.value; fabricKey=''; groupKey=''; buildFabricFilter(); renderGrid();
+      activeCat=r.value; fabricKey=''; groupKey='';
+      clearOn=(r.value===CLR_KEY); clrHead();           /* CLEARANCE-1 */
+      buildFabricFilter(); renderGrid();
     }));
   }
 
@@ -1155,6 +1232,8 @@
       setupStaffBar();
       const params=new URLSearchParams(location.search);
       const q=params.get('cat'); if(q) activeCat=q;
+      /* CLEARANCE-1 - ?clearance=1 (메뉴가 쓰는 주소) */
+      if(params.get('clearance')==='1' || String(q)===CLR_KEY){ clearOn=true; activeCat=CLR_KEY; }
       const gp=params.get('group'); if(gp && GROUPS[gp]){ groupKey=gp; activeCat='All';
         const h1=document.querySelector('h1.rise'); if(h1) h1.textContent=GROUPS[gp].label;
         const cr=document.querySelector('.crumb'); if(cr) cr.innerHTML='<a href="epacific-timeless.html">Home</a><span>/</span><a href="epacific-category.html">Shop All</a><span>/</span>'+GROUPS[gp].label;
@@ -1165,6 +1244,7 @@
         const cr=document.querySelector('.crumb'); if(cr) cr.innerHTML='<a href="epacific-timeless.html">Home</a><span>/</span><a href="epacific-category.html">Shop All</a><span>/</span>'+FABRIC_MATCH[fb].label;
         const sub=document.querySelector('h1.rise + p.rise'); if(sub) sub.textContent='All '+FABRIC_MATCH[fb].label+' styles.';
       }
+      clrHead();                                        /* CLEARANCE-1 */
       buildCategoryFilter();
       buildFabricFilter();
       buildYarnFilter();
@@ -1234,7 +1314,7 @@
     function render(q){
       q=q.trim().toLowerCase();
       if(!q){ res.style.display='none'; return; }
-      const list=allStyles.filter(s=>
+      const list=shopStyles().filter(s=>
         String(s.no).toLowerCase().includes(q) ||
         String(s.desc||'').toLowerCase().includes(q) ||
         String(s.cat||'').toLowerCase().includes(q));
@@ -1255,7 +1335,7 @@
       const q=inp.value.trim().toLowerCase(); if(!q) return;
       let target=allStyles.find(s=>String(s.no).toLowerCase()===q);  // 번호 정확 일치
       if(!target){
-        const list=allStyles.filter(s=>
+        const list=shopStyles().filter(s=>
           String(s.no).toLowerCase().includes(q) ||
           String(s.desc||'').toLowerCase().includes(q) ||
           String(s.cat||'').toLowerCase().includes(q));

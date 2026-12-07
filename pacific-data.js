@@ -875,6 +875,10 @@ window.PacificData = (function () {
     lastAuthError: function () { return _authErr; },
 
     /* NAME-1 - 화면에 쓸 짧은 이름과 원단 스펙. 출처(DB/내장목록)가 어디든 같은 답을 준다 */
+    /* CLEARANCE-1 - 세일로 옮긴 스타일 깃발. style_settings.color_names 의 예약 키.
+       ⭐ 이름을 여기 한 군데에만 둔다 - 목록 페이지와 상품 페이지가 같은 것을 봐야 한다. */
+    CLEAR_KEY: '__CLEAR__',
+    isClearance: function (cn) { try { return !!(cn && cn['__CLEAR__'] === true); } catch (e) { return false; } },
     styleName: function (no, desc) { return _styleName(no, desc); },
     styleSpec: function (desc) { return _styleSpec(desc); },
 

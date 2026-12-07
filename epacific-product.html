@@ -539,6 +539,11 @@
     color:var(--accent);background:var(--accent-soft);border:1px solid #dbe3da;border-radius:20px;
     padding:3px 7px;text-decoration:none;white-space:nowrap;transition:background .15s,color .15s}
   .subhint:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+  /* CLEARANCE-1 - 단종·사이즈 깨진 스타일 메뉴 */
+  nav.main .nav-item a.nav-clr{color:#b04a3a}
+  /* CLEARANCE-1 */
+  .clr-chip{display:inline-block;background:#b04a3a;color:#fff;font-size:10px;font-weight:700;
+    letter-spacing:.08em;padding:2px 7px;border-radius:5px;vertical-align:2px;margin-left:7px}
 </style>
 </head>
 <body>
@@ -562,6 +567,7 @@
         <div class="mega"><div><h4>Browse</h4><a href="epacific-category.html">All Styles</a><a href="epacific-shopbycolor.html">Shop by Color</a></div></div>
       </div>
       <div class="nav-item"><a href="epacific-shopbycolor.html">Shop by Color</a></div>
+      <div class="nav-item"><a href="epacific-category.html?clearance=1" class="nav-clr">Clearance</a></div>
     </nav>
     <div class="h-icons">
       <button id="searchBtn">Search</button>
@@ -815,6 +821,9 @@
 <script>
   // 카탈로그·재고는 pacific-data.js 에서 불러옵니다 (init()에서 채움)
   let sizes=[], allSizes=[], hiddenSizes=[], colors=[], allColors=[], hiddenColors=[], casePer={}, stockMap={}, product=null, currentStyle='1368';
+  /* CLEARANCE-1 - 세일로 옮긴 스타일. 열쇠 이름은 PacificData 한 군데에서 온다. */
+  const CLR_KEY=(window.PacificData&&PacificData.CLEAR_KEY)||'__CLEAR__';
+  let isClearance=false;
 
   /* ═══ 📦 재고 열쇠 맞추기 — 색 이름을 바꿔도 재고가 0 으로 안 보이게 (2026-09-17) ═══
      `stockMap` 의 열쇠는 **손질한 색 이름**이다 (`prettyColor`, 예 `PFD` → `Pfd`).
@@ -2831,6 +2840,24 @@
       colors    = allColors.filter(c=>!hiddenColors.includes(c._raw));  // 손님이 보는 색
       casePer   = product.casePer || cfg.casePer;
       stockMap  = await stockSafe(STYLE, product);
+      /* CLEARANCE-1 - 세일로 옮긴 스타일은 **아무 색에도 재고가 없는 사이즈를 감춘다.**
+         사이즈가 깨진 물건이라 빈 칸만 줄줄이 남는다. `hiddenSizes` 에 얹기만 하므로
+         직원 Edit 의 사이즈 토글로 언제든 다시 켤 수 있다.
+         \u26a0 재고를 못 받았으면 아무것도 감추지 않는다 - 전부 품절로 읽혀 사이즈가 다 사라진다.
+         \u26a0 전부 0 이어도 감추지 않는다 - 표가 통째로 비면 무엇을 파는지도 안 보인다. */
+      isClearance = !!(styleSettings.color_names && styleSettings.color_names[CLR_KEY] === true);
+      if(isClearance && !(typeof _stockFailed !== 'undefined' && _stockFailed)){
+        const live = allSizes.map(()=>0);
+        Object.keys(stockMap||{}).forEach(k=>{
+          const r = stockMap[k] || {}, sc = r.SC || [], ca = r.CA || [];
+          allSizes.forEach((sz,i)=>{ live[i] += (Number(sc[i])||0) + (Number(ca[i])||0); });
+        });
+        const dead = allSizes.filter((sz,i)=> !(live[i] > 0));
+        if(dead.length && dead.length < allSizes.length){
+          hiddenSizes = hiddenSizes.concat(dead.filter(z=>!hiddenSizes.includes(z)));
+          sizes = allSizes.filter(z=>!hiddenSizes.includes(z));
+        }
+      }
       /* 대체 스타일(품절 칸의 "1368 \u2197" 힌트)은 **첫 화면 뒤에** 받는다 (2026-09-15).
          스타일+재고를 한 벌 더 받는 일이라 0.9초가 걸렸는데, 첫 화면이 그걸 통째로
          기다리고 있었다. 힌트는 있으면 좋은 것이지 표를 여는 조건이 아니다. */
@@ -2874,6 +2901,8 @@
            )
         : (_desc ? '<span style="color:var(--soft-ink)">' + _escS(_desc) + '</span>'
                  : ('Style #' + _escS(STYLE)));
+      /* CLEARANCE-1 - 이름 옆에 딱지 하나. 손님이 「다시 안 들어온다」를 알고 사야 한다. */
+      if(sn && isClearance) sn.innerHTML += ' <span class="clr-chip">CLEARANCE</span>';
       const cr=document.getElementById('pCrumb'); if(cr) cr.textContent='Style #'+STYLE;
       // 빵부스러기 중간 단계도 카테고리에 맞게 (Men's/Kids, Short Sleeve/Long Sleeve/Tank Top 등)
       (function(){

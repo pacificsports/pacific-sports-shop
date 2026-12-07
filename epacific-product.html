@@ -175,6 +175,9 @@
   .pblock .pmine.psale{color:#c62828;font-size:24px;font-weight:800}
   .pblock .pcall{font-size:14px;color:var(--soft-ink)}
   .pblock .pwas{color:var(--faint);text-decoration:line-through;font-weight:400;margin-right:4px}
+  /* SALE-7 - 원래 값은 세일가 밑에 작고 조용하게 */
+  .pblock .pwasline{font-size:14px;font-weight:600;color:#8e9089;margin-top:1px;letter-spacing:.01em}
+  .pblock .pwasline .pwas{margin-right:0}
   /* 🏷 좁게 걸린 세일 한 줄 — "Artichoke XS on sale until 10/1/2026"
      ⓘ Extended Sizes 줄(.pext)은 2026-09-22 에 뺐다. 주문표 머리칸이 사이즈별 가격을
        이미 다 보여줘서 같은 말을 두 번 하고 있었고, 그 줄 때문에 위 가격이 묻혔다.
@@ -1135,10 +1138,15 @@
       : L.map(x=>x.label+' on sale'+_pbUntil(x.endsOn)).join(' &nbsp;&middot;&nbsp; ');
     return '<div class="pnote">'+txt+'</div>';
   }
+  /* SALE-7 - 세일일 때 **낼 값만 크게**, 원래 값은 그 밑에 작게 한 줄.
+     [stated] 하윤 2026-12-07: 전에는 한 줄에 둘이 나란히라 크기가 비슷해 섞여 보였다.
+     \u2b50 상품페이지 UX 조사(Baymard)도 같은 말을 한다 - 세일가가 압도해야 하고
+        원래 값은 오히려 더 조용해야 한다. 둘이 비슷하면 어느 쪽이 낼 돈인지 헷갈린다.
+     \u26a0 [stated] 하윤: 깎인 % 는 안 적는다. */
   function _pbMoney(p){
     if(!p || p.price==null) return null;
     return p.onSale
-      ? '<span class="pwas">'+fmtUSD(p.list)+'</span> '+fmtUSD(p.price)
+      ? fmtUSD(p.price) + '<div class="pwasline">Was <span class="pwas">' + fmtUSD(p.list) + '</span></div>'
       : fmtUSD(p.price);
   }
   function paintPriceBlock(){

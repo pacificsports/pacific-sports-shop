@@ -161,11 +161,16 @@
   .brk-toggle{font-size:11px;margin-top:4px;cursor:pointer;color:var(--faint);user-select:none}
   .brk-toggle.on{color:var(--accent,#6b7b5e);font-weight:600}
   .gap-toggle{font-size:11px;margin-top:2px;cursor:pointer;color:var(--faint);user-select:none}
-  /* CLEARANCE-1 */
-  .clr-tag{position:absolute;left:8px;bottom:8px;background:#b04a3a;color:#fff;font-size:10px;
-    font-weight:700;letter-spacing:.08em;padding:3px 7px;border-radius:5px;z-index:4}
+  /* SALE-2 - 카드 왼쪽 위, 눈에 확 띄게 */
+  .sale-tag{position:absolute;left:10px;top:10px;background:#c62828;color:#fff;font-size:13px;
+    font-weight:800;letter-spacing:.1em;padding:5px 12px;border-radius:4px;z-index:6;
+    box-shadow:0 2px 6px rgba(0,0,0,.22);text-transform:uppercase}
+  /* 직원 Edit 중에는 위 칸을 show/hide 띠가 쓴다 - 그만큼 내려 준다 */
+  .card.editable .sale-tag{top:44px}
   .clr-toggle{font-size:11px;margin-top:2px;cursor:pointer;color:var(--faint);user-select:none}
-  .clr-toggle.on{color:#b04a3a;font-weight:600}
+  .clr-toggle.on{color:#c62828;font-weight:600}
+  .sale-toggle{font-size:11px;margin-top:2px;cursor:pointer;color:var(--faint);user-select:none}
+  .sale-toggle.on{color:#c62828;font-weight:600}
   /* GAPFREE-1 (2026-11-18) - 빈 칸을 「아무거나 올려놓는 자리」로.
      [stated] 하윤: "우리가 원하는거 그냥 다 넣을수있게 근데 자유 자재로 자리 배정하고
               font바꾸고 사이즈 수정할수있게"
@@ -260,7 +265,7 @@
         <div class="mega"><div><h4>Fabric</h4><a href="epacific-category.html?fabric=cotton">100% Cotton</a><a href="epacific-category.html?fabric=cvc">60/40 CVC Blend</a><a href="epacific-category.html?fabric=tri">Tri-Blend</a><a href="epacific-category.html?fabric=htr">Heather</a><a href="epacific-category.html?fabric=pfd">PFD</a><a href="epacific-category.html?fabric=perf">Athletic</a></div><div><h4>Featured</h4><a href="epacific-category.html">All Styles</a><a href="epacific-shopbycolor.html">Shop by Color</a></div></div>
       </div>
       <div class="nav-item"><a href="epacific-shopbycolor.html">Shop by Color</a></div>
-      <div class="nav-item"><a href="epacific-category.html?clearance=1" class="nav-clr">Clearance</a></div>
+      <div class="nav-item"><a href="epacific-category.html?sale=1" class="nav-clr">Sale</a></div>
     </nav>
     <div class="h-icons">
       <button id="searchBtn">Search</button>
@@ -381,6 +386,9 @@
   /* CLEARANCE-1 - 세일로 옮긴 스타일. RANK/ROWBRK 와 같은 자리(color_names 예약 키)다. */
   const CLR_KEY=(window.PacificData&&PacificData.CLEAR_KEY)||'__CLEAR__';
   let clearSet=new Set();                // Clearance 로 옮긴 스타일 번호
+  /* SALESTICK-1 - SALE 스티커를 켠 스타일. 목록에서 빼지 않는다 - 딱지만 붙는다. */
+  const SALE_KEY=(window.PacificData&&PacificData.SALE_KEY)||'__SALE__';
+  let saleSet=new Set();
   let clearOn=false;                     // 지금 화면이 Clearance 목록인가
   /* 세는 곳도 그리는 곳과 같아야 한다 - Clearance 로 옮긴 것은 다른 숫자에 안 들어간다 */
   function shopStyles(){ return clearSet.size ? allStyles.filter(s=>!clearSet.has(String(s.no))) : allStyles; }
@@ -505,6 +513,7 @@
         const rk=cn[RANK_KEY]; if(typeof rk==='number') rankMap[no]=rk;
         if(cn[BRK_KEY]===true) brkSet.add(no);
         if(cn[CLR_KEY]===true) clearSet.add(no);      /* CLEARANCE-1 */
+        if(cn[SALE_KEY]===true) saleSet.add(no);      /* SALESTICK-1 */
         const gp=cn[GAP_KEY]; if(typeof gp==='number' && gp>0) gapMap[no]=Math.min(GAP_MAX, Math.round(gp));
         const gt=cn[GAPTXT_KEY]; if(Array.isArray(gt)) gapTxt[no]=gt.map(x=>String(x==null?'':x));
         const gb=cn[GAPBOX_KEY]; if(Array.isArray(gb)) gapBox[no]=gb.map(a=>Array.isArray(a)?a.map(gfNorm):[]);
@@ -698,6 +707,18 @@
     const okb=await saveGapBox(no, gapBox[no]||[]);
     if(!okb){ alert('Could not save.'); }
   }
+  /* SALESTICK-1 - 스티커 저장. Clearance 와 같은 방식 - 내가 바꾼 칸만 얹는다. */
+  async function saveSaleTag(styleNo, on){
+    const tk=(()=>{try{return (JSON.parse(localStorage.getItem('pacific_user')||'null')||{}).token;}catch(e){return null;}})();
+    if(!tk){ alert('Session expired. Please log in again.'); return false; }
+    const no=String(styleNo); const cn=Object.assign({}, colorNamesMap[no]||{});
+    if(on) cn[SALE_KEY]=true; else delete cn[SALE_KEY];
+    colorNamesMap[no]=cn;
+    const H={apikey:_SBcfg.SUPABASE_ANON_KEY,Authorization:'Bearer '+tk,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'};
+    const r=await fetch(_SBcfg.SUPABASE_URL+'/rest/v1/style_settings',
+      {method:'POST',headers:H,body:JSON.stringify({style_number:no,color_names:cn,updated_at:new Date().toISOString()})});
+    return r.ok;
+  }
   /* CLEARANCE-1 - 깃발 저장. 여럿이 같이 쓰는 jsonb 한 줄이라 통째로 덮지 않는다. */
   async function saveClearance(styleNo, on){
     const tk=(()=>{try{return (JSON.parse(localStorage.getItem('pacific_user')||'null')||{}).token;}catch(e){return null;}})();
@@ -777,7 +798,7 @@
     if(!(isStaff && editOn)) list = list.filter(s=>!hiddenStyles.has(String(s.no)));
     grid.innerHTML='';
     if(!list.length){ grid.innerHTML='<div style="grid-column:1/-1;padding:40px;color:var(--faint)">'
-      + (clearOn ? 'Nothing is on clearance right now.' : 'No styles in this category.') + '</div>'; return; }
+      + (clearOn ? 'Nothing is on sale right now.' : 'No styles in this category.') + '</div>'; return; }
     lastRenderList = list;
     list.forEach((p,idx)=>{
       const no=String(p.no);
@@ -993,8 +1014,13 @@
         : '';
       /* CLEARANCE-1 */
       const clrOnCard = clearSet.has(no);
+      /* SALESTICK-1 */
+      const saleOnCard = saleSet.has(no);
+      const saleBtn = editing
+        ? `<div class="sale-toggle${saleOnCard?' on':''}" data-sale="${no}" title="${saleOnCard?'SALE 스티커가 붙어 있습니다 \u2014 누르면 뗍니다 (탭은 안 바뀝니다)':'누르면 이 스타일에 SALE 스티커만 붙입니다 \u2014 있던 목록에 그대로 남습니다'}">${saleOnCard?'\u{1F516} SALE 스티커 \u2014 누르면 떼기':'\u{1F516} SALE 스티커 붙이기'}</div>`
+        : '';
       const clrBtn = editing
-        ? `<div class="clr-toggle${clrOnCard?' on':''}" data-clr="${no}" title="${clrOnCard?'Clearance 에 있습니다 \u2014 누르면 원래 카테고리로 돌아갑니다':'누르면 이 스타일을 Clearance 로 옮깁니다'}">${clrOnCard?'\u2691 Clearance \u2014 누르면 되돌리기':'\u2691 Clearance 로 옮기기'}</div>`
+        ? `<div class="clr-toggle${clrOnCard?' on':''}" data-clr="${no}" title="${clrOnCard?'Sale 탭에 있습니다 \u2014 누르면 원래 카테고리로 돌아갑니다':'누르면 이 스타일을 Sale 탭으로 옮깁니다 (원래 목록에서는 빠집니다)'}">${clrOnCard?'\u2691 Sale 탭에 있음 \u2014 누르면 되돌리기':'\u2691 Sale 탭으로 옮기기'}</div>`
         : '';
       const gapBtn = editing
         ? `<div class="gap-toggle" data-gap="${no}" title="누를 때마다 앞에 빈 칸이 하나씩 늘어난다 (최대 ${GAP_MAX})">${gapN?('▫ 앞칸 '+gapN+((gapTxt[no]||[]).some(t=>String(t||'').trim())?' (글자 있음)':'')):'▫ 앞에 빈 칸'}</div>`
@@ -1005,7 +1031,7 @@
           <div class="quick">View &amp; order →</div>
           ${favOn ? '<button class="fav-star on" type="button" data-fav="'+no+'" title="Saved — click to remove">\u2605</button>'
                   : '<button class="fav-star" type="button" data-fav="'+no+'" title="Save to My Styles">\u2606</button>'}
-          ${clrOnCard ? '<div class="clr-tag">CLEARANCE</div>' : ''}
+          ${(clrOnCard||saleOnCard) ? '<div class="sale-tag">SALE</div>' : ''}
           ${editBadge}
         </div>
         <div class="style-no">${no}</div>
@@ -1017,6 +1043,7 @@
         ${brkBtn}
         ${gapBtn}
         ${clrBtn}
+        ${saleBtn}
       `;
       const _st=card.querySelector('.fav-star');
       if(_st){
@@ -1042,6 +1069,19 @@
           renderGrid();
           const okg=await saveGap(no,next);
           if(!okg){ alert('Could not save.'); }
+        });
+        /* SALESTICK-1 - 스티커 붙이기 / 떼기 */
+        const sb=card.querySelector('.sale-toggle');
+        if(sb) sb.addEventListener('click',async(e)=>{
+          e.stopPropagation();
+          const willOn=!saleSet.has(no);
+          if(willOn) saleSet.add(no); else saleSet.delete(no);
+          renderGrid();
+          const oks=await saveSaleTag(no,willOn);
+          if(!oks){
+            if(willOn) saleSet.delete(no); else saleSet.add(no);
+            renderGrid(); alert('Could not save.');
+          }
         });
         /* CLEARANCE-1 - 옮기기 / 되돌리기 */
         const ct=card.querySelector('.clr-toggle');
@@ -1088,7 +1128,7 @@
         card.addEventListener('dragleave',()=>card.classList.remove('drag-over-top','drag-over-bottom'));
         card.addEventListener('drop',async e=>{ e.preventDefault(); const after=card._after; card.classList.remove('drag-over-top','drag-over-bottom'); if(!dragNo||dragNo===no)return; await handleReorder(dragNo,no,after?'after':'before'); });
       }
-      card.addEventListener('click',(e)=>{ if(editing && (e.target.closest('.hide-toggle')||e.target.closest('.brk-toggle')||e.target.closest('.gap-toggle')||e.target.closest('.clr-toggle')))return; location.href='epacific-product.html?style='+encodeURIComponent(no); });
+      card.addEventListener('click',(e)=>{ if(editing && (e.target.closest('.hide-toggle')||e.target.closest('.brk-toggle')||e.target.closest('.gap-toggle')||e.target.closest('.clr-toggle')||e.target.closest('.sale-toggle')))return; location.href='epacific-product.html?style='+encodeURIComponent(no); });
       grid.appendChild(card);
     });
     const cnt=document.getElementById('resultCount');
@@ -1099,7 +1139,7 @@
   /* 화면에 쓰는 카테고리 이름. 저장된 값은 'Adult Performance' 그대로 두고
      보이는 글자만 Athletic 로 바꾼다 — 배송무게표·재고가 카테고리 값으로 물려 있다 */
   function catLabel(c){
-    if(c===CLR_KEY) return 'Clearance';                /* CLEARANCE-1 */
+    if(c===CLR_KEY) return 'Sale';                     /* SALE-2 */
     return String(c||'').replace(/Performance/i,'Athletic');
   }
   /* CLEARANCE-1 - 제목줄. 끄면 원래 글로 돌아간다. */
@@ -1110,10 +1150,10 @@
     const sub=document.querySelector('h1.rise + p.rise');
     if(!_hdOrig) _hdOrig={ h1:h1?h1.textContent:'', cr:cr?cr.innerHTML:'', sub:sub?sub.textContent:'' };
     if(clearOn){
-      if(h1) h1.textContent='Clearance';
+      if(h1) h1.textContent='Sale';
       if(cr) cr.innerHTML='<a href="epacific-timeless.html">Home</a><span>/</span>'
-        + '<a href="epacific-category.html">Shop All</a><span>/</span>Clearance';
-      if(sub) sub.textContent='Discontinued styles and broken size runs \u2014 while they last.';
+        + '<a href="epacific-category.html">Shop All</a><span>/</span>Sale';
+      if(sub) sub.textContent='Sale prices on discontinued styles and broken size runs \u2014 while they last.';
     } else if(_hdOrig){
       if(h1) h1.textContent=_hdOrig.h1;
       if(cr) cr.innerHTML=_hdOrig.cr;
@@ -1233,7 +1273,8 @@
       const params=new URLSearchParams(location.search);
       const q=params.get('cat'); if(q) activeCat=q;
       /* CLEARANCE-1 - ?clearance=1 (메뉴가 쓰는 주소) */
-      if(params.get('clearance')==='1' || String(q)===CLR_KEY){ clearOn=true; activeCat=CLR_KEY; }
+      if(params.get('sale')==='1' || params.get('clearance')==='1' || String(q)===CLR_KEY){
+        clearOn=true; activeCat=CLR_KEY; }
       const gp=params.get('group'); if(gp && GROUPS[gp]){ groupKey=gp; activeCat='All';
         const h1=document.querySelector('h1.rise'); if(h1) h1.textContent=GROUPS[gp].label;
         const cr=document.querySelector('.crumb'); if(cr) cr.innerHTML='<a href="epacific-timeless.html">Home</a><span>/</span><a href="epacific-category.html">Shop All</a><span>/</span>'+GROUPS[gp].label;

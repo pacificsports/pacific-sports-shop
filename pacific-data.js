@@ -878,6 +878,8 @@ window.PacificData = (function () {
     /* CLEARANCE-1 - 세일로 옮긴 스타일 깃발. style_settings.color_names 의 예약 키.
        ⭐ 이름을 여기 한 군데에만 둔다 - 목록 페이지와 상품 페이지가 같은 것을 봐야 한다. */
     CLEAR_KEY: '__CLEAR__',
+    /* SALESTICK-1 - SALE 스티커. 사람이 켜는 스위치다 (세일가에서 만들지 않는다). */
+    SALE_KEY: '__SALE__',
     isClearance: function (cn) { try { return !!(cn && cn['__CLEAR__'] === true); } catch (e) { return false; } },
     styleName: function (no, desc) { return _styleName(no, desc); },
     styleSpec: function (desc) { return _styleSpec(desc); },

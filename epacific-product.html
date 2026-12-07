@@ -170,6 +170,8 @@
   .pblock .prow{line-height:1.65}
   .pblock .pstd{font-size:13px;color:#a8a8a0}
   .pblock .pmine{font-size:16px;font-weight:700;color:var(--accent)}
+  /* SALE-4 - 세일 물건은 빨강 */
+  .pblock .pmine.psale{color:#c62828}
   .pblock .pcall{font-size:14px;color:var(--soft-ink)}
   .pblock .pwas{color:var(--faint);text-decoration:line-through;font-weight:400;margin-right:4px}
   /* 🏷 좁게 걸린 세일 한 줄 — "Artichoke XS on sale until 10/1/2026"
@@ -1167,7 +1169,15 @@
          ⭐ 계약가가 없는 거래처도 이 줄을 본다. style_prices 값이 **그 거래처의 가격**이 맞다
             (실측 2026-10-22: 거래처 44곳 중 25곳이 계약가 없이 정가를 낸다).
          ⚠ 세일 줄 긋기(pwas)는 그대로 둔다 - 그건 자기 정가 대비라 진짜 former price 다. */
-      html='<div class="prow pmine">Your Account Price : '+_pbMoney(mine)+_pbSaleNote(mine)+'</div>';
+      /* SALE-4 - 세일 물건이면 이름과 빛깔을 바꾼다.
+         [stated] 하윤: "sale에 들어가있는 아이템은 your account price가 아니라 your sale price 로
+         나오게 하고 칼라도 빨간색으로". 판정은 셋 중 하나면 참이다:
+          \u2460 Sale 탭에 있다  \u2461 SALE 스티커를 켰다  \u2462 웹 세일가가 지금 살아 있다
+         \u2460\u2461 이 필요한 까닭: 값을 깎아 준 곳이 **거래처 티어 가격표**이면 onSale 이 거짓이다. */
+      const saleNow = !!(isClearance || isSaleTag || mine.onSale);
+      html='<div class="prow pmine'+(saleNow?' psale':'')+'">'
+         + (saleNow ? 'Your Sale Price : ' : 'Your Account Price : ')
+         + _pbMoney(mine)+_pbSaleNote(mine)+'</div>';
     }
     /* ⓘ 예전엔 여기에 "Extended Sizes : 2XL $4.35 · 3XL $4.95 …" 줄이 있었다.
        뺀 이유: 주문표 머리칸이 사이즈별 가격을 이미 전부 보여준다 (같은 말 두 번),

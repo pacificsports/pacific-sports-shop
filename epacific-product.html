@@ -183,16 +183,6 @@
        이미 다 보여줘서 같은 말을 두 번 하고 있었고, 그 줄 때문에 위 가격이 묻혔다.
        되살리고 싶으면 이 자리에 .pext 규칙과 paintPriceBlock 의 블록을 같이 되돌린다. */
   .pblock .pnote{margin-top:7px;font-size:12px;font-weight:600;color:#b04a3a;line-height:1.6}
-  /* PCTOFF-3 - who pays what, one row each. A sentence makes the shopper work out
-     which colour the big number belongs to; a table just shows it, and it still
-     reads when three colours are on sale instead of one. */
-  .pblock .ptable{margin-top:9px;display:grid;grid-template-columns:auto auto auto;
-    gap:1px 12px;justify-content:start;align-items:baseline;font-size:13px;line-height:1.7}
-  .pblock .ptable .nm{color:#56564f;font-weight:600}
-  .pblock .ptable .pv{font-weight:800;color:#c62828;font-variant-numeric:tabular-nums}
-  .pblock .ptable .mo{color:#8e9089;font-weight:600}
-  .pblock .ptable .mo .psale{color:#8e9089;font-weight:600}
-  .pblock .ptail{margin-top:5px;font-size:12px;font-weight:600;color:#b04a3a}
   /* ⏳ "Sale ends 10/15/2026" — 세일이 실제로 값을 깎았을 때만 붙는다 */
   .pblock .psale{font-size:12px;font-weight:600;color:#b04a3a;white-space:nowrap}
   .specs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px;align-items:center}
@@ -1144,75 +1134,12 @@
     const r = Math.round(d);
     return (Math.abs(d - r) < 0.2) ? String(r) : d.toFixed(1);
   }
-  function _pbSaleList(){
-    if(!(PRICING && window.PacificData && PacificData.priceOf)) return [];
-    const bz=_pbBaseSize(); if(!bz) return [];
-    const BZ=String(bz).toUpperCase();
-    const vis={}; (colors||[]).forEach(c=>{ vis[String(c._raw||c.name).toUpperCase()]=c.name; });
-    const okSize=(z)=>(sizes||[]).some(s=>String(s).toUpperCase()===z);
-    const seen={}, out=[];
-    (PRICING.sales||[]).forEach(s=>{
-      const craw=s.color?String(s.color).toUpperCase():null;
-      const z   =s.size ?String(s.size ).toUpperCase():null;
-      if(!craw && !z)   return;            /* 스타일 전체 — 위 줄에 이미 있다 */
-      if(!craw && z===BZ) return;          /* 기준 사이즈 — 위 줄에 이미 있다 */
-      if(craw && !(craw in vis)) return;   /* 숨긴 색 */
-      /* PCTOFF-4 - and skip a size that is sold out in every warehouse */
-      if(z && !_pbSizeSellable(_pbColorObj(craw||''), z)) return;
-      if(z && !okSize(z))        return;   /* 숨긴 사이즈 */
-      const p=PacificData.priceOf(PRICING, craw?s.color:null, z||bz);
-      if(!p.onSale) return;                /* 끝난 세일이거나 실제로 안 싸다 */
-      const label=[craw?vis[craw]:null, z||null].filter(Boolean).join(' ');
-      if(!label) return;
-      const key=label+'|'+(p.endsOn||'');
-      if(seen[key]) return; seen[key]=1;
-      out.push({ label:label, endsOn:p.endsOn||null, pct:_pbPctOff(p), price:p.price });
-    });
-    return out;
-  }
-  function _pbUntil(d){
-    const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/);
-    return m ? (' until '+Number(m[2])+'/'+Number(m[3])+'/'+m[1]) : '';
-  }
   /* 1~2개는 이름을 쓰고, 3개부터는 개수만 말하고 사이즈표로 보낸다.
      표에서는 paintSizePrices 가 세일 사이즈 머리칸에 on-sale 을, markCellSales 가
      색까지 지정된 칸에 빨간 단가를 이미 붙이고 있다 — 손님이 거기서 찾을 수 있다. */
   /* SALE-9 - 스타일 전체에도 세일이 걸려 있으면 「그 색만 세일」이 아니라 「더 깎인다」다.
      [stated] 하윤 2026-12-08: 1230 전체 10% + MAHI 15% 를 걸었더니 `Mahi on sale` 이라 나와서
         **마히만 세일**인 것처럼 읽혔다. 실제로는 전부 세일이고 마히가 더 싼 것이다. */
-  function _pbWideSale(){
-    try{
-      if(!(PRICING && window.PacificData && PacificData.priceOf)) return false;
-      const bz=_pbBaseSize(); if(!bz) return false;
-      return !!PacificData.priceOf(PRICING, null, bz).onSale;
-    }catch(e){ return false; }
-  }
-  function _pbSaleLineHtml(){
-    const L=_pbSaleList();
-    if(!L.length) return '';
-    const extra=_pbWideSale();
-    /* PCTOFF-3 - one row per thing a customer can buy at a different price.
-       The style-wide sale gets its own row so the big number above is accounted for -
-       otherwise the shopper cannot tell whose price $2.38 is. */
-    const rows=[];
-    if(extra){
-      const bz=_pbBaseSize();
-      const w=PacificData.priceOf(PRICING, null, bz);
-      const wp=_pbPctOff(w);
-      if(w.price!=null) rows.push({ nm:'Most colors', price:w.price, pct:wp, endsOn:w.endsOn||null });
-    }
-    const CAP=3;   /* PCTOFF-4 - four rows plus Most colors was already too tall */
-    L.slice(0,CAP).forEach(x=>rows.push({ nm:x.label, price:x.price, pct:x.pct, endsOn:x.endsOn }));
-    if(!rows.length) return '';
-    const cells=rows.map(r=>
-        '<span class="nm">'+r.nm+'</span>'
-      + '<span class="pv">'+(r.price!=null?fmtUSD(r.price):'&mdash;')+'</span>'
-      + '<span class="mo">'+(r.pct?(r.pct+'% off'):'on sale')+_pbUntil(r.endsOn)+'</span>'
-    ).join('');
-    const more = (L.length>CAP)
-      ? ('<div class="ptail">'+(L.length-CAP)+' more &mdash; see the size table below</div>') : '';
-    return '<div class="ptable">'+cells+'</div>'+more;
-  }
   /* SALE-7 - 세일일 때 **낼 값만 크게**, 원래 값은 그 밑에 작게 한 줄.
      [stated] 하윤 2026-12-07: 전에는 한 줄에 둘이 나란히라 크기가 비슷해 섞여 보였다.
      \u2b50 상품페이지 UX 조사(Baymard)도 같은 말을 한다 - 세일가가 압도해야 하고
@@ -1270,7 +1197,6 @@
        뺀 이유: 주문표 머리칸이 사이즈별 가격을 이미 전부 보여준다 (같은 말 두 번),
        그리고 그 줄이 바로 아래 붙어서 위 가격이 눈에 안 들어왔다. 대신 좁게 걸린
        세일만 한 줄로 알린다. */
-    if(mine.price!=null) html += _pbSaleLineHtml();
     el.innerHTML=html;
     /* ⚠ display='' 로 두면 안 된다 — .pblock 의 CSS 가 display:none 이라
        인라인 스타일을 지우는 순간 다시 숨는다 (실측: 글자는 들어갔는데 높이 0). */

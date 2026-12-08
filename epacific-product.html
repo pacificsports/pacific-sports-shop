@@ -183,6 +183,16 @@
        이미 다 보여줘서 같은 말을 두 번 하고 있었고, 그 줄 때문에 위 가격이 묻혔다.
        되살리고 싶으면 이 자리에 .pext 규칙과 paintPriceBlock 의 블록을 같이 되돌린다. */
   .pblock .pnote{margin-top:7px;font-size:12px;font-weight:600;color:#b04a3a;line-height:1.6}
+  /* PCTOFF-3 - who pays what, one row each. A sentence makes the shopper work out
+     which colour the big number belongs to; a table just shows it, and it still
+     reads when three colours are on sale instead of one. */
+  .pblock .ptable{margin-top:9px;display:grid;grid-template-columns:auto auto auto;
+    gap:1px 12px;justify-content:start;align-items:baseline;font-size:13px;line-height:1.7}
+  .pblock .ptable .nm{color:#56564f;font-weight:600}
+  .pblock .ptable .pv{font-weight:800;color:#c62828;font-variant-numeric:tabular-nums}
+  .pblock .ptable .mo{color:#8e9089;font-weight:600}
+  .pblock .ptable .mo .psale{color:#8e9089;font-weight:600}
+  .pblock .ptail{margin-top:5px;font-size:12px;font-weight:600;color:#b04a3a}
   /* ⏳ "Sale ends 10/15/2026" — 세일이 실제로 값을 깎았을 때만 붙는다 */
   .pblock .psale{font-size:12px;font-weight:600;color:#b04a3a;white-space:nowrap}
   .specs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px;align-items:center}
@@ -1133,7 +1143,7 @@
       if(!label) return;
       const key=label+'|'+(p.endsOn||'');
       if(seen[key]) return; seen[key]=1;
-      out.push({ label:label, endsOn:p.endsOn||null, pct:_pbPctOff(p) });
+      out.push({ label:label, endsOn:p.endsOn||null, pct:_pbPctOff(p), price:p.price });
     });
     return out;
   }
@@ -1158,17 +1168,27 @@
     const L=_pbSaleList();
     if(!L.length) return '';
     const extra=_pbWideSale();
-    if(L.length>=3) return '<div class="pnote">'+L.length
-      + (extra ? ' items are discounted even further' : ' items on sale')
-      + ' &mdash; see the size table below</div>';
-    /* PCTOFF-1 - name the number. Without it the shopper cannot tell whether
-       "further" is worth clicking the colour for. The percent is off the regular
-       price, so it is true for every customer and needs no base explained.
-       A sale we cannot put a percent on (a flat sale price) keeps the old wording. */
-    const pctOf = (x) => x.pct ? (x.pct + '% off') : (extra ? 'discounted even further' : 'on sale');
-    const tail  = extra && L.every(x=>x.pct) ? ' &mdash; further than the rest' : '';
-    const txt = L.map(x=>x.label+' '+pctOf(x)+_pbUntil(x.endsOn)).join(' &nbsp;&middot;&nbsp; ') + tail;
-    return '<div class="pnote">'+txt+'</div>';
+    /* PCTOFF-3 - one row per thing a customer can buy at a different price.
+       The style-wide sale gets its own row so the big number above is accounted for -
+       otherwise the shopper cannot tell whose price $2.38 is. */
+    const rows=[];
+    if(extra){
+      const bz=_pbBaseSize();
+      const w=PacificData.priceOf(PRICING, null, bz);
+      const wp=_pbPctOff(w);
+      if(w.price!=null) rows.push({ nm:'Most colors', price:w.price, pct:wp, endsOn:w.endsOn||null });
+    }
+    const CAP=4;
+    L.slice(0,CAP).forEach(x=>rows.push({ nm:x.label, price:x.price, pct:x.pct, endsOn:x.endsOn }));
+    if(!rows.length) return '';
+    const cells=rows.map(r=>
+        '<span class="nm">'+r.nm+'</span>'
+      + '<span class="pv">'+(r.price!=null?fmtUSD(r.price):'&mdash;')+'</span>'
+      + '<span class="mo">'+(r.pct?(r.pct+'% off'):'on sale')+_pbUntil(r.endsOn)+'</span>'
+    ).join('');
+    const more = (L.length>CAP)
+      ? ('<div class="ptail">'+(L.length-CAP)+' more &mdash; see the size table below</div>') : '';
+    return '<div class="ptable">'+cells+'</div>'+more;
   }
   /* SALE-7 - 세일일 때 **낼 값만 크게**, 원래 값은 그 밑에 작게 한 줄.
      [stated] 하윤 2026-12-07: 전에는 한 줄에 둘이 나란히라 크기가 비슷해 섞여 보였다.
@@ -1294,19 +1314,39 @@
     rowsBody.querySelectorAll('.cnoff').forEach(e=>e.remove());
     if(!PRICING || !(window.PacificData && PacificData.priceOf)) return;
     if(!(PRICING.sales||[]).some(x=>x.color)) return;
-    const bz=_pbBaseSize(); if(!bz) return;
-    const rowp=PacificData.priceOf(PRICING, null, bz);
-    if(rowp.price==null) return;
+    const zs=(sizes&&sizes.length)?sizes:(allSizes||[]);
+    if(!zs.length) return;
     rowsBody.querySelectorAll('tr.color-start').forEach(tr=>{
       const color=tr.dataset.color; if(!color) return;
-      const cell=PacificData.priceOf(PRICING, color, bz);
-      if(cell.price==null || !(cell.price < rowp.price)) return;
-      const pct=_pbPctOff(cell); if(!pct) return;
+      /* PCTOFF-2 - every size is measured, not just the base one.
+         [stated] 2026-12-08: a sale on Ocean Teal XS alone was reading as
+         "Ocean Teal 20% off", which says the whole colour is cheaper. */
+      const groups={}; const order=[]; let cheap=0, cmp=0;
+      zs.forEach(z=>{
+        const sz=String(z).toUpperCase();
+        const cell=PacificData.priceOf(PRICING, color, sz);
+        const rowp=PacificData.priceOf(PRICING, null, sz);
+        if(cell.price==null || rowp.price==null) return;
+        cmp++;
+        if(!(cell.price < rowp.price)) return;
+        const pct=_pbPctOff(cell); if(!pct) return;
+        if(!groups[pct]){ groups[pct]=[]; order.push(pct); }
+        groups[pct].push(sz); cheap++;
+      });
+      if(!order.length) return;
       const cn=tr.querySelector('.cn'); if(!cn) return;
-      const sp=document.createElement('span');
-      sp.className='cnoff';
-      sp.textContent=pct+'% off';
-      cn.parentNode.insertBefore(sp, cn.nextSibling);
+      /* the whole colour at one rate needs no size names */
+      const whole = (order.length===1 && cheap===cmp);
+      let at=cn;
+      order.forEach(pct=>{
+        const a=groups[pct];
+        const lab = whole ? '' : ((a.length<=3 ? a.join(' \u00b7 ') : (a.length+' sizes')) + ' ');
+        const sp=document.createElement('span');
+        sp.className='cnoff';
+        sp.textContent=lab+pct+'% off';
+        at.parentNode.insertBefore(sp, at.nextSibling);
+        at=sp;
+      });
     });
   }
   /* 장바구니에 담을 때 쓰는 단가 */

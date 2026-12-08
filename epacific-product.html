@@ -1116,6 +1116,27 @@
      The percent off the regular price is exact and needs no explaining, and it is the
      same number for every customer because a percent sale cuts each one's own price.
      Returns a string so 14.6 does not get rounded into a claim of 15. */
+  /* PCTOFF-4 - a sale on a size nobody can buy is not news.
+     markCellSales already skips sold-out cells ("not worth printing a price on
+     something they cannot buy"); the chips and the list now follow the same rule.
+     If the inventory call failed we do NOT hide anything - an empty stock map
+     would otherwise silence every sale on the page. */
+  function _pbSizeSellable(cObj, sz){
+    try{
+      if(typeof _stockFailed!=='undefined' && _stockFailed) return true;
+      if(!cObj) return true;
+      const sm=stockFor(cObj); if(!sm) return true;
+      const i=(allSizes||[]).indexOf(sz); if(i<0) return true;
+      let n=0;
+      Object.keys(sm).forEach(function(w){ const a=sm[w]; n += Number((a && a[i]) || 0); });
+      return n>0;
+    }catch(e){ return true; }
+  }
+  function _pbColorObj(nameOrRaw){
+    const t=String(nameOrRaw||'').toUpperCase();
+    return (colors||[]).find(c=>String(c.name).toUpperCase()===t
+      || String(c._raw||c.raw||c.name).toUpperCase()===t) || null;
+  }
   function _pbPctOff(p){
     if(!p || p.price == null || !(p.list > 0)) return null;
     const d = (1 - (p.price / p.list)) * 100;
@@ -1136,6 +1157,8 @@
       if(!craw && !z)   return;            /* 스타일 전체 — 위 줄에 이미 있다 */
       if(!craw && z===BZ) return;          /* 기준 사이즈 — 위 줄에 이미 있다 */
       if(craw && !(craw in vis)) return;   /* 숨긴 색 */
+      /* PCTOFF-4 - and skip a size that is sold out in every warehouse */
+      if(z && !_pbSizeSellable(_pbColorObj(craw||''), z)) return;
       if(z && !okSize(z))        return;   /* 숨긴 사이즈 */
       const p=PacificData.priceOf(PRICING, craw?s.color:null, z||bz);
       if(!p.onSale) return;                /* 끝난 세일이거나 실제로 안 싸다 */
@@ -1178,7 +1201,7 @@
       const wp=_pbPctOff(w);
       if(w.price!=null) rows.push({ nm:'Most colors', price:w.price, pct:wp, endsOn:w.endsOn||null });
     }
-    const CAP=4;
+    const CAP=3;   /* PCTOFF-4 - four rows plus Most colors was already too tall */
     L.slice(0,CAP).forEach(x=>rows.push({ nm:x.label, price:x.price, pct:x.pct, endsOn:x.endsOn }));
     if(!rows.length) return '';
     const cells=rows.map(r=>
@@ -1318,12 +1341,14 @@
     if(!zs.length) return;
     rowsBody.querySelectorAll('tr.color-start').forEach(tr=>{
       const color=tr.dataset.color; if(!color) return;
+      const cObj=_pbColorObj(color);
       /* PCTOFF-2 - every size is measured, not just the base one.
          [stated] 2026-12-08: a sale on Ocean Teal XS alone was reading as
          "Ocean Teal 20% off", which says the whole colour is cheaper. */
       const groups={}; const order=[]; let cheap=0, cmp=0;
       zs.forEach(z=>{
         const sz=String(z).toUpperCase();
+        if(!_pbSizeSellable(cObj, sz)) return;        /* PCTOFF-4 */
         const cell=PacificData.priceOf(PRICING, color, sz);
         const rowp=PacificData.priceOf(PRICING, null, sz);
         if(cell.price==null || rowp.price==null) return;

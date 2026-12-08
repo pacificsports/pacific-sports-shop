@@ -1128,14 +1128,29 @@
   /* 1~2개는 이름을 쓰고, 3개부터는 개수만 말하고 사이즈표로 보낸다.
      표에서는 paintSizePrices 가 세일 사이즈 머리칸에 on-sale 을, markCellSales 가
      색까지 지정된 칸에 빨간 단가를 이미 붙이고 있다 — 손님이 거기서 찾을 수 있다. */
+  /* SALE-9 - 스타일 전체에도 세일이 걸려 있으면 「그 색만 세일」이 아니라 「더 깎인다」다.
+     [stated] 하윤 2026-12-08: 1230 전체 10% + MAHI 15% 를 걸었더니 `Mahi on sale` 이라 나와서
+        **마히만 세일**인 것처럼 읽혔다. 실제로는 전부 세일이고 마히가 더 싼 것이다. */
+  function _pbWideSale(){
+    try{
+      if(!(PRICING && window.PacificData && PacificData.priceOf)) return false;
+      const bz=_pbBaseSize(); if(!bz) return false;
+      return !!PacificData.priceOf(PRICING, null, bz).onSale;
+    }catch(e){ return false; }
+  }
   function _pbSaleLineHtml(){
     const L=_pbSaleList();
     if(!L.length) return '';
-    if(L.length>=3) return '<div class="pnote">'+L.length+' items on sale &mdash; see the size table below</div>';
+    const extra=_pbWideSale();
+    if(L.length>=3) return '<div class="pnote">'+L.length
+      + (extra ? ' items are discounted even further' : ' items on sale')
+      + ' &mdash; see the size table below</div>';
     const same = (L.length===2) && (String(L[0].endsOn||'')===String(L[1].endsOn||''));
+    const one  = extra ? ' is discounted even further' : ' on sale';
+    const many = extra ? ' are discounted even further' : ' on sale';
     const txt = same
-      ? (L[0].label+' &nbsp;&middot;&nbsp; '+L[1].label+' on sale'+_pbUntil(L[0].endsOn))
-      : L.map(x=>x.label+' on sale'+_pbUntil(x.endsOn)).join(' &nbsp;&middot;&nbsp; ');
+      ? (L[0].label+' &nbsp;&middot;&nbsp; '+L[1].label+many+_pbUntil(L[0].endsOn))
+      : L.map(x=>x.label+one+_pbUntil(x.endsOn)).join(' &nbsp;&middot;&nbsp; ');
     return '<div class="pnote">'+txt+'</div>';
   }
   /* SALE-7 - 세일일 때 **낼 값만 크게**, 원래 값은 그 밑에 작게 한 줄.

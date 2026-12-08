@@ -434,6 +434,8 @@
   .colcell .cimg img{max-width:100%;max-height:100%}
   .colcell .cimg svg{display:block;width:100%;height:100%}
   .colcell .cn{font-size:14px;font-weight:600;white-space:normal;line-height:1.2}
+  /* PCTOFF-1 - how much cheaper this colour is than the rest of the style */
+  .colcell .cnoff{display:block;width:100%;font-size:10.5px;font-weight:800;color:#c62828;letter-spacing:.02em;margin-top:2px;line-height:1.2}
   .cn-wrap{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;padding:0 8px}
   /* Edit 모드: 색 이름 옆 체크(켜기/끄기) */
   .cn-check{display:none}
@@ -1020,6 +1022,7 @@
     paintSizePrices();
     paintPriceBlock();
     markCellSales();
+    try{ markColorSales(); }catch(e){}
     try{ recalc(); }catch(e){}   // 가격이 늦게 도착해도 Subtotal 이 채워지도록
   }
   /* 사이즈 칸 하나의 내용: 가격(있으면) 위 · 사이즈 이름 아래 */
@@ -1097,6 +1100,19 @@
         America/New_York 기준이 네 번째로 생겨서 페이지와 checkout 워커가 어긋난다
         (값이 다르면 /quote 가 409 로 주문을 막는다).
      ⚠ 직원이 숨긴 색·사이즈의 세일은 말하지 않는다 — 손님이 살 수 없는 것이다. */
+  /* PCTOFF-1 - how far below the customer's OWN list price this value sits.
+     [stated] 2026-12-08: "그냥 extra 5% off 이런식으로다 적을까??" -> no. "extra" needs a
+     base the shopper cannot see (5 points more, or 5% off the already-cut price?).
+     The percent off the regular price is exact and needs no explaining, and it is the
+     same number for every customer because a percent sale cuts each one's own price.
+     Returns a string so 14.6 does not get rounded into a claim of 15. */
+  function _pbPctOff(p){
+    if(!p || p.price == null || !(p.list > 0)) return null;
+    const d = (1 - (p.price / p.list)) * 100;
+    if(!(d > 0.5)) return null;
+    const r = Math.round(d);
+    return (Math.abs(d - r) < 0.2) ? String(r) : d.toFixed(1);
+  }
   function _pbSaleList(){
     if(!(PRICING && window.PacificData && PacificData.priceOf)) return [];
     const bz=_pbBaseSize(); if(!bz) return [];
@@ -1117,7 +1133,7 @@
       if(!label) return;
       const key=label+'|'+(p.endsOn||'');
       if(seen[key]) return; seen[key]=1;
-      out.push({ label:label, endsOn:p.endsOn||null });
+      out.push({ label:label, endsOn:p.endsOn||null, pct:_pbPctOff(p) });
     });
     return out;
   }
@@ -1145,12 +1161,13 @@
     if(L.length>=3) return '<div class="pnote">'+L.length
       + (extra ? ' items are discounted even further' : ' items on sale')
       + ' &mdash; see the size table below</div>';
-    const same = (L.length===2) && (String(L[0].endsOn||'')===String(L[1].endsOn||''));
-    const one  = extra ? ' is discounted even further' : ' on sale';
-    const many = extra ? ' are discounted even further' : ' on sale';
-    const txt = same
-      ? (L[0].label+' &nbsp;&middot;&nbsp; '+L[1].label+many+_pbUntil(L[0].endsOn))
-      : L.map(x=>x.label+one+_pbUntil(x.endsOn)).join(' &nbsp;&middot;&nbsp; ');
+    /* PCTOFF-1 - name the number. Without it the shopper cannot tell whether
+       "further" is worth clicking the colour for. The percent is off the regular
+       price, so it is true for every customer and needs no base explained.
+       A sale we cannot put a percent on (a flat sale price) keeps the old wording. */
+    const pctOf = (x) => x.pct ? (x.pct + '% off') : (extra ? 'discounted even further' : 'on sale');
+    const tail  = extra && L.every(x=>x.pct) ? ' &mdash; further than the rest' : '';
+    const txt = L.map(x=>x.label+' '+pctOf(x)+_pbUntil(x.endsOn)).join(' &nbsp;&middot;&nbsp; ') + tail;
     return '<div class="pnote">'+txt+'</div>';
   }
   /* SALE-7 - 세일일 때 **낼 값만 크게**, 원래 값은 그 밑에 작게 한 줄.
@@ -1268,6 +1285,30 @@
       });
     });
   }
+  /* PCTOFF-1 - a colour that is cheaper than the rest of the style says so
+     next to its name, so the shopper can see it while scanning the grid.
+     Only colours below the style's own price get a chip - if everything is 10% off,
+     none of them is "the cheap one" and a chip on every row says nothing. */
+  function markColorSales(){
+    if(!rowsBody) return;
+    rowsBody.querySelectorAll('.cnoff').forEach(e=>e.remove());
+    if(!PRICING || !(window.PacificData && PacificData.priceOf)) return;
+    if(!(PRICING.sales||[]).some(x=>x.color)) return;
+    const bz=_pbBaseSize(); if(!bz) return;
+    const rowp=PacificData.priceOf(PRICING, null, bz);
+    if(rowp.price==null) return;
+    rowsBody.querySelectorAll('tr.color-start').forEach(tr=>{
+      const color=tr.dataset.color; if(!color) return;
+      const cell=PacificData.priceOf(PRICING, color, bz);
+      if(cell.price==null || !(cell.price < rowp.price)) return;
+      const pct=_pbPctOff(cell); if(!pct) return;
+      const cn=tr.querySelector('.cn'); if(!cn) return;
+      const sp=document.createElement('span');
+      sp.className='cnoff';
+      sp.textContent=pct+'% off';
+      cn.parentNode.insertBefore(sp, cn.nextSibling);
+    });
+  }
   /* 장바구니에 담을 때 쓰는 단가 */
   function unitPriceFor(color,size){
     if(!PRICING || !(window.PacificData&&PacificData.priceOf)) return null;
@@ -1336,6 +1377,7 @@
        ⚠ 부르는 쪽마다 markCellSales() 를 넣지 말 것 — 반드시 하나를 빠뜨린다.
        PRICING 이 아직 없으면 markCellSales 가 알아서 바로 돌아간다. */
     try{ markCellSales(); }catch(e){}
+    try{ markColorSales(); }catch(e){}
     /* ⚠⚠ 재고를 못 받았으면 **여기서** 알린다 — init 에서 한 번 적어두면
        loadSubstitute·loadPricing 이 표를 다시 그릴 때 지워진다 (실측, 2026-09-22).
        0 으로 채운 칸을 그대로 두면 거래처가 "전부 품절" 로 읽는다. */

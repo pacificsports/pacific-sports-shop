@@ -434,8 +434,6 @@
   .colcell .cimg img{max-width:100%;max-height:100%}
   .colcell .cimg svg{display:block;width:100%;height:100%}
   .colcell .cn{font-size:14px;font-weight:600;white-space:normal;line-height:1.2}
-  /* PCTOFF-1 - how much cheaper this colour is than the rest of the style */
-  .colcell .cnoff{display:block;width:100%;font-size:10.5px;font-weight:800;color:#c62828;letter-spacing:.02em;margin-top:2px;line-height:1.2}
   .cn-wrap{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;padding:0 8px}
   /* Edit 모드: 색 이름 옆 체크(켜기/끄기) */
   .cn-check{display:none}
@@ -1022,7 +1020,6 @@
     paintSizePrices();
     paintPriceBlock();
     markCellSales();
-    try{ markColorSales(); }catch(e){}
     try{ recalc(); }catch(e){}   // 가격이 늦게 도착해도 Subtotal 이 채워지도록
   }
   /* 사이즈 칸 하나의 내용: 가격(있으면) 위 · 사이즈 이름 아래 */
@@ -1106,34 +1103,6 @@
      The percent off the regular price is exact and needs no explaining, and it is the
      same number for every customer because a percent sale cuts each one's own price.
      Returns a string so 14.6 does not get rounded into a claim of 15. */
-  /* PCTOFF-4 - a sale on a size nobody can buy is not news.
-     markCellSales already skips sold-out cells ("not worth printing a price on
-     something they cannot buy"); the chips and the list now follow the same rule.
-     If the inventory call failed we do NOT hide anything - an empty stock map
-     would otherwise silence every sale on the page. */
-  function _pbSizeSellable(cObj, sz){
-    try{
-      if(typeof _stockFailed!=='undefined' && _stockFailed) return true;
-      if(!cObj) return true;
-      const sm=stockFor(cObj); if(!sm) return true;
-      const i=(allSizes||[]).indexOf(sz); if(i<0) return true;
-      let n=0;
-      Object.keys(sm).forEach(function(w){ const a=sm[w]; n += Number((a && a[i]) || 0); });
-      return n>0;
-    }catch(e){ return true; }
-  }
-  function _pbColorObj(nameOrRaw){
-    const t=String(nameOrRaw||'').toUpperCase();
-    return (colors||[]).find(c=>String(c.name).toUpperCase()===t
-      || String(c._raw||c.raw||c.name).toUpperCase()===t) || null;
-  }
-  function _pbPctOff(p){
-    if(!p || p.price == null || !(p.list > 0)) return null;
-    const d = (1 - (p.price / p.list)) * 100;
-    if(!(d > 0.5)) return null;
-    const r = Math.round(d);
-    return (Math.abs(d - r) < 0.2) ? String(r) : d.toFixed(1);
-  }
   /* 1~2개는 이름을 쓰고, 3개부터는 개수만 말하고 사이즈표로 보낸다.
      표에서는 paintSizePrices 가 세일 사이즈 머리칸에 on-sale 을, markCellSales 가
      색까지 지정된 칸에 빨간 단가를 이미 붙이고 있다 — 손님이 거기서 찾을 수 있다. */
@@ -1258,48 +1227,6 @@
      next to its name, so the shopper can see it while scanning the grid.
      Only colours below the style's own price get a chip - if everything is 10% off,
      none of them is "the cheap one" and a chip on every row says nothing. */
-  function markColorSales(){
-    if(!rowsBody) return;
-    rowsBody.querySelectorAll('.cnoff').forEach(e=>e.remove());
-    if(!PRICING || !(window.PacificData && PacificData.priceOf)) return;
-    if(!(PRICING.sales||[]).some(x=>x.color)) return;
-    const zs=(sizes&&sizes.length)?sizes:(allSizes||[]);
-    if(!zs.length) return;
-    rowsBody.querySelectorAll('tr.color-start').forEach(tr=>{
-      const color=tr.dataset.color; if(!color) return;
-      const cObj=_pbColorObj(color);
-      /* PCTOFF-2 - every size is measured, not just the base one.
-         [stated] 2026-12-08: a sale on Ocean Teal XS alone was reading as
-         "Ocean Teal 20% off", which says the whole colour is cheaper. */
-      const groups={}; const order=[]; let cheap=0, cmp=0;
-      zs.forEach(z=>{
-        const sz=String(z).toUpperCase();
-        if(!_pbSizeSellable(cObj, sz)) return;        /* PCTOFF-4 */
-        const cell=PacificData.priceOf(PRICING, color, sz);
-        const rowp=PacificData.priceOf(PRICING, null, sz);
-        if(cell.price==null || rowp.price==null) return;
-        cmp++;
-        if(!(cell.price < rowp.price)) return;
-        const pct=_pbPctOff(cell); if(!pct) return;
-        if(!groups[pct]){ groups[pct]=[]; order.push(pct); }
-        groups[pct].push(sz); cheap++;
-      });
-      if(!order.length) return;
-      const cn=tr.querySelector('.cn'); if(!cn) return;
-      /* the whole colour at one rate needs no size names */
-      const whole = (order.length===1 && cheap===cmp);
-      let at=cn;
-      order.forEach(pct=>{
-        const a=groups[pct];
-        const lab = whole ? '' : ((a.length<=3 ? a.join(' \u00b7 ') : (a.length+' sizes')) + ' ');
-        const sp=document.createElement('span');
-        sp.className='cnoff';
-        sp.textContent=lab+pct+'% off';
-        at.parentNode.insertBefore(sp, at.nextSibling);
-        at=sp;
-      });
-    });
-  }
   /* 장바구니에 담을 때 쓰는 단가 */
   function unitPriceFor(color,size){
     if(!PRICING || !(window.PacificData&&PacificData.priceOf)) return null;
@@ -1368,7 +1295,6 @@
        ⚠ 부르는 쪽마다 markCellSales() 를 넣지 말 것 — 반드시 하나를 빠뜨린다.
        PRICING 이 아직 없으면 markCellSales 가 알아서 바로 돌아간다. */
     try{ markCellSales(); }catch(e){}
-    try{ markColorSales(); }catch(e){}
     /* ⚠⚠ 재고를 못 받았으면 **여기서** 알린다 — init 에서 한 번 적어두면
        loadSubstitute·loadPricing 이 표를 다시 그릴 때 지워진다 (실측, 2026-09-22).
        0 으로 채운 칸을 그대로 두면 거래처가 "전부 품절" 로 읽는다. */

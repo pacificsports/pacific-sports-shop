@@ -2760,7 +2760,7 @@
     b.innerHTML = (on?'\u2605':'\u2606') + ' <span>' + (on?'Saved':'Save style') + '</span>';
     b.style.borderColor = on ? 'var(--accent,#3d5a40)' : 'var(--line-2,#e3e2db)';
     b.style.color       = on ? 'var(--accent,#3d5a40)' : 'var(--soft-ink,#56564f)';
-    b.title = on ? 'Remove from My Styles' : 'Save to My Styles — shows in the bar under the menu';
+    b.title = on ? 'Remove from your saved styles' : 'Save this style — it becomes a shortcut in the bar under the menu';
   }
   function favBtnSync(tries){
     const b=document.getElementById('favBtn'); if(!b) return;

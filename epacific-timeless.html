@@ -225,6 +225,15 @@
   .cat .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:30px;color:#c8c8bd;background:linear-gradient(165deg,#f4f4ee,#e9e9e0);transition:transform .6s cubic-bezier(.2,.7,.3,1)}
   .cat:hover .ph{transform:scale(1.05)}
   .cat .lbl{position:absolute;left:0;right:0;bottom:0;padding:16px;font-weight:500;font-size:15px;background:linear-gradient(transparent,rgba(28,28,26,.72));color:var(--bg)}
+  /* FABPHOTO-1 - 사진이 들어온 칸. 글자는 사진 **밑 빈 띄**에 앞힌다
+     (사진 위에 어두운 그라데이션을 깔면 옷 아랫도리가 가려진다 - Shop by Garment 에서 개던 그것). */
+  .cat.has-img{background:#faf9f5}
+  .cat.has-img .ph{display:none}
+  .cat.has-img img{position:absolute;left:50%;transform:translateX(-50%);bottom:62px;height:62%;width:auto;
+    max-width:none;object-fit:contain;mix-blend-mode:multiply;transition:height .6s cubic-bezier(.2,.7,.3,1)}
+  .cat.has-img:hover img{height:65%}
+  .cat.has-img .lbl{background:none;color:var(--ink);padding:0 14px 16px;font-size:13.5px;line-height:1.25}
+  @supports not (mix-blend-mode: multiply){ .cat.has-img{background:#fdfdfc} }
 
   .order{background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
   .order-wrap{max-width:1240px;margin:0 auto;padding:90px 30px}
@@ -296,18 +305,21 @@
   .gm-tile:hover{border-color:var(--line-2);transform:translateY(-3px)}
   .gm-tile.big{grid-column:span 6;grid-row:span 2}
   .gm-tile.sm{grid-column:span 3}
-  .gm-tile img{position:absolute;left:50%;transform:translateX(-50%);bottom:64px;height:76%;width:auto;
+  /* GMGAP-1 (2026-12-10) - [stated] Hyun: the label looked like it sat on the photo.
+     The label block is ~48px (small) / ~63px (big) tall but the photo bottom was at
+     64 / 80px, so they nearly touched. Lift the photo and trim it a little. */
+  .gm-tile img{position:absolute;left:50%;transform:translateX(-50%);bottom:96px;height:66%;width:auto;
     max-width:none;object-fit:contain;mix-blend-mode:multiply;transition:height .5s cubic-bezier(.2,.7,.3,1)}
-  .gm-tile.big img{bottom:80px;height:85%}
-  .gm-tile:hover img{height:79%}
-  .gm-tile.big:hover img{height:88%}
+  .gm-tile.big img{bottom:124px;height:76%}
+  .gm-tile:hover img{height:69%}
+  .gm-tile.big:hover img{height:79%}
   @supports not (mix-blend-mode: multiply){
     .gm-tile{background:#fdfdfc}
   }
-  .gm-tile .gl{position:absolute;left:22px;right:22px;bottom:18px}
+  .gm-tile .gl{position:absolute;left:22px;right:22px;bottom:20px}
   .gm-tile .gl b{display:block;font-family:var(--display);font-weight:400;font-size:24px;
     line-height:1.08;letter-spacing:-.01em;color:var(--ink)}
-  .gm-tile.big .gl{left:30px;right:30px;bottom:24px}
+  .gm-tile.big .gl{left:30px;right:30px;bottom:28px}
   .gm-tile.big .gl b{font-size:38px}
   .gm-tile .gl i{display:block;font-style:normal;font-size:12.5px;font-weight:500;letter-spacing:.06em;
     text-transform:uppercase;color:var(--accent);margin-top:7px;opacity:0;transform:translateY(5px);
@@ -349,8 +361,8 @@
     .gmt{grid-template-columns:repeat(2,1fr);grid-auto-rows:216px;gap:12px}
     .gm-tile.big{grid-column:span 2;grid-row:span 2}
     .gm-tile.sm{grid-column:span 1}
-    .gm-tile img{bottom:48px;height:70%}
-    .gm-tile.big img{bottom:62px;height:82%}
+    .gm-tile img{bottom:76px;height:60%}
+    .gm-tile.big img{bottom:94px;height:72%}
     .gm-tile .gl{left:15px;right:15px;bottom:12px}
     .gm-tile .gl b{font-size:19px}
     .gm-tile.big .gl{left:22px;right:22px;bottom:16px}
@@ -775,15 +787,66 @@
     <h2>Shop by Fabric</h2>
     <a href="epacific-category.html">View all collections →</a>
   </div>
+  <!-- FABPHOTO-1 (2026-12-10) - [stated] 하윤: 「여기에 사진 넣기로 하지 않았나」.
+       data-pref 의 스타일 중 **사진이 있는 첫 것**을 쓴다.
+       사진을 하나도 못 찾으면 지금처럼 글자 칸으로 남는다 (칸이 비지 않게). -->
   <div class="cats">
-    <a class="cat" href="epacific-category.html?fabric=cotton" style="text-decoration:none;color:inherit;"><div class="ph">100%</div><div class="lbl">100% Cotton</div></a>
-    <a class="cat" href="epacific-category.html?fabric=cvc" style="text-decoration:none;color:inherit;"><div class="ph">CVC</div><div class="lbl">60/40 CVC Blend</div></a>
-    <a class="cat" href="epacific-category.html?fabric=tri" style="text-decoration:none;color:inherit;"><div class="ph">Tri</div><div class="lbl">Tri-Blend</div></a>
-    <a class="cat" href="epacific-category.html?fabric=htr" style="text-decoration:none;color:inherit;"><div class="ph">Htr</div><div class="lbl">Color &amp; Snow Heather</div></a>
-    <a class="cat" href="epacific-category.html?fabric=pfd" style="text-decoration:none;color:inherit;"><div class="ph">PFD</div><div class="lbl">PFD</div></a>
-    <a class="cat" href="epacific-category.html?fabric=perf" style="text-decoration:none;color:inherit;"><div class="ph">Athletic</div><div class="lbl">Athletic</div></a>
+    <a class="cat" data-pref="1315,1210,1314,1322,1311" href="epacific-category.html?fabric=cotton" style="text-decoration:none;color:inherit;"><div class="ph">100%</div><div class="lbl">100% Cotton</div></a>
+    <a class="cat" data-pref="8368,1368,1388,1362,1364" href="epacific-category.html?fabric=cvc" style="text-decoration:none;color:inherit;"><div class="ph">CVC</div><div class="lbl">60/40 CVC Blend</div></a>
+    <a class="cat" data-pref="1530,1532,5230" href="epacific-category.html?fabric=tri" style="text-decoration:none;color:inherit;"><div class="ph">Tri</div><div class="lbl">Tri-Blend</div></a>
+    <a class="cat" data-pref="1360,1350,1352,2360" href="epacific-category.html?fabric=htr" style="text-decoration:none;color:inherit;"><div class="ph">Htr</div><div class="lbl">Color &amp; Snow Heather</div></a>
+    <a class="cat" data-pref="1390,1392,1290,1394" href="epacific-category.html?fabric=pfd" style="text-decoration:none;color:inherit;"><div class="ph">PFD</div><div class="lbl">PFD</div></a>
+    <a class="cat" data-pref="6535,9307,1580,1595" href="epacific-category.html?fabric=perf" style="text-decoration:none;color:inherit;"><div class="ph">Athletic</div><div class="lbl">Athletic</div></a>
   </div>
 </section>
+
+<script>
+/* FABPHOTO-1 (2026-12-10) - Shop by Fabric tiles get a real photo.
+   Falls back to the lettered tile when a photo cannot be found.
+   Hidden styles are never used (same rule as Shop by Garment). */
+(function(){
+  async function hiddenSet(){
+    var C = window.PACIFIC_CONFIG || {};
+    if(!C.SUPABASE_URL || !C.SUPABASE_ANON_KEY) throw new Error('no config');
+    var r = await fetch(C.SUPABASE_URL + '/rest/v1/style_settings?select=style_number,is_hidden&limit=100000',
+      { headers:{ apikey:C.SUPABASE_ANON_KEY, Authorization:'Bearer ' + C.SUPABASE_ANON_KEY } });
+    if(!r.ok) throw new Error('style_settings HTTP ' + r.status);
+    var out = {};
+    (await r.json() || []).forEach(function(x){ if(x && x.is_hidden) out[String(x.style_number)] = 1; });
+    return out;
+  }
+  async function boot(){
+    var tiles = document.querySelectorAll('.cats .cat[data-pref]');
+    if(!tiles.length) return;
+    if(!(window.PacificData && PacificData.getStyleThumbs)){
+      console.error('FABPHOTO-1: PacificData missing - tiles stay as letters'); return; }
+    var thumbs, hide;
+    try{
+      thumbs = await PacificData.getStyleThumbs();
+      hide   = await hiddenSet();
+    }catch(e){
+      console.error('FABPHOTO-1: load failed - tiles stay as letters', e); return; }
+    for(var i = 0; i < tiles.length; i++){
+      var el = tiles[i];
+      var list = String(el.dataset.pref || '').split(',');
+      var pick = null;
+      for(var j = 0; j < list.length && !pick; j++){
+        var n = list[j].trim();
+        if(n && !hide[n] && thumbs[n]) pick = n;
+      }
+      if(!pick) continue;
+      var img = document.createElement('img');
+      img.src = thumbs[pick];
+      img.alt = '';
+      img.loading = 'lazy';
+      el.insertBefore(img, el.firstChild);
+      el.classList.add('has-img');
+    }
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
 
 <!-- HOMEDEL-1 (2026-09-27) - 홈의 주문표 시연 블록을 없앴다.
      [stated] 하윤: "경쟁업체들은 이미 다 저런식으로 오더가 되거든 저게 우리의 장점이 아니야"

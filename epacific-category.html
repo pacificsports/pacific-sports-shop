@@ -1030,7 +1030,7 @@
           ${thumbs[no] ? `<img src="${thumbs[no]}" alt="Style ${no}" style="width:100%;height:100%;object-fit:contain;display:block">` : `<div class="ph">${no}</div>`}
           <div class="quick">View &amp; order →</div>
           ${favOn ? '<button class="fav-star on" type="button" data-fav="'+no+'" title="Saved — click to remove">\u2605</button>'
-                  : '<button class="fav-star" type="button" data-fav="'+no+'" title="Save to My Styles">\u2606</button>'}
+                  : '<button class="fav-star" type="button" data-fav="'+no+'" title="Save this style — it becomes a shortcut in the bar under the menu">\u2606</button>'}
           ${(clrOnCard||saleOnCard) ? '<div class="sale-tag">SALE</div>' : ''}
           ${editBadge}
         </div>
@@ -1056,7 +1056,7 @@
           if(on) _favSet.add(no); else _favSet.delete(no);
           _st.classList.toggle('on', on);
           _st.textContent = on ? '\u2605' : '\u2606';
-          _st.title = on ? 'Saved — click to remove' : 'Save to My Styles';
+          _st.title = on ? 'Saved — click to remove' : 'Save this style — it becomes a shortcut in the bar under the menu';
           _st.disabled=false;
         });
       }

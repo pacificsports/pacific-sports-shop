@@ -251,6 +251,8 @@
       '#favbar{border-bottom:1px solid #e8e7e1;background:#fbfbf9}' +
       '#favbar .in{max-width:1240px;margin:0 auto;padding:6px 30px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}' +
       '#favbar .lbl{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#8e8e85;flex:none}' +
+      '#favbar .hint{font-size:11px;color:#a8a89f;flex:none;margin-left:4px}' +
+      '@media(max-width:860px){#favbar .hint{display:none}}' +
       '#favbar a.fc{flex:none;display:inline-flex;align-items:baseline;gap:6px;padding:4px 11px;border:1px solid #e3e2db;border-radius:99px;' +
         'background:#fff;text-decoration:none;color:#1c1c1a;font-size:12.5px;line-height:1.5;white-space:nowrap}' +
       '#favbar a.fc:hover{border-color:#3d5a40;color:#3d5a40}' +
@@ -326,14 +328,19 @@
           bar.id = 'favbar';
           hd.parentNode.insertBefore(bar, hd.nextSibling);
         }
-        bar.innerHTML = '<div class="in"><span class="lbl">★ My Styles</span>' +
+        /* FAVNAME-1 (2026-12-10) - [stated] 하윤: 「My Styles 보단 자기가 저장해서
+           빨리 들어가는 것이라는 걸 표시하는 게 좋겠다」.
+           이름을 Saved styles 로 바꾸고, 무엇인지 한 줄로 적는다. */
+        bar.innerHTML = '<div class="in"><span class="lbl">★ Saved styles</span>' +
           nos.map(function (n) {
             var e = nm[n] || {};
             var t = e.s ? '<span class="nm">' + String(e.s).replace(/</g, '&lt;') + '</span>' : '';
             var ti = e.full ? ' title="' + String(e.full).replace(/"/g, '&quot;') + '"' : '';
             return '<a class="fc" draggable="true" data-no="' + n + '" href="epacific-product.html?style=' + encodeURIComponent(n) + '"' + ti + '>' +
                    '<span class="no">#' + n + '</span>' + t + '</a>';
-          }).join('') + '</div>';
+          }).join('')
+          + '<span class="hint">your shortcuts \u2014 press \u2606 on any style to add it</span>'
+          + '</div>';
         favWireDrag(bar);
       });
     });

@@ -52,7 +52,6 @@
     var map = {
       'my account': 'epacific-account.html',
       'order history': 'epacific-orders.html',
-      'shop by color': 'epacific-shopbycolor.html',
       'home': 'epacific-timeless.html'
     };
     var as = document.querySelectorAll('a[href="#"]');

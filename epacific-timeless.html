@@ -441,10 +441,10 @@
   <button onclick="location.href='admin-photos.html'" style="border:1px solid #4a5d4b;background:transparent;color:#e8e6df;padding:7px 16px;border-radius:8px;cursor:pointer;font-size:13px">Photos</button>
   <!-- BNREDIT-1 - 배너는 이 페이지에서 바로 고친다 (사진·상품설명과 같은 자리). -->
   <button id="homeStaffBnr" onclick="bnrOpen()" style="border:1px solid #4a5d4b;background:transparent;color:#e8e6df;padding:7px 16px;border-radius:8px;cursor:pointer;font-size:13px">Banner</button>
-  <!-- 👥 Staff: owner 에게만 보인다 (아래 initStaffBar 에서 켜준다).
-       admin-dashboard.html 파일 자체는 지우지 않았다 — 링크만 다 끊었으니 주소로는 열린다.
-       나중에 뭐가 빠진 게 나오면 그때 다시 꺼내면 된다. -->
-  <button id="homeStaffUsers" onclick="location.href='admin-staff.html'" style="display:none;border:1px solid #4a5d4b;background:transparent;color:#e8e6df;padding:7px 16px;border-radius:8px;cursor:pointer;font-size:13px">Staff</button>
+  <!-- ADMINOFF-1 (2026-12-11) Staff button removed.
+       [stated] Hyun: orders, signups, prices and staff accounts all live in psflowx.
+       The website keeps only what the website itself needs: Manage styles, Photos, Banner.
+       That staff screen is now a one-line notice page pointing at psflowx. -->
   <button id="homeStaffLogout" style="border:none;background:none;color:#b9b6ab;cursor:pointer;font-size:13px">Log out</button>
 </div>
 <script>
@@ -458,8 +458,6 @@
       bar.style.display='flex';
       const n=document.getElementById('homeStaffName');
       if(n) n.textContent=(st.name||st.email)+' ('+st.role+')';
-      const su=document.getElementById('homeStaffUsers');
-      if(su && st.role==='owner') su.style.display='';   // 직원 계정 관리는 owner 만
       const lo=document.getElementById('homeStaffLogout');
       if(lo) lo.addEventListener('click',()=>{ PacificAuth.logout(); location.reload(); });
     }catch(e){}

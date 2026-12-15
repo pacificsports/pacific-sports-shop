@@ -3739,8 +3739,24 @@
     });
     if(!_rfCards.length) return;
     /* RELFREE-1 - 배치는 묶음의 첫 스타일 한 줄에 모인다 */
-    _rfAnchor = rfFamAnchor(cur);
+    /* RELOWN-1 (2026-12-15) - 배치는 **보고 있는 그 스타일**에 담는다.
+       [stated] 하윤: "그냥 각 스타일마다 내가 정한순서대로 나오게는 못하나?"
+       전에는 묶음의 첫 스타일 한 줄에 모았는데, 1690 처럼 두 묶음에 걸친 스타일이 있으면
+       페이지마다 카드 수가 달라서 같은 줄을 써도 다르게 보였다.
+       이제 1290 에서 잡은 것은 1290 에만, 1690 에서 잡은 것은 1690 에만 쓴다.
+       ⚠ 아직 제 줄이 없으면 예전에 묶음에 담아뒀던 것을 한 번 빌려 와서 보여준다.
+         (저장은 언제나 제 줄로 간다 - 그래서 한 번 손대면 그때부터 제 것이 된다) */
+    _rfAnchor = String(cur);
     try{ _rfCN = (await loadStyleSettings(_rfAnchor)).color_names || {}; }catch(e){ _rfCN = {}; }
+    if(!rfArr(_rfCN[REL_ORD]).length){
+      const seedAt = rfFamAnchor(cur);
+      if(String(seedAt) !== String(cur)){
+        try{
+          const seed = (await loadStyleSettings(seedAt)).color_names || {};
+          [REL_ORD, REL_BRK, REL_GAP, REL_BOX].forEach(k => { if(_rfCN[k] === undefined && seed[k] !== undefined) _rfCN[k] = seed[k]; });
+        }catch(e){}
+      }
+    }
     rfRender();
     /* Edit 을 켜고 끄면 손잡이가 생기고 사라진다 */
     try{

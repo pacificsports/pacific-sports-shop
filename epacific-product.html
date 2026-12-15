@@ -3669,6 +3669,22 @@
     cell.appendChild(bar);
   }
 
+  /* RELHIDE-1 (2026-12-15) - 감춘 스타일은 이 묶음에서도 빠져야 한다.
+     [stated] 하윤: "1388 hide해서 웹싸이트에는 없는데 저기에는 버젖이 나오네"
+     ⚠ getStyles() 는 감춘 스타일도 그대로 돌려준다 - 목록(Shop All) 쪽은 style_settings 를
+       따로 읽어서 거른다. 여기서도 같은 칸(is_hidden)을 본다.
+     ⚠ 못 읽으면 아무도 안 뺀다 - 묶음이 통째로 비는 것보다 낫다. */
+  async function relHiddenSet(nos){
+    try{
+      const list=nos.map(n=>'"'+String(n)+'"').join(',');
+      const r=await fetch(_SBcfg.SUPABASE_URL+'/rest/v1/style_settings?style_number=in.('+encodeURIComponent(list)+')&select=style_number,is_hidden',
+        {headers:{apikey:_SBcfg.SUPABASE_ANON_KEY,Authorization:'Bearer '+_SBcfg.SUPABASE_ANON_KEY}});
+      if(!r.ok) return new Set();
+      const d=await r.json();
+      return new Set((d||[]).filter(x=>x.is_hidden).map(x=>String(x.style_number)));
+    }catch(e){ return new Set(); }
+  }
+
   async function boot(){
     const box=document.getElementById('relatedStyles'); if(!box) return;
     const cur=String(new URLSearchParams(location.search).get('style')||'1368');
@@ -3676,10 +3692,11 @@
     const others=fam.filter(n=>n!==cur); if(!others.length) return;
     let styles=[]; try{ styles=await PacificData.getStyles(); }catch(e){}
     const byNo={}; styles.forEach(s=>{ byNo[String(s.no)]=s; });
+    const relHid=await relHiddenSet(others);   /* RELHIDE-1 */
     /* 카탈로그에 없는 번호는 아예 안 보여준다 — 눌러도 빈 페이지가 나오는 죽은 카드가 된다 */
     const relName=(d)=>{ const t=String(d||'').trim();
       const c=t.replace(/^(Adult|Youth|Kids|Juvy|Toddler|Mens|Men's)\s+/i,'').trim(); return c||t; };
-    _rfCards = others.filter(n=>byNo[n]).map(n=>{
+    _rfCards = others.filter(n=>byNo[n] && !relHid.has(String(n))).map(n=>{
       const st=byNo[n];
       let desc=relName(st?(st.desc||''):'');
       try{ if(st && window.PacificData && PacificData.styleName) desc = PacificData.styleName(st.no, st.desc); }catch(e){}

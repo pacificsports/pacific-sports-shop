@@ -3412,7 +3412,7 @@
   const REL_ORD='__RELORD__', REL_BRK='__RELBRK__', REL_GAP='__RELGAP__', REL_BOX='__RELBOX__';
   const REL_GAP_MAX=2;
   const RF_SZ=[12,14,16,19,23,27,32,40,52], RF_WT=[300,400,500,600,700];
-  let _rfAnchor='', _rfCN={}, _rfSel=null, _rfCards=[], _rfBusy=false;
+  let _rfAnchor='', _rfCN={}, _rfSel=null, _rfCards=[], _rfBusy=false, _rfFam=[];   /* RELORD-2 */
 
   function rfFamAnchor(no){
     for(const g of FAMILIES){ if(g.map(String).indexOf(String(no)) >= 0) return String(g[0]); }
@@ -3420,11 +3420,41 @@
   }
   const rfArr = v => Array.isArray(v) ? v.map(String) : [];
   const rfObj = v => (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
-  function rfOrder(all){
+  /* RELORD-2 (2026-12-15) - 차례는 **식구 전체**로 담는다.
+     [stated] 하윤: "나갔다 다시 들어가면 내가 정해놓은대로 안나오고 다시 자꾸 바뀌는데"
+     왜 틀어졌나: 저장할 때 **그 페이지에 보이는 카드만** 담았다. 페이지마다 자기 자신이
+     빠지니까, 1311 에서 잡은 차례에는 1311 이 없고 1315 가 들어간다. 그 줄을 1315 페이지가
+     읽으면 1311 이 어디에도 없어서 맨 뒤로 밀린다 - 그래서 볼 때마다 달라 보였다.
+     고침: 담을 때 안 보이는 식구(그 페이지 자신, 감춘 스타일)도 제자리에 끼워서 통째로 담는다. */
+  function rfOrderFull(){
     const want = rfArr(_rfCN[REL_ORD]);
+    const fam = (_rfFam || []).map(String);
+    if(!fam.length) return want.slice();        /* 식구를 아직 못 읽었으면 담긴 차례만 */
     const out = [], seen = {};
-    want.forEach(n => { if(all.indexOf(n) >= 0 && !seen[n]){ seen[n] = 1; out.push(n); } });
-    all.forEach(n => { if(!seen[n]){ seen[n] = 1; out.push(n); } });   /* 새로 생긴 스타일은 뒤에 */
+    want.forEach(n => { if(fam.indexOf(n) >= 0 && !seen[n]){ seen[n] = 1; out.push(n); } });
+    /* 담긴 차례에 없는 식구는 원래 식구 차례의 '앞 사람' 바로 뒤에 끼운다 */
+    fam.forEach((n, ix) => {
+      if(seen[n]) return;
+      seen[n] = 1;
+      let at = out.length;
+      for(let p = ix - 1; p >= 0; p--){ const q = out.indexOf(fam[p]); if(q >= 0){ at = q + 1; break; } }
+      out.splice(at, 0, n);
+    });
+    return out;
+  }
+  function rfOrder(all){
+    const out = rfOrderFull().filter(n => all.indexOf(n) >= 0);
+    all.forEach(n => { if(out.indexOf(n) < 0) out.push(n); });   /* 새로 생긴 스타일은 뒤에 */
+    return out;
+  }
+  /* 보이는 카드만 끌어서 바꿨어도 저장은 식구 전체 차례로 한다.
+     안 보이는 식구는 제자리를 지킨다. */
+  function rfMerge(vis){
+    const full = rfOrderFull();
+    const isVis = {}; vis.forEach(n => { isVis[n] = 1; });
+    let k = 0;
+    const out = full.map(n => (isVis[n] && k < vis.length) ? vis[k++] : n);
+    vis.slice(k).forEach(n => { if(out.indexOf(n) < 0) out.push(n); });
     return out;
   }
   function rfItems(key){
@@ -3520,11 +3550,12 @@
         e.preventDefault(); el.classList.remove('over');
         const from = dragNo, to = el.dataset.no;
         if(!from || !to || from === to) return;
-        const list = rfOrder(_rfCards.map(c => c.no));
-        const i = list.indexOf(from); if(i < 0) return;
-        list.splice(i, 1);
-        const j = list.indexOf(to);
-        list.splice(j < 0 ? list.length : j, 0, from);
+        const vis = rfOrder(_rfCards.map(c => c.no));
+        const i = vis.indexOf(from); if(i < 0) return;
+        vis.splice(i, 1);
+        const j = vis.indexOf(to);
+        vis.splice(j < 0 ? vis.length : j, 0, from);
+        const list = rfMerge(vis);          /* RELORD-2 - 식구 전체로 담는다 */
         _rfCN[REL_ORD] = list; rfRender();
         await rfSave({ [REL_ORD]: list });
       });
@@ -3689,6 +3720,7 @@
     const box=document.getElementById('relatedStyles'); if(!box) return;
     const cur=String(new URLSearchParams(location.search).get('style')||'1368');
     const fam=famFor(cur); if(!fam) return;
+    _rfFam = fam.map(String);                 /* RELORD-2 - 식구 전체(자기 자신 포함) */
     const others=fam.filter(n=>n!==cur); if(!others.length) return;
     let styles=[]; try{ styles=await PacificData.getStyles(); }catch(e){}
     const byNo={}; styles.forEach(s=>{ byNo[String(s.no)]=s; });

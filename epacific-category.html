@@ -597,11 +597,27 @@
     /* 표지는 **맨 마지막에** 덮는다 — 어떤 경우에도 카드 사진은 표지다 */
     Object.keys(styleCover).forEach(no=>{ thumbs[no]=styleCover[no]; });
   }
+  /* CNLIVE-1 (2026-12-15) - ⚠⚠⚠ color_names 는 **여럿이 같이 쓰는 jsonb 한 줄**이다.
+     진열 차례(__RANK__) · 새 줄 · 빈 칸 · 상품페이지 묶음칸 배치(__RELORD__ 등) · 색 이름이
+     전부 한 줄에 들어 있다.
+     전에는 이 화면을 열 때 떠 둔 기억(colorNamesMap)을 그대로 얹어 저장했다.
+     그래서 이 탭을 띄워 둔 채로 상품페이지에서 배치를 잡으면, 여기서 카드 하나만 끌어도
+     그 배치가 통째로 날아갔다. [stated] 하윤: "자꾸 다시 변하는거 같은데"
+     이제 쓰기 직전에 서버에서 그 줄을 다시 읽어 내가 바꾼 칸만 얹는다. */
+  async function cnLive(no){
+    no = String(no);
+    try{
+      const r = await fetch(_SBcfg.SUPABASE_URL + '/rest/v1/style_settings?style_number=eq.' + encodeURIComponent(no) + '&select=color_names',
+        { headers:_anonH() });
+      if(r.ok){ const d = await r.json(); const cn = (d && d[0] && d[0].color_names) || {}; colorNamesMap[no] = cn; return cn; }
+    }catch(e){}
+    return colorNamesMap[no] || {};          /* 못 읽으면 예전처럼 화면 기억으로 */
+  }
   // 진열 순서(rank) 저장 (color_names 안 예약 키에 병합 upsert)
   async function saveRank(styleNo, rank){
     const tk=(()=>{try{return (JSON.parse(localStorage.getItem('pacific_user')||'null')||{}).token;}catch(e){return null;}})();
     if(!tk){ alert('Session expired. Please log in again.'); return false; }
-    const no=String(styleNo); const cn=Object.assign({}, colorNamesMap[no]||{}); cn[RANK_KEY]=rank; colorNamesMap[no]=cn;
+    const no=String(styleNo); const cn=Object.assign({}, await cnLive(no)); cn[RANK_KEY]=rank; colorNamesMap[no]=cn;
     const H={apikey:_SBcfg.SUPABASE_ANON_KEY,Authorization:'Bearer '+tk,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'};
     const r=await fetch(_SBcfg.SUPABASE_URL+'/rest/v1/style_settings',
       {method:'POST',headers:H,body:JSON.stringify({style_number:no,color_names:cn,updated_at:new Date().toISOString()})});
@@ -612,7 +628,7 @@
   async function saveRowBreak(styleNo, on){
     const tk=(()=>{try{return (JSON.parse(localStorage.getItem('pacific_user')||'null')||{}).token;}catch(e){return null;}})();
     if(!tk){ alert('Session expired. Please log in again.'); return false; }
-    const no=String(styleNo); const cn=Object.assign({}, colorNamesMap[no]||{});
+    const no=String(styleNo); const cn=Object.assign({}, await cnLive(no));
     if(on) cn[BRK_KEY]=true; else delete cn[BRK_KEY];
     layStamp(cn);   /* VIEWONLY-1 */
     colorNamesMap[no]=cn;
@@ -625,7 +641,7 @@
   async function saveGap(styleNo, n){
     const tk=(()=>{try{return (JSON.parse(localStorage.getItem('pacific_user')||'null')||{}).token;}catch(e){return null;}})();
     if(!tk){ alert('Session expired. Please log in again.'); return false; }
-    const no=String(styleNo); const cn=Object.assign({}, colorNamesMap[no]||{});
+    const no=String(styleNo); const cn=Object.assign({}, await cnLive(no));
     if(n>0) cn[GAP_KEY]=n; else delete cn[GAP_KEY];
     layStamp(cn);   /* VIEWONLY-1 */
     colorNamesMap[no]=cn;
@@ -638,7 +654,7 @@
   async function saveGapTxt(styleNo, arr){
     const tk=(()=>{try{return (JSON.parse(localStorage.getItem('pacific_user')||'null')||{}).token;}catch(e){return null;}})();
     if(!tk){ alert('Session expired. Please log in again.'); return false; }
-    const no=String(styleNo); const cn=Object.assign({}, colorNamesMap[no]||{});
+    const no=String(styleNo); const cn=Object.assign({}, await cnLive(no));
     const clean=(arr||[]).map(x=>String(x==null?'':x));
     while(clean.length && !clean[clean.length-1]) clean.pop();
     if(clean.length) cn[GAPTXT_KEY]=clean; else delete cn[GAPTXT_KEY];
@@ -653,7 +669,7 @@
   async function saveGapBox(styleNo, arr){
     const tk=(()=>{try{return (JSON.parse(localStorage.getItem('pacific_user')||'null')||{}).token;}catch(e){return null;}})();
     if(!tk){ alert('Session expired. Please log in again.'); return false; }
-    const no=String(styleNo); const cn=Object.assign({}, colorNamesMap[no]||{});
+    const no=String(styleNo); const cn=Object.assign({}, await cnLive(no));
     const clean=(arr||[]).map(a=>Array.isArray(a)?a.map(gfNorm).filter(it=>it.v.trim()):[]);
     while(clean.length && !clean[clean.length-1].length) clean.pop();
     if(clean.length) cn[GAPBOX_KEY]=clean; else delete cn[GAPBOX_KEY];
@@ -671,7 +687,7 @@
   async function saveGapBrk(styleNo, arr, clearCardBrk){
     const tk=(()=>{try{return (JSON.parse(localStorage.getItem('pacific_user')||'null')||{}).token;}catch(e){return null;}})();
     if(!tk){ alert('Session expired. Please log in again.'); return false; }
-    const no=String(styleNo); const cn=Object.assign({}, colorNamesMap[no]||{});
+    const no=String(styleNo); const cn=Object.assign({}, await cnLive(no));
     const uniq=[];
     (arr||[]).map(Number).filter(v=>Number.isFinite(v)&&v>=0).sort((a,b)=>a-b)
       .forEach(v=>{ if(uniq.indexOf(v)<0) uniq.push(v); });
@@ -688,7 +704,7 @@
   async function saveGapBrkAndRowBreak(styleNo, on){
     const tk=(()=>{try{return (JSON.parse(localStorage.getItem('pacific_user')||'null')||{}).token;}catch(e){return null;}})();
     if(!tk){ alert('Session expired. Please log in again.'); return false; }
-    const no=String(styleNo); const cn=Object.assign({}, colorNamesMap[no]||{});
+    const no=String(styleNo); const cn=Object.assign({}, await cnLive(no));
     delete cn[GAPBRK_KEY];
     if(on) cn[BRK_KEY]=true; else delete cn[BRK_KEY];
     layStamp(cn);   /* VIEWONLY-1 */
@@ -711,7 +727,7 @@
   async function saveSaleTag(styleNo, on){
     const tk=(()=>{try{return (JSON.parse(localStorage.getItem('pacific_user')||'null')||{}).token;}catch(e){return null;}})();
     if(!tk){ alert('Session expired. Please log in again.'); return false; }
-    const no=String(styleNo); const cn=Object.assign({}, colorNamesMap[no]||{});
+    const no=String(styleNo); const cn=Object.assign({}, await cnLive(no));
     if(on) cn[SALE_KEY]=true; else delete cn[SALE_KEY];
     colorNamesMap[no]=cn;
     const H={apikey:_SBcfg.SUPABASE_ANON_KEY,Authorization:'Bearer '+tk,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'};
@@ -723,7 +739,7 @@
   async function saveClearance(styleNo, on){
     const tk=(()=>{try{return (JSON.parse(localStorage.getItem('pacific_user')||'null')||{}).token;}catch(e){return null;}})();
     if(!tk){ alert('Session expired. Please log in again.'); return false; }
-    const no=String(styleNo); const cn=Object.assign({}, colorNamesMap[no]||{});
+    const no=String(styleNo); const cn=Object.assign({}, await cnLive(no));
     if(on) cn[CLR_KEY]=true; else delete cn[CLR_KEY];
     colorNamesMap[no]=cn;
     const H={apikey:_SBcfg.SUPABASE_ANON_KEY,Authorization:'Bearer '+tk,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'};

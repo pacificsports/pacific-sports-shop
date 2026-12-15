@@ -1826,15 +1826,23 @@
   }
 
   // 색 이름 저장 (실제 저장 로직)
+  /* CNMERGE-1 (2026-12-15) - ⚠⚠ color_names 는 **여럿이 같이 쓰는 한 줄**이다.
+     색 이름 말고도 묶음 칸 배치(__RELORD__ 등)와 목록 차례(__RANK__)가 같이 들어 있다.
+     전에는 페이지를 열 때 떠 둔 기억(styleSettings.color_names)을 통째로 덮어써서,
+     배치를 잡은 뒤 색 이름을 한 번 고치면 **배치가 통째로 날아갔다**.
+     이제 쓰기 직전에 서버에서 다시 읽어 내가 바꾼 칸만 얹는다. */
   async function applyColorName(raw, name){
     name=(name||'').trim(); if(!name) return;
-    const map=Object.assign({}, styleSettings.color_names||{});
+    let live = {};
+    try{ live = (await loadStyleSettings(currentStyle)).color_names || {}; }catch(e){ live = styleSettings.color_names || {}; }
+    const map=Object.assign({}, live);
     map[raw]=name; styleSettings.color_names=map;
     allColors.forEach(c=>{ if(c._raw===raw) c.name=name; });
     colors = allColors.filter(c=>!hiddenColors.includes(c._raw));
     rebuildColorViews();
     const ok=await saveSettings(currentStyle,{color_names:map});
     if(!ok) alert('Could not save. Please try again.');
+    /* 배치 쪽(rfSave)은 쓰기 직전에 서버를 다시 읽으니 여기서 따로 맞출 것이 없다 */
   }
   // 이름 자리에서 바로 수정 (더블클릭 → 입력칸)
   function inlineEditName(nmEl){

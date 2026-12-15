@@ -531,6 +531,42 @@
   .related{margin:2px 0 22px}
   .rel-h{font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:11px}
   .rel-row{display:flex;gap:10px;flex-wrap:wrap}
+  /* RELFREE-1 - 뒤에서 거듬으로 다룬다. 칸 수는 폭으로만 정한다 (4 → 3 → 2) */
+  .rel-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  @media(min-width:760px){ .rel-grid{grid-template-columns:repeat(3,1fr)} }
+  @media(min-width:980px){ .rel-grid{grid-template-columns:repeat(4,1fr)} }
+  .rel-slot{display:flex;flex-direction:column;min-width:0}
+  .rel-slot.rowstart{grid-column-start:1}
+  .rel-slot .rel-card{flex:1 1 auto}
+  .rel-gap{position:relative;overflow:hidden;min-height:76px}
+  .rf-edit .rel-gap{overflow:visible}
+  .rel-gap.rowstart{grid-column-start:1}
+  .rf-i{position:absolute;margin:0;white-space:pre-wrap;overflow-wrap:break-word;color:var(--ink);line-height:1.25}
+  .rf-i.f-d{font-family:var(--display)}
+  .rf-i.f-b{font-family:var(--body)}
+  /* 편집모드에서만 보이는 것들 */
+  .rf-edit .rel-gap{border:1px dashed var(--line);border-radius:12px}
+  .rf-edit .rel-slot{cursor:move}
+  .rf-edit .rel-slot.dragging{opacity:.4}
+  .rf-edit .rel-slot.over .rel-card{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+  .rf-edit .rf-i{cursor:move;outline:1px dashed transparent;border-radius:4px}
+  .rf-edit .rf-i:hover{outline-color:var(--line-2)}
+  .rf-edit .rf-i.sel{outline:1px solid var(--accent)}
+  .rf-h{position:absolute;right:-5px;bottom:-5px;width:11px;height:11px;background:var(--accent);border-radius:3px;cursor:ew-resize}
+  .rf-row{display:flex;gap:4px;margin-top:5px}
+  .rf-row button,.rf-add,.rf-rm{font:inherit;font-size:10.5px;font-weight:600;padding:2px 6px;
+    border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--faint);cursor:pointer}
+  .rf-row button.on{color:var(--accent);border-color:var(--accent)}
+  .rf-add{position:absolute;left:6px;bottom:6px;z-index:5;color:var(--accent)}
+  .rf-rm{position:absolute;right:6px;bottom:6px;z-index:5}
+  .rf-bar{position:absolute;left:0;right:auto;top:calc(100% + 5px);z-index:20;
+    display:flex;flex-wrap:wrap;gap:4px;width:max-content;max-width:520px;
+    background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:5px 6px;
+    box-shadow:0 6px 18px rgba(28,28,26,.16)}
+  .rf-bar button{flex:0 0 auto;white-space:nowrap;font:inherit;font-size:10.5px;font-weight:600;padding:2px 6px;border:1px solid var(--line);
+    border-radius:6px;background:#fff;color:var(--faint);cursor:pointer}
+  .rf-bar button.on{color:var(--accent);border-color:var(--accent)}
+  .rf-bar button.del{color:#b91c1c;border-color:#fca5a5}
   /* 카드가 190px 로 고정돼 있어서 5개면 990px — 칸(912px)을 넘어 한 장이 다음 줄로 밀렸다.
      고정 폭 대신 남는 자리를 나눠 갖게 한다(flex:1 1 130px) → 개수가 몇이든 한 줄에 들어간다.
      너무 많아지면 알아서 두 줄로 나뉘되 줄마다 폭이 고르게 맞는다. */
@@ -3365,6 +3401,274 @@
     }
     return out.length ? out : null;
   }
+  /* ═══ RELFREE-1 (2026-12-15) — 이 묶음 칸을 자유 자재로 배치한다 ═══
+     [stated] 하윤: "이거 우리가 자유 자재로 자리 배치할수있게 하자고 하지 않았나?"
+     목록(Shop All)의 GAPFREE 와 **같은 생각**이다: 격자 + 빈 칸 + 빈 칸에 올려놓는 글자 덩어리.
+     ⚠ 자리는 픽셀이 아니라 **칸 대비 %** 로 담는다 — 4칸/3칸/2칸 어디서도 같은 자리에 온다.
+     ⚠ 저장은 **묶음의 첫 스타일**(anchor) 한 줄에 모은다. 그래야 1315 페이지에서 고친 배치가
+        1311·2310 … 같은 식구 페이지에도 그대로 간다 (같은 블록이니까).
+     ⚠ 자리를 번호가 아니라 **스타일 번호**로 적는다 — 보는 페이지마다 자기 자신이 빠져서
+        번호(index)로 적으면 페이지가 바뀔 때 배치가 밀린다. */
+  const REL_ORD='__RELORD__', REL_BRK='__RELBRK__', REL_GAP='__RELGAP__', REL_BOX='__RELBOX__';
+  const REL_GAP_MAX=2;
+  const RF_SZ=[12,14,16,19,23,27,32,40,52], RF_WT=[300,400,500,600,700];
+  let _rfAnchor='', _rfCN={}, _rfSel=null, _rfCards=[], _rfBusy=false;
+
+  function rfFamAnchor(no){
+    for(const g of FAMILIES){ if(g.map(String).indexOf(String(no)) >= 0) return String(g[0]); }
+    return String(no);
+  }
+  const rfArr = v => Array.isArray(v) ? v.map(String) : [];
+  const rfObj = v => (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+  function rfOrder(all){
+    const want = rfArr(_rfCN[REL_ORD]);
+    const out = [], seen = {};
+    want.forEach(n => { if(all.indexOf(n) >= 0 && !seen[n]){ seen[n] = 1; out.push(n); } });
+    all.forEach(n => { if(!seen[n]){ seen[n] = 1; out.push(n); } });   /* 새로 생긴 스타일은 뒤에 */
+    return out;
+  }
+  function rfItems(key){
+    const b = rfObj(_rfCN[REL_BOX])[key];
+    return Array.isArray(b) ? b : [];
+  }
+  function rfNorm(it){
+    const x = Math.max(0, Math.min(96, Number(it.x) || 0));
+    return { k:'t', x:x,
+      y: Math.max(0, Math.min(96, Number(it.y) || 0)),
+      w: Math.max(8, Math.min(100 - x, Number(it.w) || 86)),   /* 칸 밖으로 안 나가게 */
+      s: RF_SZ.indexOf(Number(it.s)) >= 0 ? Number(it.s) : 19,
+      f: it.f === 'b' ? 'b' : 'd',
+      b: RF_WT.indexOf(Number(it.b)) >= 0 ? Number(it.b) : 400,
+      a: (it.a === 'c' || it.a === 'r') ? it.a : 'l',
+      v: String(it.v == null ? '' : it.v) };
+  }
+  /* ⚠ 라이브를 다시 읽어 **내가 바꾼 칸만** 얹는다 — color_names 는 여럿이 쓰는 jsonb 한 줄이다 */
+  async function rfSave(patch){
+    if(!_rfAnchor) return false;
+    let live = {};
+    try{ live = (await loadStyleSettings(_rfAnchor)).color_names || {}; }catch(e){ live = {}; }
+    const cn = Object.assign({}, live);
+    Object.keys(patch).forEach(k => {
+      const v = patch[k];
+      const empty = v == null || (Array.isArray(v) && !v.length) || (typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length);
+      if(empty) delete cn[k]; else cn[k] = v;
+    });
+    const ok = await saveSettings(_rfAnchor, { color_names: cn });
+    if(ok) _rfCN = cn;
+    return ok;
+  }
+  function rfIsEdit(){ return document.body.classList.contains('editmode'); }
+
+  /* ── 그리기 ───────────────────────────────────────────────── */
+  function rfRender(){
+    const box = document.getElementById('relatedStyles'); if(!box) return;
+    const edit = rfIsEdit();
+    const order = rfOrder(_rfCards.map(c => c.no));
+    const byNo = {}; _rfCards.forEach(c => { byNo[c.no] = c; });
+    const brk = rfArr(_rfCN[REL_BRK]);
+    const gaps = rfObj(_rfCN[REL_GAP]);
+    let html = '';
+    order.forEach(n => {
+      const c = byNo[n]; if(!c) return;
+      const gn = Math.max(0, Math.min(REL_GAP_MAX, Number(gaps[n]) || 0));
+      for(let gi = 0; gi < gn; gi++){
+        const key = n + '|' + gi;
+        const items = rfItems(key).map(rfNorm);
+        html += '<div class="rel-gap" data-k="' + rfEsc(key) + '">'
+             + items.map((it, ix) => rfItemHtml(it, ix)).join('')
+             + (edit ? ('<button type="button" class="rf-add" data-k="' + rfEsc(key) + '">＋ text</button>'
+                      + '<button type="button" class="rf-rm" data-no="' + rfEsc(n) + '">✕ gap</button>') : '')
+             + '</div>';
+      }
+      html += '<div class="rel-slot' + (brk.indexOf(n) >= 0 ? ' rowstart' : '') + '" data-no="' + rfEsc(n) + '"'
+            + (edit ? ' draggable="true"' : '') + '>'
+            + '<a class="rel-card" href="epacific-product.html?style=' + encodeURIComponent(n) + '"'
+            + (edit ? ' onclick="return false"' : '') + '>'
+            + '<span class="rel-no">#' + rfEsc(n) + '</span>'
+            + (c.nm ? '<span class="rel-nm">' + rfEsc(c.nm) + '</span>' : '')
+            + (c.cat ? '<span class="rel-cat">' + rfEsc(c.cat) + '</span>' : '')
+            + '</a>'
+            + (edit ? ('<div class="rf-row"><button type="button" class="rf-brk' + (brk.indexOf(n) >= 0 ? ' on' : '') + '" data-no="' + rfEsc(n) + '">'
+                       + (brk.indexOf(n) >= 0 ? '↵ new row ✓' : '↵ new row') + '</button>'
+                       + '<button type="button" class="rf-gap" data-no="' + rfEsc(n) + '">▫ gap ' + (Number(gaps[n]) || 0) + '</button></div>') : '')
+            + '</div>';
+    });
+    box.innerHTML = '<div class="rel-h">Complete the collection with more styles</div>'
+                  + '<div class="rel-grid' + (edit ? ' rf-edit' : '') + '">' + html + '</div>';
+    box.style.display = '';
+    if(edit) rfWire();
+  }
+  function rfEsc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+  function rfItemHtml(it, ix){
+    return '<div class="rf-i f-' + it.f + '" data-ix="' + ix + '" style="left:' + it.x + '%;top:' + it.y + '%;width:' + it.w + '%;'
+         + 'font-size:' + it.s + 'px;font-weight:' + it.b + ';text-align:' + (it.a === 'c' ? 'center' : it.a === 'r' ? 'right' : 'left') + ';">'
+         + rfEsc(it.v) + '</div>';
+  }
+
+  /* ── 편집모드 손잡이 ──────────────────────────────────────── */
+  function rfWire(){
+    const grid = document.querySelector('#relatedStyles .rel-grid'); if(!grid) return;
+
+    /* 끌어서 차례 바꾸기 (HTML5 drag — 카드 사이로 떨어뜨린다) */
+    let dragNo = null;
+    grid.querySelectorAll('.rel-slot').forEach(el => {
+      el.addEventListener('dragstart', e => { dragNo = el.dataset.no; el.classList.add('dragging'); try{ e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragNo); }catch(x){} });
+      el.addEventListener('dragend', () => { dragNo = null; el.classList.remove('dragging'); grid.querySelectorAll('.over').forEach(x => x.classList.remove('over')); });
+      el.addEventListener('dragover', e => { if(dragNo && dragNo !== el.dataset.no){ e.preventDefault(); el.classList.add('over'); } });
+      el.addEventListener('dragleave', () => el.classList.remove('over'));
+      el.addEventListener('drop', async e => {
+        e.preventDefault(); el.classList.remove('over');
+        const from = dragNo, to = el.dataset.no;
+        if(!from || !to || from === to) return;
+        const list = rfOrder(_rfCards.map(c => c.no));
+        const i = list.indexOf(from); if(i < 0) return;
+        list.splice(i, 1);
+        const j = list.indexOf(to);
+        list.splice(j < 0 ? list.length : j, 0, from);
+        _rfCN[REL_ORD] = list; rfRender();
+        await rfSave({ [REL_ORD]: list });
+      });
+    });
+
+    /* ↵ 새 줄 */
+    grid.querySelectorAll('.rf-brk').forEach(b => b.addEventListener('click', async () => {
+      if(_rfBusy) return; _rfBusy = true;
+      const no = b.dataset.no;
+      const cur = rfArr(_rfCN[REL_BRK]);
+      const next = cur.indexOf(no) >= 0 ? cur.filter(x => x !== no) : cur.concat([no]);
+      _rfCN[REL_BRK] = next; rfRender();
+      await rfSave({ [REL_BRK]: next }); _rfBusy = false;
+    }));
+
+    /* ▫ 빈 칸 0 → 1 → 2 → 0 */
+    grid.querySelectorAll('.rf-gap').forEach(b => b.addEventListener('click', async () => {
+      if(_rfBusy) return; _rfBusy = true;
+      const no = b.dataset.no;
+      const g = Object.assign({}, rfObj(_rfCN[REL_GAP]));
+      const n = ((Number(g[no]) || 0) + 1) % (REL_GAP_MAX + 1);
+      if(n) g[no] = n; else delete g[no];
+      _rfCN[REL_GAP] = g; rfRender();
+      await rfSave({ [REL_GAP]: g }); _rfBusy = false;
+    }));
+    grid.querySelectorAll('.rf-rm').forEach(b => b.addEventListener('click', async () => {
+      if(_rfBusy) return; _rfBusy = true;
+      const no = b.dataset.no;
+      const g = Object.assign({}, rfObj(_rfCN[REL_GAP])); delete g[no];
+      const boxes = Object.assign({}, rfObj(_rfCN[REL_BOX]));
+      Object.keys(boxes).forEach(k => { if(k.split('|')[0] === no) delete boxes[k]; });
+      _rfCN[REL_GAP] = g; _rfCN[REL_BOX] = boxes; _rfSel = null; rfRender();
+      await rfSave({ [REL_GAP]: g, [REL_BOX]: boxes }); _rfBusy = false;
+    }));
+
+    /* ＋ 글자 */
+    grid.querySelectorAll('.rf-add').forEach(b => b.addEventListener('click', async () => {
+      if(_rfBusy) return; _rfBusy = true;
+      const key = b.dataset.k;
+      const boxes = Object.assign({}, rfObj(_rfCN[REL_BOX]));
+      const list = (Array.isArray(boxes[key]) ? boxes[key] : []).slice();
+      list.push(rfNorm({ x:6, y:38, w:86, s:19, f:'d', b:400, a:'l', v:'Text' }));
+      boxes[key] = list; _rfCN[REL_BOX] = boxes;
+      _rfSel = { key:key, ix:list.length - 1 }; rfRender();
+      await rfSave({ [REL_BOX]: boxes }); _rfBusy = false;
+    }));
+
+    /* 글자 덩어리: 고르기 · 끌기 · 폭 늘이기 · 글 고치기 */
+    grid.querySelectorAll('.rel-gap').forEach(cell => {
+      const key = cell.dataset.k;
+      cell.querySelectorAll('.rf-i').forEach(el => {
+        const ix = Number(el.dataset.ix);
+        el.addEventListener('mousedown', e => {
+          if(el.isContentEditable && document.activeElement === el) return;   /* 글 고치는 중엔 안 끈다 */
+          if(e.target.classList.contains('rf-h')) return;
+          _rfSel = { key:key, ix:ix };
+          rfBar(cell, el, key, ix);
+          rfDrag(e, cell, el, key, ix, false);
+        });
+        el.addEventListener('dblclick', () => {
+          el.contentEditable = 'true'; el.focus();
+          el.addEventListener('blur', async function onb(){
+            el.contentEditable = 'false'; el.removeEventListener('blur', onb);
+            await rfPatch(key, ix, { v: el.textContent });
+          }, { once:true });
+        });
+        if(_rfSel && _rfSel.key === key && _rfSel.ix === ix){
+          el.classList.add('sel');
+          const h = document.createElement('div'); h.className = 'rf-h'; h.contentEditable = 'false';
+          h.addEventListener('mousedown', e => { e.stopPropagation(); rfDrag(e, cell, el, key, ix, true); });
+          el.appendChild(h);
+          rfBar(cell, el, key, ix);
+        }
+      });
+    });
+  }
+  async function rfPatch(key, ix, patch){
+    const boxes = Object.assign({}, rfObj(_rfCN[REL_BOX]));
+    const list = (Array.isArray(boxes[key]) ? boxes[key] : []).slice();
+    if(!list[ix]) return;
+    list[ix] = rfNorm(Object.assign({}, list[ix], patch));
+    boxes[key] = list; _rfCN[REL_BOX] = boxes; rfRender();
+    await rfSave({ [REL_BOX]: boxes });
+  }
+  /* ⚠ 끄는 동안에는 다시 그리지 않는다 — 노드 style 만 고치고, 놓을 때 한 번 저장 */
+  function rfDrag(e, cell, el, key, ix, resize){
+    e.preventDefault();
+    const r = cell.getBoundingClientRect(); if(!r.width || !r.height) return;
+    const it = rfNorm(rfItems(key)[ix] || {});
+    const x0 = e.clientX, y0 = e.clientY;
+    const move = ev => {
+      const dx = (ev.clientX - x0) / r.width * 100, dy = (ev.clientY - y0) / r.height * 100;
+      if(resize){
+        const w = Math.max(8, Math.min(100 - it.x, it.w + dx));
+        el.style.width = w + '%';
+      }else{
+        const x = Math.max(0, Math.min(96, it.x + dx)), y = Math.max(0, Math.min(96, it.y + dy));
+        el.style.left = x + '%'; el.style.top = y + '%';
+      }
+    };
+    const up = async () => {
+      document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up);
+      const patch = resize ? { w: parseFloat(el.style.width) } : { x: parseFloat(el.style.left), y: parseFloat(el.style.top) };
+      await rfPatch(key, ix, patch);
+    };
+    document.addEventListener('mousemove', move); document.addEventListener('mouseup', up);
+  }
+  /* 고른 덩어리 위의 띠 — 글꼴 · 크기 · 굵기 · 정렬 · 가운데 · 지우기 */
+  function rfBar(cell, el, key, ix){
+    cell.querySelectorAll('.rf-bar').forEach(b => b.remove());
+    const it = rfNorm(rfItems(key)[ix] || {});
+    const bar = document.createElement('div'); bar.className = 'rf-bar'; bar.contentEditable = 'false';
+    const mk = (label, on, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+      if(on) b.className = 'on'; b.addEventListener('mousedown', e => e.stopPropagation());
+      b.addEventListener('click', e => { e.stopPropagation(); fn(); }); bar.appendChild(b); };
+    mk('Serif', it.f === 'd', () => rfPatch(key, ix, { f:'d' }));
+    mk('Sans',  it.f === 'b', () => rfPatch(key, ix, { f:'b' }));
+    mk('A-', false, () => rfPatch(key, ix, { s: RF_SZ[Math.max(0, RF_SZ.indexOf(it.s) - 1)] }));
+    mk('A+', false, () => rfPatch(key, ix, { s: RF_SZ[Math.min(RF_SZ.length - 1, RF_SZ.indexOf(it.s) + 1)] }));
+    mk('B', it.b >= 600, () => rfPatch(key, ix, { b: it.b >= 600 ? 400 : 700 }));
+    mk('L', it.a === 'l', () => rfPatch(key, ix, { a:'l' }));
+    mk('C', it.a === 'c', () => rfPatch(key, ix, { a:'c' }));
+    mk('R', it.a === 'r', () => rfPatch(key, ix, { a:'r' }));
+    /* ⚠ 세로 가운데는 숫자로 못 박는다 — 글자 크기·줄 수에 따라 높이가 달라진다. 그때그때 잰다. */
+    mk('Center', false, () => {
+      const cr = cell.getBoundingClientRect(), er = el.getBoundingClientRect();
+      const hp = (cr.height > 0) ? (er.height / cr.height * 100) : 0;
+      rfPatch(key, ix, { x: (100 - it.w) / 2, y: Math.max(0, (100 - hp) / 2), a:'c' });
+    });
+    const d = document.createElement('button'); d.type = 'button'; d.className = 'del'; d.textContent = '✕';
+    d.addEventListener('mousedown', e => e.stopPropagation());
+    d.addEventListener('click', async e => {
+      e.stopPropagation();
+      const boxes = Object.assign({}, rfObj(_rfCN[REL_BOX]));
+      const list = (Array.isArray(boxes[key]) ? boxes[key] : []).slice();
+      list.splice(ix, 1);
+      if(list.length) boxes[key] = list; else delete boxes[key];
+      _rfCN[REL_BOX] = boxes; _rfSel = null; rfRender();
+      await rfSave({ [REL_BOX]: boxes });
+    });
+    bar.appendChild(d);
+    cell.appendChild(bar);
+  }
+
   async function boot(){
     const box=document.getElementById('relatedStyles'); if(!box) return;
     const cur=String(new URLSearchParams(location.search).get('style')||'1368');
@@ -3372,26 +3676,25 @@
     const others=fam.filter(n=>n!==cur); if(!others.length) return;
     let styles=[]; try{ styles=await PacificData.getStyles(); }catch(e){}
     const byNo={}; styles.forEach(s=>{ byNo[String(s.no)]=s; });
-    /* 카탈로그에 없는 번호는 아예 안 보여준다 — 눌러도 빈 페이지가 나오는 죽은 카드가 된다
-       (2026-08-29: 여기 '2216' 이 그런 카드였다. 그런 스타일은 존재하지 않는다.) */
-    /* 이름 맨 앞의 대상 단어(Adult/Kids...)는 뗀다 — 바로 아래 줄이 'Adult S/S' 라고 또 말한다
-       (2026-09-22, 목록 카드와 같은 규칙). 떼고 남는 게 없으면 원래 이름을 쓴다. */
+    /* 카탈로그에 없는 번호는 아예 안 보여준다 — 눌러도 빈 페이지가 나오는 죽은 카드가 된다 */
     const relName=(d)=>{ const t=String(d||'').trim();
       const c=t.replace(/^(Adult|Youth|Kids|Juvy|Toddler|Mens|Men's)\s+/i,'').trim(); return c||t; };
-    const cards=others.filter(n=>byNo[n]).map(n=>{
-      /* NAME-1 - 관련 카드도 짧은 이름으로 */
-      const s=byNo[n];
-      let desc=relName(s?(s.desc||''):'');
-      try{ if(s && window.PacificData && PacificData.styleName) desc = PacificData.styleName(s.no, s.desc); }catch(e){}
-      const cat=s?(s.cat||''):'';
-      return '<a class="rel-card" href="epacific-product.html?style='+encodeURIComponent(n)+'">'+
-             '<span class="rel-no">#'+n+'</span>'+
-             (desc?'<span class="rel-nm">'+desc+'</span>':'')+
-             (cat?'<span class="rel-cat">'+cat+'</span>':'')+'</a>';
-    }).join('');
-    if(!cards) return;
-    box.innerHTML='<div class="rel-h">Complete the collection with more styles</div><div class="rel-row">'+cards+'</div>';
-    box.style.display='';
+    _rfCards = others.filter(n=>byNo[n]).map(n=>{
+      const st=byNo[n];
+      let desc=relName(st?(st.desc||''):'');
+      try{ if(st && window.PacificData && PacificData.styleName) desc = PacificData.styleName(st.no, st.desc); }catch(e){}
+      return { no:n, nm:desc, cat: st?(st.cat||''):'' };
+    });
+    if(!_rfCards.length) return;
+    /* RELFREE-1 - 배치는 묶음의 첫 스타일 한 줄에 모인다 */
+    _rfAnchor = rfFamAnchor(cur);
+    try{ _rfCN = (await loadStyleSettings(_rfAnchor)).color_names || {}; }catch(e){ _rfCN = {}; }
+    rfRender();
+    /* Edit 을 켜고 끄면 손잡이가 생기고 사라진다 */
+    try{
+      new MutationObserver(function(){ rfRender(); })
+        .observe(document.body, { attributes:true, attributeFilter:['class'] });
+    }catch(e){}
   }
   if(window.PacificData) boot();
   else document.addEventListener('DOMContentLoaded',function(){ setTimeout(boot,350); });

@@ -3431,7 +3431,10 @@
     const fam = (_rfFam || []).map(String);
     if(!fam.length) return want.slice();        /* 식구를 아직 못 읽었으면 담긴 차례만 */
     const out = [], seen = {};
-    want.forEach(n => { if(fam.indexOf(n) >= 0 && !seen[n]){ seen[n] = 1; out.push(n); } });
+    /* ⚠ 담긴 줄에 이 페이지의 식구가 아닌 번호가 있어도 **버리지 않는다**.
+       1690 처럼 두 묶음에 걸친 스타일이 있어서, 버리면 다른 페이지에서 저장할 때마다
+       그 번호가 사라졌다 돌아오기를 반복한다 (= 차례가 흔들린다). 안 보일 뿐 자리는 지킨다. */
+    want.forEach(n => { if(!seen[n]){ seen[n] = 1; out.push(n); } });
     /* 담긴 차례에 없는 식구는 원래 식구 차례의 '앞 사람' 바로 뒤에 끼운다 */
     fam.forEach((n, ix) => {
       if(seen[n]) return;

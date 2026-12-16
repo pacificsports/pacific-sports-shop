@@ -832,7 +832,11 @@
   /* 수정모드: 숨긴 열도 흐리게 보여서 다시 켤 수 있게 */
   .editmode .size-hidden{display:table-cell;opacity:.35}
   /* 수정모드: 사이즈 헤더에 켜기/끄기 표시 */
-  .editmode th.szh{cursor:pointer;position:relative;background:var(--accent-soft);border-radius:8px 8px 0 0}
+  /* SZSTICK-1 (2026-12-16) - ⚠⚠ position:relative 를 주면 위의 sticky 가 깨진다.
+     그래서 수정모드에서만 사이즈 칸들이 머리줄에서 떨어져 표 한가운데에 걸려 있었다.
+     [stated] 하윤: "edit할때 왜 서 사이즈들은 저렇케 자기 자리가 아닌 다른곳에 저러고 있는거야?"
+     ✓ 표시(::after)는 일반 흐름이라 위치 지정이 필요 없다 - sticky 를 그대로 둔다. */
+  .editmode th.szh{cursor:pointer;position:sticky;background:var(--accent-soft);border-radius:8px 8px 0 0}
   .editmode th.szh::after{content:'✓';display:block;font-size:10px;color:var(--accent);font-weight:700;margin-top:1px}
   .editmode th.szh.size-hidden{background:#f0efe9}
   .editmode th.szh.size-hidden::after{content:'+ add';color:var(--faint);font-size:9px}

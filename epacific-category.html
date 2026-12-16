@@ -255,15 +255,15 @@
       <div class="nav-item">
         <a class="active">Adult</a>
         <div class="mega">
-          <div><h4>Categories</h4><a href="epacific-category.html?cat=Adult%20S%2FS">Short Sleeve</a><a href="epacific-category.html?cat=Adult%20L%2FS">Long Sleeve</a><a href="epacific-category.html?cat=Adult%20Hoodie%20L%2FS">Hoodies</a><a href="epacific-category.html?cat=Adult%20Tank%20Top">Tank Tops</a><a href="epacific-category.html?cat=Adult%20Raglan">Raglan</a><a href="epacific-category.html?cat=Adult%20Performance">Athletic</a><a href="epacific-category.html">View All</a></div>
+          <div><h4>Categories</h4><a href="epacific-category.html?cat=Adult%20S%2FS">Short Sleeve</a><a href="epacific-category.html?cat=Adult%20L%2FS">Long Sleeve</a><a href="epacific-category.html?cat=Adult%20Hoodie%20L%2FS">Hoodies</a><a href="epacific-category.html?cat=Adult%20Tank%20Top">Tank Tops</a><a href="epacific-category.html?cat=Adult%20Raglan">Raglan</a><a href="epacific-category.html?cat=Adult%20Performance">Performance</a><a href="epacific-category.html">View All</a></div>
           <div><h4>Featured</h4><a href="#">New Arrivals</a><a href="#">Best Sellers</a></div>
         </div>
       </div>
       <div class="nav-item"><a>Kids &amp; Youth</a>
-        <div class="mega"><div><h4>Categories</h4><a href="epacific-category.html?cat=Kids%20S%2FS">Kids</a><a href="epacific-category.html?cat=Youth%20S%2FS">Youth</a><a href="epacific-category.html?cat=Juvy%20S%2FS">Juvy</a><a href="epacific-category.html?cat=Toddler%20S%2FS">Toddler</a><a href="epacific-category.html?cat=Youth%20Performance">Athletic</a><a href="epacific-category.html?cat=Youth%20Tank%20Top">Tank</a><a href="epacific-category.html?group=kidsls">Long Sleeve</a></div><div><h4>Featured</h4><a href="epacific-category.html">New Arrivals</a><a href="epacific-category.html">Best Sellers</a></div></div>
+        <div class="mega"><div><h4>Categories</h4><a href="epacific-category.html?cat=Kids%20S%2FS">Kids</a><a href="epacific-category.html?cat=Youth%20S%2FS">Youth</a><a href="epacific-category.html?cat=Juvy%20S%2FS">Juvy</a><a href="epacific-category.html?cat=Toddler%20S%2FS">Toddler</a><a href="epacific-category.html?cat=Youth%20Performance">Performance</a><a href="epacific-category.html?cat=Youth%20Tank%20Top">Tank</a><a href="epacific-category.html?group=kidsls">Long Sleeve</a></div><div><h4>Featured</h4><a href="epacific-category.html">New Arrivals</a><a href="epacific-category.html">Best Sellers</a></div></div>
       </div>
       <div class="nav-item"><a>Collections</a>
-        <div class="mega"><div><h4>Fabric</h4><a href="epacific-category.html?fabric=cotton">100% Cotton</a><a href="epacific-category.html?fabric=cvc">60/40 CVC Blend</a><a href="epacific-category.html?fabric=tri">Tri-Blend</a><a href="epacific-category.html?fabric=htr">Heather</a><a href="epacific-category.html?fabric=pfd">PFD</a><a href="epacific-category.html?fabric=perf">Athletic</a></div><div><h4>Featured</h4><a href="epacific-category.html">All Styles</a></div></div>
+        <div class="mega"><div><h4>Fabric</h4><a href="epacific-category.html?fabric=cotton">100% Cotton</a><a href="epacific-category.html?fabric=cvc">60/40 CVC Blend</a><a href="epacific-category.html?fabric=tri">Tri-Blend</a><a href="epacific-category.html?fabric=htr">Heather</a><a href="epacific-category.html?fabric=pfd">PFD</a><a href="epacific-category.html?fabric=perf">Performance</a></div><div><h4>Featured</h4><a href="epacific-category.html">All Styles</a></div></div>
       </div>
       <div class="nav-item"><a href="epacific-category.html?sale=1" class="nav-clr">Sale</a></div>
     </nav>
@@ -364,7 +364,7 @@
     tri:{label:'Tri-Blend', re:/Tri[\s-]?Color|Tri[\s-]?blend/i},
     htr:{label:'Color & Snow Heather', re:/\bHtr\b|Heather|Snow/i},
     pfd:{label:'PFD', re:/\bPFD\b/i},
-    perf:{label:'Athletic', re:/Performance/i}
+    perf:{label:'Performance', re:/Performance/i}
   };
   /* KIDSLS-1 (2026-11-06) - 여러 카테고리를 한 칸에 모아 보여주는 「묶음」.
      [stated] 하윤: "kids / youth / juvy / toddler 그리고 맨아려 Long Sleeve 하나를 만들고
@@ -1153,10 +1153,10 @@
 
   // 사이드 카테고리 필터를 IMS 카테고리로 동적 생성
   /* 화면에 쓰는 카테고리 이름. 저장된 값은 'Adult Performance' 그대로 두고
-     보이는 글자만 Athletic 로 바꾼다 — 배송무게표·재고가 카테고리 값으로 물려 있다 */
+     보이는 글자만 Performance 로 바꾼다 — 배송무게표·재고가 카테고리 값으로 물려 있다 */
   function catLabel(c){
     if(c===CLR_KEY) return 'Sale';                     /* SALE-2 */
-    return String(c||'').replace(/Performance/i,'Athletic');
+    return String(c||'');   /* PERFNAME-1 - 화면 글자가 속값과 같아져서 바꿀 것이 없다 */
   }
   /* CLEARANCE-1 - 제목줄. 끄면 원래 글로 돌아간다. */
   let _hdOrig=null;

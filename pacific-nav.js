@@ -227,7 +227,9 @@
     // 카테고리를 그대로 쓴다. 'Hoodie' 로만 줄였더니 후드 티인지 후드 집업인지
     // 헷갈린다고 해서, 'Hoodie L/S' 처럼 소매까지 붙인다.
     var c = String(cat || '').trim();
-    if (/Performance/i.test(c)) c = c.replace(/Performance/i, 'Athletic');
+    /* PERFNAME-1 (2026-12-16) - 전에는 화면 글자만 Athletic 으로 바꿔 보여줬다.
+       [stated] 하윤: "Athletic 이라고 이름지어놓은 category 이름이 좀 촌스러운거 같은데"
+       이제 화면 글자도 속값과 같은 Performance 라서 바꿀 것이 없다. */
     // Adult 는 기본이라 뗀다. Youth·Kids·Juvy·Toddler 는 남겨야 구분이 된다.
     return c.replace(/^Adult\s+/i, '').trim();
   }

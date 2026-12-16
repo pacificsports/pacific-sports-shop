@@ -554,6 +554,27 @@
   .rf-edit .rf-i.sel{outline:1px solid var(--accent)}
   .rf-h{position:absolute;right:-5px;bottom:-5px;width:11px;height:11px;background:var(--accent);border-radius:3px;cursor:ew-resize}
   .rf-row{display:flex;gap:4px;margin-top:5px}
+  /* RELPICK-1 - 스타일을 빼는 단추, 그리고 더 넣는 빈 칸 */
+  .rf-row .rf-del{margin-left:auto;color:#b91c1c;border-color:#fca5a5}
+  .rf-plus{display:flex;align-items:center;justify-content:center;min-height:76px}
+  .rf-plus button{font:inherit;font-size:12.5px;font-weight:700;color:var(--accent);
+    background:var(--paper);border:1px dashed var(--accent);border-radius:12px;
+    padding:14px 12px;width:100%;height:100%;cursor:pointer}
+  .rf-plus button:hover{background:var(--accent-soft)}
+  .rf-pk{position:fixed;inset:0;z-index:140;background:rgba(28,28,26,.45);display:flex;
+    align-items:center;justify-content:center;padding:16px}
+  .rf-pk-card{background:var(--paper);border-radius:14px;width:100%;max-width:520px;
+    max-height:84vh;display:flex;flex-direction:column;overflow:hidden}
+  .rf-pk-top{padding:12px 14px;border-bottom:1px solid var(--line)}
+  .rf-pk-top input{width:100%;font:inherit;font-size:14px;padding:9px 11px;
+    border:1px solid var(--line-2);border-radius:9px}
+  .rf-pk-list{overflow-y:auto;padding:6px}
+  .rf-pk-list button{display:block;width:100%;text-align:left;font:inherit;font-size:13.5px;
+    padding:9px 11px;border:0;background:none;border-radius:8px;cursor:pointer;color:var(--ink)}
+  .rf-pk-list button:hover{background:var(--accent-soft)}
+  .rf-pk-list button .n{font-weight:700;margin-right:7px}
+  .rf-pk-list button .c{color:var(--faint);font-size:11.5px}
+  .rf-pk-bot{padding:10px 14px;border-top:1px solid var(--line);text-align:right}
   .rf-row button,.rf-add,.rf-rm{font:inherit;font-size:10.5px;font-weight:600;padding:2px 6px;
     border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--faint);cursor:pointer}
   .rf-row button.on{color:var(--accent);border-color:var(--accent)}
@@ -3422,9 +3443,13 @@
      ⚠ 자리를 번호가 아니라 **스타일 번호**로 적는다 — 보는 페이지마다 자기 자신이 빠져서
         번호(index)로 적으면 페이지가 바뀔 때 배치가 밀린다. */
   const REL_ORD='__RELORD__', REL_BRK='__RELBRK__', REL_GAP='__RELGAP__', REL_BOX='__RELBOX__';
+  /* RELPICK-1 (2026-12-16) - 이 칸에 **어떤 스타일을 넣을지** 직접 고른다.
+     [stated] 하윤: "우리가 원하는 스타일을 자유자재로 골라서 넣어 놓케 만들수있나?"
+     비어 있으면 예전처럼 붙박이 묶음(FAMILIES)을 쓴다. 한 번 고치면 그때부터 고른 것만 쓴다. */
+  const REL_STY='__RELSTY__';
   const REL_GAP_MAX=2;
   const RF_SZ=[12,14,16,19,23,27,32,40,52], RF_WT=[300,400,500,600,700];
-  let _rfAnchor='', _rfCN={}, _rfSel=null, _rfCards=[], _rfBusy=false, _rfFam=[];   /* RELORD-2 */
+  let _rfAnchor='', _rfCN={}, _rfSel=null, _rfCards=[], _rfBusy=false, _rfFam=[], _rfAll=[], _rfCur='';   /* RELORD-2 · RELPICK-1 */
 
   function rfFamAnchor(no){
     for(const g of FAMILIES){ if(g.map(String).indexOf(String(no)) >= 0) return String(g[0]); }
@@ -3535,9 +3560,13 @@
             + '</a>'
             + (edit ? ('<div class="rf-row"><button type="button" class="rf-brk' + (brk.indexOf(n) >= 0 ? ' on' : '') + '" data-no="' + rfEsc(n) + '">'
                        + (brk.indexOf(n) >= 0 ? '↵ new row ✓' : '↵ new row') + '</button>'
-                       + '<button type="button" class="rf-gap" data-no="' + rfEsc(n) + '">▫ gap ' + (Number(gaps[n]) || 0) + '</button></div>') : '')
+                       + '<button type="button" class="rf-gap" data-no="' + rfEsc(n) + '">▫ gap ' + (Number(gaps[n]) || 0) + '</button>'
+                       + '<button type="button" class="rf-del" data-no="' + rfEsc(n) + '" title="Take this style out of the block">✕</button></div>') : '')
             + '</div>';
     });
+    /* RELPICK-1 - 격자 끝의 빈 칸: 스타일을 더 넣는다 */
+    if(edit) html += '<div class="rf-plus"><button type="button" id="rf-pick">＋ add a style</button></div>';   /* ⚠ rel-slot 을 주면 안 된다 - 끌기 대상이 되고 카드 수에도 섞인다 */
+    if(!edit && !_rfCards.length){ box.style.display = 'none'; return; }
     box.innerHTML = '<div class="rel-h">Complete the collection with more styles</div>'
                   + '<div class="rel-grid' + (edit ? ' rf-edit' : '') + '">' + html + '</div>';
     box.style.display = '';
@@ -3550,9 +3579,62 @@
          + rfEsc(it.v) + '</div>';
   }
 
+  /* RELPICK-1 - 스타일 고르는 창 */
+  function rfPickOpen(){
+    const ex = document.getElementById('rf-pk'); if(ex) ex.remove();
+    const now = rfPickList(_rfCur).map(String);
+    const rows = _rfAll.filter(function(x){
+      return String(x.no) !== String(_rfCur) && now.indexOf(String(x.no)) < 0; });
+    const wrap = document.createElement('div');
+    wrap.id = 'rf-pk'; wrap.className = 'rf-pk';
+    wrap.innerHTML = '<div class="rf-pk-card">'
+      + '<div class="rf-pk-top"><input id="rf-pk-q" placeholder="Search a style number or name" autocomplete="off"></div>'
+      + '<div class="rf-pk-list" id="rf-pk-list"></div>'
+      + '<div class="rf-pk-bot"><button type="button" class="btn" id="rf-pk-x">Close</button></div></div>';
+    document.body.appendChild(wrap);
+    const list = wrap.querySelector('#rf-pk-list');
+    function paint(q){
+      const t = String(q||'').trim().toLowerCase();
+      const hit = rows.filter(function(x){
+        if(!t) return true;
+        return (String(x.no) + ' ' + String(x.desc||'') + ' ' + String(x.cat||'')).toLowerCase().indexOf(t) >= 0;
+      }).slice(0, 200);
+      list.innerHTML = hit.length
+        ? hit.map(function(x){ return '<button type="button" data-no="' + rfEsc(String(x.no)) + '">'
+            + '<span class="n">#' + rfEsc(String(x.no)) + '</span>'
+            + rfEsc(String(x.desc||'')) + ' <span class="c">' + rfEsc(String(x.cat||'')) + '</span></button>'; }).join('')
+        : '<div style="padding:14px;color:var(--faint);font-size:13px">Nothing matches that.</div>';
+      list.querySelectorAll('button[data-no]').forEach(function(b){
+        b.addEventListener('click', async function(){
+          if(_rfBusy) return; _rfBusy = true;
+          wrap.remove();
+          try{ await rfPickSave(now.concat([b.dataset.no])); } finally { _rfBusy = false; }
+        });
+      });
+    }
+    paint('');
+    const q = wrap.querySelector('#rf-pk-q');
+    q.addEventListener('input', function(){ paint(q.value); });
+    wrap.querySelector('#rf-pk-x').addEventListener('click', function(){ wrap.remove(); });
+    wrap.addEventListener('click', function(e){ if(e.target === wrap) wrap.remove(); });
+    setTimeout(function(){ try{ q.focus(); }catch(e){} }, 30);
+  }
+
   /* ── 편집모드 손잡이 ──────────────────────────────────────── */
   function rfWire(){
     const grid = document.querySelector('#relatedStyles .rel-grid'); if(!grid) return;
+    /* RELPICK-1 - 스타일 더 넣기 / 빼기 */
+    const plus = grid.querySelector('#rf-pick');
+    if(plus) plus.addEventListener('click', function(){ rfPickOpen(); });
+    grid.querySelectorAll('.rf-del').forEach(function(b){
+      b.addEventListener('click', async function(){
+        if(_rfBusy) return; _rfBusy = true;
+        try{
+          const now = rfPickList(_rfCur).map(String);
+          await rfPickSave(now.filter(function(n){ return n !== String(b.dataset.no); }));
+        } finally { _rfBusy = false; }
+      });
+    });
 
     /* 끌어서 차례 바꾸기 (HTML5 drag — 카드 사이로 떨어뜨린다) */
     let dragNo = null;
@@ -3731,33 +3813,50 @@
     }catch(e){ return new Set(); }
   }
 
+  /* RELPICK-1 - 이 페이지가 보여줄 스타일 목록.
+     고른 것이 있으면 그것, 없으면 예전처럼 붙박이 묶음. */
+  function rfPickList(cur){
+    const picked = rfArr(_rfCN[REL_STY]);
+    if(picked.length) return picked.slice();
+    const fam = famFor(cur);
+    return fam ? fam.map(String) : [];
+  }
+  /* 고른 목록을 담는다. 아직 고른 적이 없으면 지금 보이는 것으로 시작한다. */
+  async function rfPickSave(list){
+    const clean = [];
+    list.map(String).forEach(function(n){ if(n && clean.indexOf(n) < 0) clean.push(n); });
+    _rfCN[REL_STY] = clean;
+    _rfFam = clean.slice();
+    if(_rfFam.indexOf(String(_rfCur)) < 0) _rfFam.push(String(_rfCur));
+    await rfSave({ [REL_STY]: clean });
+    await rfBuildCards();
+    rfRender();
+  }
+  /* 목록 -> 카드 (카탈로그에 없거나 감춘 것은 뺀다) */
+  async function rfBuildCards(){
+    const cur = String(_rfCur);
+    const list = rfPickList(cur);
+    _rfFam = list.slice();
+    if(_rfFam.indexOf(cur) < 0) _rfFam.push(cur);
+    const others = list.filter(function(n){ return String(n) !== cur; });
+    const byNo = {}; _rfAll.forEach(function(x){ byNo[String(x.no)] = x; });
+    const hid = others.length ? await relHiddenSet(others) : new Set();
+    const relName = function(d){ const t = String(d||'').trim();
+      const c = t.replace(/^(Adult|Youth|Kids|Juvy|Toddler|Mens|Men's)\s+/i,'').trim(); return c || t; };
+    _rfCards = others.filter(function(n){ return byNo[n] && !hid.has(String(n)); }).map(function(n){
+      const st = byNo[n];
+      let desc = relName(st ? (st.desc||'') : '');
+      try{ if(st && window.PacificData && PacificData.styleName) desc = PacificData.styleName(st.no, st.desc); }catch(e){}
+      return { no:n, nm:desc, cat: st ? (st.cat||'') : '' };
+    });
+  }
+
   async function boot(){
     const box=document.getElementById('relatedStyles'); if(!box) return;
     const cur=String(new URLSearchParams(location.search).get('style')||'1368');
-    const fam=famFor(cur); if(!fam) return;
-    _rfFam = fam.map(String);                 /* RELORD-2 - 식구 전체(자기 자신 포함) */
-    const others=fam.filter(n=>n!==cur); if(!others.length) return;
-    let styles=[]; try{ styles=await PacificData.getStyles(); }catch(e){}
-    const byNo={}; styles.forEach(s=>{ byNo[String(s.no)]=s; });
-    const relHid=await relHiddenSet(others);   /* RELHIDE-1 */
-    /* 카탈로그에 없는 번호는 아예 안 보여준다 — 눌러도 빈 페이지가 나오는 죽은 카드가 된다 */
-    const relName=(d)=>{ const t=String(d||'').trim();
-      const c=t.replace(/^(Adult|Youth|Kids|Juvy|Toddler|Mens|Men's)\s+/i,'').trim(); return c||t; };
-    _rfCards = others.filter(n=>byNo[n] && !relHid.has(String(n))).map(n=>{
-      const st=byNo[n];
-      let desc=relName(st?(st.desc||''):'');
-      try{ if(st && window.PacificData && PacificData.styleName) desc = PacificData.styleName(st.no, st.desc); }catch(e){}
-      return { no:n, nm:desc, cat: st?(st.cat||''):'' };
-    });
-    if(!_rfCards.length) return;
-    /* RELFREE-1 - 배치는 묶음의 첫 스타일 한 줄에 모인다 */
-    /* RELOWN-1 (2026-12-15) - 배치는 **보고 있는 그 스타일**에 담는다.
-       [stated] 하윤: "그냥 각 스타일마다 내가 정한순서대로 나오게는 못하나?"
-       전에는 묶음의 첫 스타일 한 줄에 모았는데, 1690 처럼 두 묶음에 걸친 스타일이 있으면
-       페이지마다 카드 수가 달라서 같은 줄을 써도 다르게 보였다.
-       이제 1290 에서 잡은 것은 1290 에만, 1690 에서 잡은 것은 1690 에만 쓴다.
-       ⚠ 아직 제 줄이 없으면 예전에 묶음에 담아뒀던 것을 한 번 빌려 와서 보여준다.
-         (저장은 언제나 제 줄로 간다 - 그래서 한 번 손대면 그때부터 제 것이 된다) */
+    _rfCur = cur;
+    try{ _rfAll = await PacificData.getStyles(); }catch(e){ _rfAll = []; }
+    /* RELOWN-1 - 배치는 **보고 있는 그 스타일**에 담는다. 제 줄이 없으면 옛 묶음 줄에서 빌려 온다. */
     _rfAnchor = String(cur);
     try{ _rfCN = (await loadStyleSettings(_rfAnchor)).color_names || {}; }catch(e){ _rfCN = {}; }
     if(!rfArr(_rfCN[REL_ORD]).length){
@@ -3765,10 +3864,11 @@
       if(String(seedAt) !== String(cur)){
         try{
           const seed = (await loadStyleSettings(seedAt)).color_names || {};
-          [REL_ORD, REL_BRK, REL_GAP, REL_BOX].forEach(k => { if(_rfCN[k] === undefined && seed[k] !== undefined) _rfCN[k] = seed[k]; });
+          [REL_ORD, REL_BRK, REL_GAP, REL_BOX].forEach(function(k){ if(_rfCN[k] === undefined && seed[k] !== undefined) _rfCN[k] = seed[k]; });
         }catch(e){}
       }
     }
+    await rfBuildCards();
     rfRender();
     /* Edit 을 켜고 끄면 손잡이가 생기고 사라진다 */
     try{

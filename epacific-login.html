@@ -193,6 +193,7 @@
 <script src="pacific-config.js"></script>
 <script>
   const _CFG=window.PACIFIC_CONFIG||{}, _URL=_CFG.SUPABASE_URL, _KEY=_CFG.SUPABASE_ANON_KEY;
+  const EMAIL_WORKER='https://shop-email.hjbae.workers.dev';
   function showPane(which){
     document.getElementById('paneLogin').classList.toggle('active',which==='login');
     document.getElementById('paneReg').classList.toggle('active',which==='reg');
@@ -391,6 +392,16 @@
         body:JSON.stringify({user_id:userId,email,company_name:company,contact_name:contact,phone,resale_tax_id:tax,primary_warehouse:wh,status:'pending',tax_doc_path:docPath})
       });
       if(!ins.ok){ const t=await ins.text(); throw new Error('Could not save your application: '+t.slice(0,120)); }
+      /* SIGNUPMAIL-1 - 신청이 저장되면 메일 두 통: 손님에게 접수 확인, 우리에게 새 신청 알림.
+         주문 쪽과 같은 워커, 같은 모양을 쓴다 (type / to / data).
+         메일이 실패해도 신청은 이미 저장됐으므로 성공 화면은 그대로 보여준다 - 여기서
+         던지면 손님이 신청이 안 됐다고 오해하고 또 넣는다. */
+      try{
+        await fetch(EMAIL_WORKER,{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({type:'signup',to:email,data:{
+            company_name:company, contact_name:contact, phone:phone,
+            resale_tax_id:tax, primary_warehouse:wh, tax_doc_path:docPath }})});
+      }catch(e){ }
       // 성공 화면
       document.getElementById('regForm').style.display='none';
       document.getElementById('okMsg').classList.add('show');

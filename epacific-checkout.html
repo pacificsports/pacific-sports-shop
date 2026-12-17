@@ -105,6 +105,25 @@
     <!-- 카드 -->
     <div class="panel" id="payPanel">
       <h2>Payment</h2>
+      <!-- WEBCREDIT-2 (2026-12-17) - 외상(credit line) 거래처에게만 보이는 줄.
+           psflowx 거래처 카드의 Credit on web 체크가 켜져 있어야 나온다.
+           판단은 브라우저가 하지 않는다. 워커가 로그인 토큰으로 서버에서 다시 읽고,
+           주문을 쓸 때 깃발/조건/한도/금액을 전부 제가 다시 계산한다. -->
+      <div id="wcPick" style="display:none;margin:0 0 16px;padding-bottom:14px;border-bottom:1px solid var(--line)">
+        <label style="display:flex;align-items:center;gap:9px;padding:6px 0;cursor:pointer;font-size:14.5px;font-weight:400">
+          <input type="radio" name="wcMode" value="card" checked style="width:auto;margin:0">
+          <span>Pay by card<span style="color:var(--faint);font-size:12.5px;margin-left:8px">Visa &middot; Mastercard &middot; AmEx &middot; Discover</span></span>
+        </label>
+        <label style="display:flex;align-items:center;gap:9px;padding:6px 0;cursor:pointer;font-size:14.5px;font-weight:400">
+          <input type="radio" name="wcMode" value="credit" style="width:auto;margin:0">
+          <span id="wcCreditLbl">Use credit line</span>
+        </label>
+      </div>
+      <div id="wcPanel" style="display:none">
+        <div id="wcNote" style="font-size:13.5px;color:var(--soft-ink);line-height:1.6;margin-bottom:16px"></div>
+        <button class="btn" id="wcBtn" style="width:100%">Place order on account</button>
+        <div id="wcMsg" style="display:none;margin-top:12px;font-size:13.5px;font-weight:600"></div>
+      </div>
       <!-- STEP5-1 (2026-10-12) 옛 카드칸을 걷어냈다.
            카드번호 / 만기 / CVV 칸도, 저장카드 고르는 줄도 여기 없다.
            전부 아래 hostedWrap 안의 Authorize.net 칸이 맡는다. -->
@@ -148,7 +167,7 @@
         </form>
         <div id="hostedExp" style="display:none;margin-top:12px;font-size:13px;color:var(--err);font-weight:600"></div>
       </div>
-      <div class="secure">🔒 Your card is typed into Authorize.net's own form above — the numbers never reach our website or our servers.</div>
+      <div class="secure" id="wcSecure">🔒 Your card is typed into Authorize.net's own form above — the numbers never reach our website or our servers.</div>
       <div id="msg"></div>
     </div>
   </div>
@@ -412,6 +431,171 @@
        열기·다시 열기·닫기를 여기저기 적으면 반드시 어긋난다
        (금액이 바뀐 낡은 칸이 열린 채 남는 식으로). */
     try{ _hostKick(); }catch(e){}
+    try{ wcPaint(); }catch(e){}   /* WEBCREDIT-2 */
+  }
+
+  /* WEBCREDIT-2 - 외상 주문. 여기 담긴 값은 화면에 글자를 쓰기 위한 것뿐이다.
+     진짜 판정은 워커가 /order-account 에서 다시 한다 (브라우저 말은 하나도 안 믿는다). */
+  let _wcOn = false, _wcDays = 0, _wcMax = 0, _wcPay = 'card', _wcBusy = false;
+
+  async function wcLoad(){
+    if(!WORKER) return;
+    const s = session(); if(!s || !s.token) return;
+    try{
+      const r = await fetch(WORKER + '/credit-status', { method:'POST', headers: wkHead(), body:'{}' });
+      if(!r.ok) return;
+      const d = await r.json();
+      if(!d || d.allowed !== true) return;
+      _wcOn = true;
+      _wcDays = Number(d.days) || 0;
+      _wcMax  = Number(d.max)  || 0;
+    }catch(e){ return; }
+    wcShow();
+  }
+
+  function wcTermWord(){ return _wcDays > 0 ? ('Net ' + _wcDays) : 'your terms'; }
+
+  function wcShow(){
+    const pick = document.getElementById('wcPick'); if(!pick) return;
+    pick.style.display = 'block';
+    const lbl = document.getElementById('wcCreditLbl');
+    if(lbl) lbl.textContent = 'Use credit line' + (_wcDays > 0 ? (' \u2014 Net ' + _wcDays) : '');
+    const els = document.getElementsByName('wcMode');
+    for(let i = 0; i < els.length; i++){
+      els[i].addEventListener('change', function(){ wcPick(this.value); });
+    }
+    const b = document.getElementById('wcBtn');
+    if(b) b.addEventListener('click', function(){ wcPlace(); });
+    wcPick('card');
+  }
+
+  /* 카드 칸과 외상 칸은 **한 번에 하나만** 보인다.
+     ⭐ 결제칸을 열고 닫는 판단은 여전히 _hostKick 한 곳이 한다 - 여기서는 모드만 적는다. */
+  function wcPick(m){
+    _wcPay = (m === 'credit') ? 'credit' : 'card';
+    const on = (_wcPay === 'credit');
+    const bill = document.getElementById('billingBlock');
+    const host = document.getElementById('hostedWrap');
+    const sec  = document.getElementById('wcSecure');
+    const pan  = document.getElementById('wcPanel');
+    if(bill) bill.style.display = on ? 'none' : '';
+    if(host) host.style.display = on ? 'none' : '';
+    if(sec)  sec.style.display  = on ? 'none' : '';
+    if(pan)  pan.style.display  = on ? 'block' : 'none';
+    wcSay('', false);
+    if(on){ try{ hostedClose(); }catch(e){} }
+    else  { try{ _hostKick(); }catch(e){} }
+    wcPaint();
+  }
+
+  function wcSay(t, bad){
+    const m = document.getElementById('wcMsg'); if(!m) return;
+    if(!t){ m.style.display = 'none'; m.textContent = ''; return; }
+    m.style.display = 'block';
+    m.style.color = bad ? 'var(--err)' : 'var(--accent)';
+    m.textContent = t;
+  }
+
+  /* 금액이나 배송방법이 바뀌면 안내문과 단추를 다시 그린다 (summary 가 부른다) */
+  function wcPaint(){
+    if(!_wcOn) return;
+    const nt = document.getElementById('wcNote');
+    const b  = document.getElementById('wcBtn');
+    if(!nt || !b) return;
+    const total = Math.round((goods + (shipCost || 0)) * 100) / 100;
+    if(!(pcs > 0 && shipCost != null && allPriced)){
+      nt.textContent = 'Pick a shipping method above, then you can place this order on account.';
+      b.disabled = true; return;
+    }
+    if(_wcMax > 0 && total > _wcMax){
+      nt.textContent = 'This order comes to ' + money(total) + '. Orders above ' + money(_wcMax)
+        + ' cannot go on account here \u2014 please pay by card, or send it to us and we will take it from there.';
+      b.disabled = true; return;
+    }
+    nt.textContent = 'We will invoice ' + money(total) + ' on ' + wcTermWord()
+      + '. Nothing is charged now.';
+    b.disabled = false;
+  }
+
+  /* 외상으로 주문을 넣는다. 카드는 한 번도 안 긁는다.
+     ⚠ 워커가 깃발/조건/한도/금액을 서버에서 다시 보고, 어긋나면 거절한다. */
+  async function wcPlace(){
+    if(_wcBusy) return;
+    const s = session();
+    if(!s || !s.token){ wcSay('Please log in again.', true); return; }
+    const st = shipToObj();
+    if(!st.name || !st.addr1 || !st.city || !st.state || !st.zip || !st.phone){
+      wcSay('Please fill in the shipping address above first.', true); return; }
+    if(!(pcs > 0 && shipCost != null && allPriced)){
+      wcSay('Pick a shipping method above first.', true); return; }
+
+    const cust  = customer() || {};
+    const cart  = cartGet();
+    const total = Math.round((goods + (shipCost || 0)) * 100) / 100;
+    const b = document.getElementById('wcBtn');
+    _wcBusy = true; if(b){ b.disabled = true; b.textContent = 'Placing your order...'; }
+    wcSay('', false);
+    try{
+      /* unit_price 는 일부러 안 보낸다 - 손님 브라우저에 있던 값이라 믿을 수 없다.
+         clientTotal 은 「손님이 본 금액」일 뿐이고, 워커 값과 1센트라도 다르면 거절된다. */
+      const payItems = cart.map(i => ({ style:i.style, color:i.color, size:i.size, wh:i.wh, qty:i.qty }));
+      const r = await fetch(WORKER + '/order-account', { method:'POST',
+        headers: { 'Content-Type':'application/json', Authorization:'Bearer ' + s.token },
+        body: JSON.stringify({
+          items: payItems, shipTo: st,
+          shipCode: (shipMethod && shipMethod.code) || null,
+          carrier:  (shipMethod && shipMethod.carrier) || 'UPS',
+          clientTotal: total,
+          email: (document.getElementById('fEmail').value.trim() || s.email),
+          order: { email: (document.getElementById('fEmail').value.trim() || s.email),
+                   company_name: st.company || cust.company_name || null,
+                   contact_name: st.name || cust.contact_name || null,
+                   phone: st.phone || null,
+                   ship_to: st,
+                   shipping_method: shipMethod ? shipMethod.name : null,
+                   notes: notesPayload() } }) });
+      const d = await r.json();
+      if(!r.ok || !d.ok){
+        /* 한도를 넘으면 카드로 돌아갈 길을 알려준다 - 막다른 골목을 만들지 않는다 */
+        if(d && d.overLimit){ wcSay(String(d.error || 'This order is over your online limit.'), true); }
+        else { wcSay(String((d && d.error) || ('Could not place the order (' + r.status + ')')), true); }
+        throw { _shown: true };
+      }
+      const ordNo = String(d.orderNumber || '');
+      const days  = Number(d.termDays) || _wcDays;
+
+      if(EMAIL_WORKER){
+        fetch(EMAIL_WORKER, { method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ type:'order', to:s.email, data:{
+            order_number: ordNo, total_pcs: pcs, items: cart,
+            total_amount: total, shipping_cost: shipCost,
+            shipping_method: shipMethod ? shipMethod.name : null,
+            shipping_code: shipMethod ? (shipMethod.code || null) : null,
+            ship_to: st, notes: notesPayload(),
+            pay_note: 'ON ACCOUNT ' + (days > 0 ? ('(Net ' + days + ')') : '') + ' \u00b7 '
+                      + money(total) + ' \u00b7 ' + (shipMethod ? shipMethod.name : '')
+                      + ((shipMethod && (shipMethod.code === 'PICKUP_CA' || shipMethod.code === 'LTL_CUST'))
+                         ? '' : (' to ' + st.city + ', ' + st.state)),
+            company_name: st.company || cust.company_name || null,
+            contact_name: st.name, phone: st.phone } }) }).catch(() => {});
+      }
+      saveAddressIfNew(st);
+      cartSet([]); poForget();
+      document.getElementById('checkoutArea').style.display = 'none';
+      const ok = document.getElementById('okBox'); ok.style.display = 'block';
+      /* 카드가 아니므로 머리글도 바꾼다 - "Payment received" 라고 뜨면 거짓말이 된다 */
+      const h = ok.querySelector('h2'); if(h) h.textContent = 'Order received \u2713';
+      document.getElementById('okNo').textContent = 'Order ' + ordNo;
+      document.getElementById('okDetail').textContent =
+        money(total) + ' on account' + (days > 0 ? (' \u00b7 Net ' + days) : '')
+        + ' \u00b7 ' + (shipMethod ? shipMethod.name : '')
+        + ' \u00b7 Your invoice follows once it ships.';
+    }catch(e){
+      if(!(e && e._shown)) wcSay(String(e.message || e), true);
+      if(b){ b.disabled = false; b.textContent = 'Place order on account'; }
+    }finally{
+      _wcBusy = false;
+    }
   }
 
   function shipToObj(){
@@ -833,6 +1017,8 @@
     _hostKickT=setTimeout(function(){
       _hostKickT=null;
       try{
+        /* WEBCREDIT-2 - 외상으로 내기로 했으면 카드칸은 아예 열지 않는다 */
+        if(_wcPay === 'credit'){ try{ hostedClose(); }catch(e){} return; }
         if(_hostRetryTid || _hostBusy) return;            /* 저장 재시도 중 / 받는 중 */
         if(!hostedReady()){
           hostedClose(); hostedBtnState();
@@ -1053,6 +1239,7 @@
       }catch(e){}
     }
     if(!allowed){ document.getElementById('rateBtn').disabled=true; return; }
+    try{ wcLoad(); }catch(e){}   /* WEBCREDIT-2 - 외상 깃발은 워커가 판정한다 */
     if(!allPriced){
       note.style.display='block';
       note.innerHTML='⚠️ Some cart items were added before pricing was enabled and have no price. Please <a href="epacific-cart.html" style="color:var(--accent);font-weight:700">remove and re-add them</a> before paying.';

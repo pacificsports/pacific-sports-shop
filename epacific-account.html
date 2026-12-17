@@ -945,8 +945,29 @@
     return 'Processing';
   }
 
+  /* TERMPILL-1 (2026-12-17) - 외상 주문의 알약에 며칠짜리인지 적는다.
+     [stated] 하윤: "저기 terms에 30 days term이런식으로 나오게"
+     일수는 워커의 /credit-status 에서 한 번만 받아 온다 (주문 줄에는 안 들어 있다).
+     못 받으면 그냥 'On account' 라고만 쓴다 - 틀린 날짜를 적느니 안 적는 게 낫다. */
+  let _termDays = 0;
+  async function loadTermDays(){
+    try{
+      if(!_C.CHECKOUT_WORKER) return;
+      const s = session(); if(!s || !s.token) return;
+      const r = await fetch(_C.CHECKOUT_WORKER + '/credit-status', { method:'POST',
+        headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + s.token }, body:'{}' });
+      if(!r.ok) return;
+      const d = await r.json();
+      const n = Number(d && d.days) || 0;
+      if(n > 0 && n !== _termDays){ _termDays = n; try{ render(orders); }catch(e){} }
+    }catch(e){}
+  }
+
   function payPill(o){
     if(o.pay==='paid') return '<span class="o-pill p-paid">Paid</span>';
+    /* TERMPILL-1 - 카드가 아니라 조건으로 받는 주문 */
+    if(o.pay==='terms') return '<span class="o-pill p-due">'
+      + (_termDays > 0 ? ('Net ' + _termDays) : 'On account') + '</span>';
     /* REFPILL-1 (2026-10-11) psflowx 에서 전액 환불하면 여기로 온다.
        ⚠ 아래 기본 가지에 맡기면 호박색 「받을 돈」 알약에 소문자 `refunded` 가 찍힌다. */
     if(o.pay==='refunded') return '<span class="o-pill p-refund">Refunded</span>';
@@ -1293,6 +1314,8 @@ function closeReorder(oid){ var s=document.getElementById('resum-'+oid); var pan
                  items, lines:groupLines(items) };
       });
       render(orders);
+      /* TERMPILL-1 - 외상 주문이 하나라도 있으면 며칠짜리인지 받아 와서 알약에 적는다 */
+      if(orders.some(function(x){ return x.pay === 'terms'; })) loadTermDays();
     }catch(e){
       ordersEl.innerHTML='<div style="text-align:center;color:var(--faint);padding:60px 0">Could not load orders. Please try again shortly.</div>';
     }

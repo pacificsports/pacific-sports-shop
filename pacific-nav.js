@@ -25,7 +25,11 @@
   function refreshBadge() {
     var t = total();
     var els = document.querySelectorAll('.cart-c, #cartCount');
-    for (var i = 0; i < els.length; i++) els[i].textContent = t;
+    /* CARTB-1 - 0 이면 점을 아예 숨긴다. 초록 점에 0 이 찍혀 있으면 「뭔가 있나」 싶어진다. */
+    for (var i = 0; i < els.length; i++) {
+      els[i].textContent = t;
+      els[i].style.display = t ? '' : 'none';
+    }
   }
   function keyOf(i) { return [i.style, i.color, i.wh, i.size].join('|'); }
 

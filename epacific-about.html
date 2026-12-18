@@ -76,9 +76,12 @@
   .h-icons{display:flex;align-items:center;gap:10px}
   .h-icons button{background:none;border:none;cursor:pointer;font-size:14px;font-family:var(--body);font-weight:450;color:var(--soft-ink);padding:9px 12px;border-radius:9px;display:flex;align-items:center;gap:7px;transition:background .2s,color .2s}
   .h-icons button:hover{background:var(--accent-soft);color:var(--ink)}
-  .h-icons .primary{background:var(--ink);color:var(--bg)}
-  .h-icons .primary:hover{background:var(--accent);color:#fff}
-  .cart-c{background:var(--accent);color:#fff;border-radius:999px;font-size:11px;font-weight:600;min-width:19px;height:19px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
+  /* CARTB-1 (2026-12-18) - [stated] 하윤: "저 카트 모양하고 색칠해지는게 별로 세련되지 않치 않나?"
+     검은 알약을 걷어냈다. 카트도 옆의 Search · My Account 와 같은 글자로 서고,
+     굵기와 작은 초록 점으로만 구분한다. 알약 안에 또 알약이 들어가던 모양이 없어진다. */
+  .h-icons .primary{background:none;color:var(--ink);font-weight:600;gap:2px}
+  .h-icons .primary:hover{background:var(--accent-soft);color:var(--ink)}
+  .cart-c{background:var(--accent);color:#fff;border-radius:999px;font-size:10px;font-weight:700;min-width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;padding:0 4px;transform:translateY(-6px)}
 
   /* breadcrumb + page head */
   .pagehead{max-width:1240px;margin:0 auto;padding:44px 30px 8px}
@@ -252,7 +255,7 @@
       <button id="hdAcct" style="display:none" onclick="location.href='epacific-account.html'">My Account</button>
       <button id="hdLogin" style="display:none" onclick="location.href='epacific-login.html'">Log in</button>
       <button id="hdOut" style="display:none" onclick="pacLogout()" title="Log out">Log out</button>
-      <button class="primary">Cart <span class="cart-c">0</span></button>
+      <button class="primary">Cart<span class="cart-c">0</span></button>
     </div>
   </div>
 </header>

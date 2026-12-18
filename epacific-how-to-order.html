@@ -76,9 +76,12 @@
   .h-icons{display:flex;align-items:center;gap:10px}
   .h-icons button{background:none;border:none;cursor:pointer;font-size:14px;font-family:var(--body);font-weight:450;color:var(--soft-ink);padding:9px 12px;border-radius:9px;display:flex;align-items:center;gap:7px;transition:background .2s,color .2s}
   .h-icons button:hover{background:var(--accent-soft);color:var(--ink)}
-  .h-icons .primary{background:var(--ink);color:var(--bg)}
-  .h-icons .primary:hover{background:var(--accent);color:#fff}
-  .cart-c{background:var(--accent);color:#fff;border-radius:999px;font-size:11px;font-weight:600;min-width:19px;height:19px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
+  /* CARTB-1 (2026-12-18) - [stated] 하윤: "저 카트 모양하고 색칠해지는게 별로 세련되지 않치 않나?"
+     검은 알약을 걷어냈다. 카트도 옆의 Search · My Account 와 같은 글자로 서고,
+     굵기와 작은 초록 점으로만 구분한다. 알약 안에 또 알약이 들어가던 모양이 없어진다. */
+  .h-icons .primary{background:none;color:var(--ink);font-weight:600;gap:2px}
+  .h-icons .primary:hover{background:var(--accent-soft);color:var(--ink)}
+  .cart-c{background:var(--accent);color:#fff;border-radius:999px;font-size:10px;font-weight:700;min-width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;padding:0 4px;transform:translateY(-6px)}
 
   /* breadcrumb + page head */
   .pagehead{max-width:1240px;margin:0 auto;padding:44px 30px 8px}
@@ -193,16 +196,17 @@
       <div class="nav-item">
         <a>Adult</a>
         <div class="mega">
-          <div><h4>Categories</h4><a href="epacific-category.html?cat=Adult%20S%2FS">Short Sleeve</a><a href="epacific-category.html?cat=Adult%20L%2FS">Long Sleeve</a><a href="epacific-category.html?cat=Adult%20Hoodie%20L%2FS">Hoodies</a><a href="epacific-category.html?cat=Adult%20Tank%20Top">Tank Tops</a><a href="epacific-category.html?cat=Adult%20Raglan">Raglan</a><a href="epacific-category.html?cat=Adult%20Performance">Performance</a><a href="epacific-category.html">View All</a></div>
+          <div><h4>Categories</h4><a href="epacific-category.html?cat=Adult%20S%2FS">Short Sleeve</a><a href="epacific-category.html?cat=Adult%20L%2FS">Long Sleeve</a><a href="epacific-category.html?cat=Adult%20Hoodie%20L%2FS">Hoodies</a><a href="epacific-category.html?cat=Adult%20Tank%20Top">Tank Tops</a><a href="epacific-category.html?cat=Adult%20Raglan">Raglan</a><a href="epacific-category.html?cat=Adult%20Performance">Athletic</a><a href="epacific-category.html">View All</a></div>
           <div><h4>Featured</h4><a href="#">New Arrivals</a><a href="#">Best Sellers</a></div>
         </div>
       </div>
       <div class="nav-item"><a>Kids &amp; Youth</a>
-        <div class="mega"><div><h4>Categories</h4><a href="epacific-category.html?cat=Kids%20S%2FS">Kids</a><a href="epacific-category.html?cat=Youth%20S%2FS">Youth</a><a href="epacific-category.html?cat=Juvy%20S%2FS">Juvy</a><a href="epacific-category.html?cat=Toddler%20S%2FS">Toddler</a><a href="epacific-category.html?cat=Youth%20Performance">Performance</a><a href="epacific-category.html?cat=Youth%20Tank%20Top">Tank</a><a href="epacific-category.html?group=kidsls">Long Sleeve</a></div><div><h4>Featured</h4><a href="epacific-category.html">New Arrivals</a><a href="epacific-category.html">Best Sellers</a></div></div>
+        <div class="mega"><div><h4>Categories</h4><a href="epacific-category.html?cat=Kids%20S%2FS">Kids</a><a href="epacific-category.html?cat=Youth%20S%2FS">Youth</a><a href="epacific-category.html?cat=Juvy%20S%2FS">Juvy</a><a href="epacific-category.html?cat=Toddler%20S%2FS">Toddler</a><a href="epacific-category.html?cat=Youth%20Performance">Athletic</a><a href="epacific-category.html?cat=Youth%20Tank%20Top">Tank</a><a href="epacific-category.html?group=kidsls">Long Sleeve</a></div><div><h4>Featured</h4><a href="epacific-category.html">New Arrivals</a><a href="epacific-category.html">Best Sellers</a></div></div>
       </div>
       <div class="nav-item"><a>Collections</a>
-        <div class="mega"><div><h4>Fabric</h4><a href="epacific-category.html?fabric=cotton">100% Cotton</a><a href="epacific-category.html?fabric=cvc">60/40 CVC Blend</a><a href="epacific-category.html?fabric=tri">Tri-Blend</a><a href="epacific-category.html?fabric=htr">Heather</a><a href="epacific-category.html?fabric=pfd">PFD</a><a href="epacific-category.html?fabric=perf">Performance</a></div><div><h4>Featured</h4><a href="epacific-category.html">All Styles</a></div></div>
+        <div class="mega"><div><h4>Fabric</h4><a href="epacific-category.html?fabric=cotton">100% Cotton</a><a href="epacific-category.html?fabric=cvc">60/40 CVC Blend</a><a href="epacific-category.html?fabric=tri">Tri-Blend</a><a href="epacific-category.html?fabric=htr">Heather</a><a href="epacific-category.html?fabric=pfd">PFD</a><a href="epacific-category.html?fabric=perf">Athletic</a></div><div><h4>Featured</h4><a href="epacific-category.html">All Styles</a><a href="epacific-shopbycolor.html">Shop by Color</a></div></div>
       </div>
+      <div class="nav-item"><a href="epacific-shopbycolor.html">Shop by Color</a></div>
       <div class="nav-item"><a href="epacific-category.html?sale=1" class="nav-clr">Sale</a></div>
     </nav>
     <div class="h-icons">
@@ -217,7 +221,7 @@
       <button id="hdAcct" style="display:none" onclick="location.href='epacific-account.html'">My Account</button>
       <button id="hdLogin" style="display:none" onclick="location.href='epacific-login.html'">Log in</button>
       <button id="hdOut" style="display:none" onclick="pacLogout()" title="Log out">Log out</button>
-      <button class="primary">Cart <span class="cart-c">0</span></button>
+      <button class="primary">Cart<span class="cart-c">0</span></button>
     </div>
   </div>
 </header>
@@ -297,7 +301,7 @@
       <p>Headquartered in Sumter, South Carolina. Founded 1992. Premium blanks for decorators, shipped nationwide from two distribution centers.</p>
       <div class="f-loc"><span><b>West Coast</b><em>14129 The Merge Street, Unit B</em><em>Eastvale, CA 92880</em><a href="tel:8034470012">(CA) 803-447-0012</a></span><span><b>East Coast</b><em>1605 South Guignard Parkway</em><em>Sumter, SC 29150</em><a href="tel:8037732177">(SC) 803-773-2177</a></span></div>
     </div>
-    <div><h4>Shop</h4><a href="epacific-category.html?cat=Adult%20S%2FS">Adult</a><a href="epacific-category.html?cat=Youth%20S%2FS">Kids &amp; Youth</a><a href="epacific-category.html">Collections</a></div>
+    <div><h4>Shop</h4><a href="epacific-category.html?cat=Adult%20S%2FS">Adult</a><a href="epacific-category.html?cat=Youth%20S%2FS">Kids &amp; Youth</a><a href="epacific-category.html">Collections</a><a href="epacific-shopbycolor.html">Shop by Color</a></div>
     <div><h4>Company</h4><a href="epacific-about.html">About Us</a><a href="epacific-info.html">Information</a><a href="epacific-contact.html">Contact Us</a></div>
     <div><h4>Customer Service</h4><a href="epacific-how-to-order.html">How to Order</a><a href="epacific-shipping.html">Shipping</a><a href="epacific-returns.html">Return Policy</a></div>
     <div><h4>Account</h4><a href="epacific-login.html?pane=reg">Register (Reseller)</a><a href="epacific-login.html">Login</a></div>

@@ -119,6 +119,66 @@
           <span id="wcCreditLbl">Use credit line</span>
         </label>
       </div>
+      <!-- TERMREQ-1 (2026-12-18) - 외상이 아직 안 열린 거래처만 본다.
+           판정은 워커의 /credit-status 가 한다 (allowed:false 일 때만 켠다).
+           여기서 보내는 것은 신청서일 뿐, 조건을 여는 것이 아니다. -->
+      <div id="trWrap" style="display:none;margin:0 0 16px;padding-bottom:14px;border-bottom:1px solid var(--line)">
+        <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
+          <span style="font-size:14.5px;font-weight:500">Need terms?</span>
+          <a href="#" id="trOpen" style="font-size:14.5px;font-weight:600;color:var(--accent);text-decoration:underline;text-underline-offset:3px">Request terms &rarr;</a>
+        </div>
+        <div style="margin-top:7px;font-size:12.5px;color:var(--faint);line-height:1.6;max-width:62ch">
+          Terms are reviewed by our credit insurer. Submitting this doesn&rsquo;t affect your pricing
+          or your ability to order by card.
+        </div>
+      </div>
+
+      <div id="trModal" style="display:none;position:fixed;inset:0;background:rgba(28,28,26,.55);z-index:200;align-items:center;justify-content:center;padding:20px">
+        <div style="background:var(--paper);border-radius:16px;width:560px;max-width:100%;max-height:92vh;overflow-y:auto;box-shadow:0 24px 70px rgba(28,28,26,.35)">
+          <div style="padding:22px 26px 0">
+            <h2 style="font-family:var(--display);font-weight:400;font-size:28px;line-height:1.1;letter-spacing:-.015em">Request credit terms</h2>
+            <p style="margin-top:9px;font-size:14px;color:var(--soft-ink);line-height:1.65">
+              Tell us where to send the paperwork and how much credit you&rsquo;d like. We pass it to our
+              credit insurer from here.
+            </p>
+          </div>
+          <div style="padding:18px 26px 0">
+            <label>Company name</label>
+            <input id="trCo" type="text" autocomplete="organization">
+            <label style="margin-top:12px">Billing address</label>
+            <textarea id="trAddr" rows="3" style="width:100%;font-family:inherit;font-size:15px;padding:11px 13px;border:1px solid var(--line-2);border-radius:9px;resize:vertical"></textarea>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+              <div><label>Contact name</label><input id="trName" type="text" autocomplete="name"></div>
+              <div><label>Phone</label><input id="trPhone" type="tel" autocomplete="tel"></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+              <div><label>Email</label><input id="trEmail" type="email" autocomplete="email"></div>
+              <div><label>Credit limit requested</label><input id="trAmt" type="text" inputmode="numeric" placeholder="$25,000"></div>
+            </div>
+            <label style="margin-top:12px">Anything else we should send along <span style="color:var(--faint);font-weight:400">(optional)</span></label>
+            <textarea id="trNote" rows="2" style="width:100%;font-family:inherit;font-size:15px;padding:11px 13px;border:1px solid var(--line-2);border-radius:9px;resize:vertical"></textarea>
+          </div>
+          <div style="margin:18px 26px 0;background:var(--accent-soft);border:1px solid #dfe6dd;border-radius:12px;padding:16px 19px">
+            <div style="font-size:13.5px;font-weight:650;color:#33452f;margin-bottom:7px">How terms are decided</div>
+            <p style="font-size:13.5px;color:#33452f;line-height:1.68">
+              Credit limits on our accounts are set by our credit insurer, not by Pacific Sports.
+              We pass your information to them, and they assess it against your company&rsquo;s credit file.
+              We&rsquo;ll come back to you with their answer either way, usually within a few business days.
+            </p>
+            <p style="font-size:13.5px;color:#33452f;line-height:1.68;margin-top:9px">
+              A limit smaller than requested is normal for a new account, and it grows as payment history
+              builds. Your pricing doesn&rsquo;t change either way, and ordering by card stays open to you
+              at any time.
+            </p>
+          </div>
+          <div id="trMsg" style="display:none;margin:14px 26px 0;font-size:13.5px;font-weight:600"></div>
+          <div style="display:flex;gap:10px;justify-content:flex-end;padding:18px 26px 24px">
+            <button class="btn2" id="trCancel" type="button" style="width:auto;padding:12px 22px">Cancel</button>
+            <button class="btn" id="trSend" type="button" style="width:auto;padding:12px 24px">Submit request</button>
+          </div>
+        </div>
+      </div>
+
       <div id="wcPanel" style="display:none">
         <div id="wcNote" style="font-size:13.5px;color:var(--soft-ink);line-height:1.6;margin-bottom:16px"></div>
         <button class="btn" id="wcBtn" style="width:100%">Place order on account</button>
@@ -445,12 +505,130 @@
       const r = await fetch(WORKER + '/credit-status', { method:'POST', headers: wkHead(), body:'{}' });
       if(!r.ok) return;
       const d = await r.json();
-      if(!d || d.allowed !== true) return;
+      /* TERMREQ-1 - 외상이 아직 안 열린 사람에게만 신청 줄을 보여준다.
+         워커가 확실히 false 라고 했을 때만. 불러오기가 실패하면 아무것도 안 띄운다. */
+      if(!d || d.allowed !== true){ try{ trShow(); }catch(e){} return; }
       _wcOn = true;
       _wcDays = Number(d.days) || 0;
       _wcMax  = Number(d.max)  || 0;
     }catch(e){ return; }
     wcShow();
+  }
+
+  /* ══ TERMREQ-1 - 외상 조건 신청 ══════════════════════════════════
+     보내는 곳 두 군데: term_requests 한 줄(psflowx 가 읽는다) + 메일 워커.
+     줄을 먼저 넣고, 메일은 실패해도 신청 자체는 살린다. */
+  let _trBusy = false;
+
+  function trSay(t, bad){
+    const m = document.getElementById('trMsg'); if(!m) return;
+    m.style.display = t ? 'block' : 'none';
+    m.textContent = t || '';
+    m.style.color = bad ? '#b42318' : 'var(--accent)';
+  }
+
+  function trShow(){
+    const w = document.getElementById('trWrap'); if(!w) return;
+    w.style.display = 'block';
+    const open = document.getElementById('trOpen');
+    if(open) open.addEventListener('click', function(e){ e.preventDefault(); trOpenModal(); });
+    const c = document.getElementById('trCancel');
+    if(c) c.addEventListener('click', function(){ trCloseModal(); });
+    const sd = document.getElementById('trSend');
+    if(sd) sd.addEventListener('click', function(){ trSubmit(); });
+  }
+
+  function trOpenModal(){
+    /* 아는 것은 미리 채워 준다 - 손님이 다시 치지 않게 */
+    let cu = null, ss = null;
+    try{ cu = JSON.parse(localStorage.getItem('pacific_customer') || 'null'); }catch(e){}
+    try{ ss = session(); }catch(e){}
+    const put = function(id, v){
+      const el = document.getElementById(id);
+      if(el && !el.value && v) el.value = v;
+    };
+    put('trCo',    cu && cu.company_name);
+    put('trName',  cu && cu.contact_name);
+    put('trPhone', cu && cu.phone);
+    put('trEmail', (ss && ss.email) || (cu && cu.email));
+    /* 배송지가 적혀 있으면 주소도 가져온다 */
+    try{
+      const ln = ['fName','fAddr1','fAddr2','fCity','fState','fZip']
+                   .map(function(k){ const e = document.getElementById(k); return e ? String(e.value||'').trim() : ''; });
+      const addr = [ln[0], ln[1], ln[2], [ln[3], ln[4], ln[5]].filter(Boolean).join(', ')]
+                     .filter(Boolean).join('\n');
+      const ta = document.getElementById('trAddr');
+      if(ta && !ta.value && addr) ta.value = addr;
+    }catch(e){}
+    trSay('');
+    const m = document.getElementById('trModal');
+    if(m) m.style.display = 'flex';
+  }
+
+  function trCloseModal(){
+    const m = document.getElementById('trModal');
+    if(m) m.style.display = 'none';
+  }
+
+  function trVal(id){
+    const e = document.getElementById(id);
+    return e ? String(e.value || '').trim() : '';
+  }
+
+  async function trSubmit(){
+    if(_trBusy) return;
+    const co = trVal('trCo'), addr = trVal('trAddr'), nm = trVal('trName');
+    const em = trVal('trEmail'), ph = trVal('trPhone');
+    const rawAmt = trVal('trAmt').replace(/[^0-9.]/g, '');
+    const amt = rawAmt ? Number(rawAmt) : null;
+    const note = trVal('trNote');
+
+    if(!co)   return trSay('Please give your company name.', 1);
+    if(!addr) return trSay('Please give your billing address.', 1);
+    if(!em || em.indexOf('@') < 0) return trSay('Please give an email we can reply to.', 1);
+    if(!ph)   return trSay('Please give a phone number.', 1);
+
+    const s = session();
+    if(!s || !s.token) return trSay('Please log in again and retry.', 1);
+
+    _trBusy = true;
+    const btn = document.getElementById('trSend');
+    if(btn){ btn.disabled = true; btn.textContent = 'Sending\u2026'; }
+    trSay('');
+
+    try{
+      const row = { company_name: co, address: addr, contact_name: nm || null,
+                    email: em, phone: ph, requested_amount: amt, note: note || null };
+      const r = await fetch(_C.SUPABASE_URL + '/rest/v1/term_requests', {
+        method: 'POST',
+        headers: { apikey: _C.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + s.token,
+                   'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify(row) });
+      if(!r.ok){
+        const t = await r.text();
+        throw new Error('Could not save your request. ' + String(t).slice(0, 120));
+      }
+      /* 메일은 곁들이는 것이다 - 실패해도 신청은 들어갔다 */
+      try{
+        if(EMAIL_WORKER){
+          await fetch(EMAIL_WORKER, { method:'POST', headers:{ 'Content-Type':'application/json' },
+            body: JSON.stringify({ type:'term_request', to: em, data: {
+              company_name: co, contact_name: nm, phone: ph, address: addr,
+              requested_amount: amt, note: note } }) });
+        }
+      }catch(e){}
+      trSay('Thanks \u2014 your request is in. We\u2019ll email you as soon as we hear back.');
+      const sd = document.getElementById('trSend');
+      if(sd){ sd.style.display = 'none'; }
+      const cn = document.getElementById('trCancel');
+      if(cn){ cn.textContent = 'Close'; }
+      const w = document.getElementById('trWrap');
+      if(w) w.style.display = 'none';
+    }catch(e){
+      trSay(String(e.message || e), 1);
+      if(btn){ btn.disabled = false; btn.textContent = 'Submit request'; }
+    }
+    _trBusy = false;
   }
 
   function wcTermWord(){ return _wcDays > 0 ? ('Net ' + _wcDays) : 'your terms'; }

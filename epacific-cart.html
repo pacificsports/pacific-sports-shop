@@ -10,7 +10,11 @@
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:'Geist','Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
   header{background:rgba(251,251,249,.9);border-bottom:1px solid var(--line);padding:18px 30px;display:flex;align-items:center;justify-content:space-between}
-  header a.back{color:var(--accent);text-decoration:none;font-size:14px;font-weight:600}
+  header a.back{color:var(--accent);text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap}
+  /* BACKRIGHT-1 - 제목을 가운데에 두려고 양쪽 폭을 맞춘다 */
+  header .back-spacer{flex:0 0 150px}
+  header a.back{flex:0 0 auto;text-align:right}
+  @media (max-width:520px){ header .back-spacer{display:none} header{gap:12px} }
   h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:34px}
   .wrap{max-width:920px;margin:30px auto;padding:0 18px}
   .panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:16px}
@@ -48,9 +52,12 @@
 </head>
 <body>
 <header>
-  <a class="back" href="epacific-category.html">← Continue shopping</a>
+  <!-- BACKRIGHT-1 (2026-12-18) - [stated] 하윤: "저기 continue shopping이 지금 왼쪽에 있는데
+       저거 오른쪽으로 옮기자". 왼쪽 자리는 빈 칸이 대신 잡아서 제목은 그대로 가운데에 선다.
+       화살표도 가는 쪽으로 돌렸다 - 오른쪽에 있는데 ← 면 어디로 가는지 거꾸로 읽힌다. -->
+  <span class="back-spacer"></span>
   <h1>Review Order</h1>
-  <span style="width:140px"></span>
+  <a class="back" href="epacific-category.html">Continue shopping →</a>
 </header>
 
 <div class="wrap">

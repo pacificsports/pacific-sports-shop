@@ -355,7 +355,15 @@
   window.PacificFav = { list: favList, has: favHas, add: favAdd, remove: favRemove, toggle: favToggle, render: renderFavBar,
                         available: function () { return !!favH() && !_favDead; } };
 
-  function boot() { wireCartButtons(); wireLinks(); applyAuthState(); refreshBadge(); refreshSession(); renderFavBar(); setInterval(refreshSession, 5 * 60 * 1000); }
+  /* CARDS-1 - 맨 아래 줄의 해를 올해로. 글자는 HTML 에 2026 으로 박혀 있어서
+     이 줄이 안 돌아도 옛 해가 보일 뿐 빈칸이 되지는 않는다. */
+  function stampYear() {
+    var y = String(new Date().getFullYear());
+    var els = document.getElementsByClassName('f-yr');
+    for (var i = 0; i < els.length; i++) els[i].textContent = y;
+  }
+
+  function boot() { wireCartButtons(); wireLinks(); applyAuthState(); refreshBadge(); refreshSession(); renderFavBar(); stampYear(); setInterval(refreshSession, 5 * 60 * 1000); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();

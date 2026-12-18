@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pacific Sports &mdash; Terms &amp; Conditions</title>
+<meta name="description" content="Terms of sale for wholesale blank apparel from Pacific Sports: accounts, pricing, orders, payment, shipping, returns and promotions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+  :root{
+    --bg:#fbfbf9;--paper:#ffffff;--ink:#1c1c1a;--soft-ink:#56564f;--faint:#8e8e85;
+    --line:#e8e7e1;--line-2:#deded6;--accent:#3d5a40;--accent-soft:#eef1ec;--warm:#d9cfbf;
+    --display:'Instrument Serif',Georgia,serif;--body:'Geist','Helvetica Neue',sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--body);color:var(--ink);background:var(--bg);line-height:1.55;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+  a{color:inherit;text-decoration:none}
+  img{display:block;max-width:100%}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  .rise{animation:rise .6s cubic-bezier(.2,.7,.3,1) both}
+
+  .utility{border-bottom:1px solid var(--line);font-size:12.5px;color:var(--soft-ink)}
+  .utility-in{max-width:1240px;margin:0 auto;padding:10px 30px;display:flex;justify-content:space-between;align-items:center}
+  .utility-in .left{display:flex;gap:20px}
+  .utility a{margin-left:18px;transition:color .2s}.utility a:hover{color:var(--ink)}
+  /* 창고 위치·전화번호는 푸터로 (2026-09-06). 예전엔 화면 맨 위 utility 바에 있었는데
+     주문할 때 아무 쓸모가 없으면서 붙어 있는 자리만 39px 먹었다. 이런 정보는 보통 아래에 둔다. */
+  .f-loc{margin-top:16px;display:flex;flex-direction:column;gap:13px;font-size:13px;color:#8f8f85;line-height:1.55}
+  .f-loc span{display:flex;flex-direction:column}
+  .f-loc em{font-style:normal}
+  .f-loc b{margin-bottom:2px}
+  .f-loc a{margin-top:3px}
+  .f-loc b{color:#c9c9be;font-weight:600}
+  .f-loc a{color:#8f8f85}
+  .f-loc a:hover{color:#fff}
+
+  header{position:sticky;top:0;z-index:100;background:var(--bg,#fbfbf9);border-bottom:1px solid var(--line)}
+  .header-in{max-width:1240px;margin:0 auto;padding:20px 30px;display:flex;align-items:center;gap:46px}
+  .logo{font-family:var(--display);font-size:28px;line-height:1;display:flex;align-items:baseline;gap:2px}
+  .logo-img{height:40px;width:auto;display:block}
+  .fb .logo .logo-img, .footer .logo-img, footer .logo-img{height:34px}
+
+  .logo i{font-style:italic;color:var(--accent)}
+  nav.main{display:flex;gap:2px;flex:1}
+  /* ═══ 검색을 열면 **검색 모드**로 바뀐다 (2026-09-16) ═══
+     [stated] 하윤: "너무 꽉차서 search누르면 저렇케 되버리네"
+     실측(카테고리 1240px): 머리띠 83 → 130px 으로 부풀고 'Kids & Youth'(43→90px)·
+     'Shop by Color'(43→90px)·'My Account'(36→54px) 이 **낱말 가운데서** 쪼개졌다.
+     ⚠ 틈만 줄여선 안 맞는다: 로고164 + 메뉴570 + 아이콘533(검색칸 250 포함) + 틈92
+       = 1359 인데 쓸 수 있는 폭은 1180 → **180px 부족**. 노트북(1366)에선 더 나쁘다.
+     그래서 검색 중에는 메뉴를 접고 검색칸이 그 자리를 쓴다. ✕/Esc 로 그대로 복귀. */
+  /* ⚠ `display:none` 으로 메뉴를 없애면 **머리띠가 3px 줄어든다**(실측 83→80px) —
+     줄 높이를 정하던 게 메뉴 항목(43px)이었기 때문이다. 열고 닫을 때마다 화면이 살짝
+     튄다. 그래서 없애지 않고 **폭만 0 으로 접는다**: 메뉴의 높이는 그대로 줄 높이를
+     지탱하므로 높이가 한 픽셀도 안 바뀐다 (글꼴이 달라져도 자동으로 맞는다). */
+  body.searching nav.main{flex:0 0 0;overflow:hidden;opacity:0;pointer-events:none}
+  body.searching .h-icons{flex:1 1 auto;min-width:0}
+  body.searching #searchInline{flex:1 1 auto;min-width:0}
+  body.searching #searchInput{width:100%!important}
+  /* ⚠ 머리띠 글자는 절대 쪼개지지 않게 — 자리가 모자라면 줄이 늘지 말고 넘치게 둔다 */
+  .nav-item>a, .h-icons button{white-space:nowrap}
+  .nav-item{position:relative}
+  .nav-item>a{display:block;padding:10px 16px;font-weight:450;font-size:15px;color:var(--soft-ink);cursor:pointer;border-radius:8px;transition:color .2s,background .2s}
+  .nav-item>a:hover{color:var(--ink);background:var(--accent-soft)}
+  .nav-item>a.active{color:var(--ink)}
+  .mega{position:absolute;top:100%;left:0;margin-top:6px;background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 30px 60px -30px rgba(28,28,26,.25);padding:28px 32px;display:none;grid-template-columns:repeat(2,minmax(150px,1fr));gap:32px;min-width:410px}
+  .mega::before{content:"";position:absolute;top:-10px;left:0;right:0;height:10px}
+  .nav-item:hover .mega{display:grid}
+  .mega h4{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:15px}
+  .mega a{display:block;padding:8px 10px;margin:0 -10px;font-size:15px;font-weight:450;color:var(--soft-ink);border-radius:9px;transition:background .15s,color .15s}
+  .mega a:hover{background:var(--accent-soft);color:var(--ink)}
+  .h-icons{display:flex;align-items:center;gap:10px}
+  .h-icons button{background:none;border:none;cursor:pointer;font-size:14px;font-family:var(--body);font-weight:450;color:var(--soft-ink);padding:9px 12px;border-radius:9px;display:flex;align-items:center;gap:7px;transition:background .2s,color .2s}
+  .h-icons button:hover{background:var(--accent-soft);color:var(--ink)}
+  /* CARTB-1 (2026-12-18) - [stated] 하윤: "저 카트 모양하고 색칠해지는게 별로 세련되지 않치 않나?"
+     검은 알약을 걷어냈다. 카트도 옆의 Search · My Account 와 같은 글자로 서고,
+     굵기와 작은 초록 점으로만 구분한다. 알약 안에 또 알약이 들어가던 모양이 없어진다. */
+  .h-icons .primary{background:none;color:var(--ink);font-weight:600;gap:2px}
+  .h-icons .primary:hover{background:var(--accent-soft);color:var(--ink)}
+  .cart-c{background:var(--accent);color:#fff;border-radius:999px;font-size:10px;font-weight:700;min-width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;padding:0 4px;transform:translateY(-6px)}
+
+  /* breadcrumb + page head */
+  .pagehead{max-width:1240px;margin:0 auto;padding:44px 30px 8px}
+  .crumb{font-size:13px;color:var(--faint);margin-bottom:22px}
+  .crumb a:hover{color:var(--ink)}
+  .crumb span{margin:0 8px}
+  .pagehead h1{font-family:var(--display);font-weight:400;font-size:clamp(40px,6vw,72px);line-height:1;letter-spacing:-.015em;margin-bottom:14px}
+  .pagehead p{color:var(--soft-ink);font-size:17px;font-weight:350;max-width:60ch}
+
+  footer{background:var(--ink);color:#9c9c92;padding:70px 30px 32px;margin-top:0}
+  .f-in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:1.6fr repeat(3,1fr);gap:44px}
+  footer h4{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--bg);margin-bottom:18px;font-weight:600}
+  footer a{display:block;padding:6px 0;font-size:14px;color:#9c9c92;font-weight:350;transition:color .2s}
+  footer a:hover{color:var(--bg)}
+  .fb .logo{color:var(--bg);margin-bottom:18px}.fb .logo i{color:var(--warm)}
+  .fb p{font-size:13px;line-height:1.75;color:#7a7a70;max-width:38ch;font-weight:350}
+  .f-bot{max-width:1240px;margin:52px auto 0;padding-top:24px;border-top:1px solid #313129;font-size:12px;color:#7a7a70;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  /* CARDS-1 - 맨 아래 줄: 법적 문서 두 장과 받는 카드. 로고는 파일이 아니라
+     그림(SVG)으로 박아 넣는다 - 외부 주소를 못 쓰고, 안 깨진다. */
+  .f-bot a{display:inline;padding:0;font-size:12px;font-weight:400;color:#9c9c92;transition:color .2s}
+  .f-bot a:hover{color:#e8e7e1}
+  .f-legal{display:inline-flex;gap:18px;flex-wrap:wrap}
+  .f-pay{display:inline-flex;align-items:center;gap:7px}
+  .f-pay svg{height:21px;width:auto;display:block;border-radius:3px}
+  @media(max-width:700px){.f-bot{flex-direction:column;align-items:flex-start;gap:14px}}
+/* ═══ 안내 페이지 (About / Contact / Information / How to Order / Shipping / Returns) ═══
+   FOOTERPAGES-1 (2026-10-22). 머리띠·푸터 CSS 는 카테고리 장에서 그대로 떼어 온 것이고
+   아래만 이 여섯 장을 위해 새로 쓴 것이다. 같은 토큰(--ink/--line/--accent)만 쓴다. */
+  main.page{max-width:1240px;margin:0 auto;padding:10px 30px 96px}
+  .sect{border-top:1px solid var(--line);padding:46px 0 0;margin-top:46px}
+  .sect:first-child{border-top:none;margin-top:28px;padding-top:0}
+  .sect>h2{font-family:var(--display);font-weight:400;font-size:clamp(26px,3vw,35px);line-height:1.1;letter-spacing:-.015em;margin-bottom:18px}
+  /* 넓은 화면에서는 제목을 왼쪽 기둥에 세우고 글은 오른쪽에 둔다 - 안 그러면
+     오른쪽 40%가 통째로 빈다 (1340px 에서 실측). 좁아지면 그냥 위아래로 쌓인다.
+     ⚠ 제목이 없는 묶음(.facts / .steps)에는 이 격자를 걸지 않는다 - 그래서 클래스로
+       가른다. `:has()` 를 쓰면 옛 브라우저에서 조용히 한 칸으로 무너진다. */
+  @media(min-width:1040px){
+    .sect2{display:grid;grid-template-columns:minmax(180px,.78fr) minmax(0,2.22fr);gap:0 54px;align-items:start}
+    .sect2>h2{margin-bottom:0;padding-top:2px}
+  }
+  .sect-b{min-width:0}
+  .prose{max-width:66ch}
+  .prose p{color:var(--soft-ink);font-size:16.5px;font-weight:350;line-height:1.72;margin-bottom:16px}
+  .prose p:last-child{margin-bottom:0}
+  .prose strong{color:var(--ink);font-weight:550}
+  .prose a{color:var(--accent);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+  .prose a:hover{color:var(--ink)}
+  .eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:600;margin-bottom:14px}
+
+  /* 카드 묶음 - 창고 두 곳, 원단 종류, 안내 장 목록에 쓴다 */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(252px,1fr));gap:18px;margin-top:4px}
+  .card-i{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:24px 26px}
+  .card-i h3{font-size:15.5px;font-weight:600;letter-spacing:-.01em;margin-bottom:9px}
+  .card-i p{font-size:14px;color:var(--soft-ink);font-weight:350;line-height:1.68}
+  .card-i p+p{margin-top:9px}
+  .card-i .tel{display:inline-block;margin-top:12px;font-size:14.5px;font-weight:550;color:var(--accent)}
+  .card-i .tel:hover{color:var(--ink)}
+  a.card-i{display:block;transition:border-color .2s,transform .2s,box-shadow .2s}
+  a.card-i:hover{border-color:var(--line-2);transform:translateY(-2px);box-shadow:0 14px 34px -22px rgba(28,28,26,.3)}
+  a.card-i .go{display:block;margin-top:14px;font-size:13px;font-weight:550;color:var(--accent)}
+
+  /* 번호 붙은 단계 - How to Order 에만. 진짜 순서가 있는 것에만 번호를 쓴다 */
+  .steps{counter-reset:st;display:grid;gap:4px;max-width:78ch}
+  .step{counter-increment:st;display:grid;grid-template-columns:46px 1fr;gap:18px;padding:22px 0;border-top:1px solid var(--line)}
+  .step:first-child{border-top:none}
+  .step::before{content:counter(st,decimal-leading-zero);font-family:var(--display);font-size:26px;line-height:1;color:var(--warm);padding-top:3px}
+  .step h3{font-size:16.5px;font-weight:600;letter-spacing:-.01em;margin-bottom:7px}
+  .step p{font-size:15px;color:var(--soft-ink);font-weight:350;line-height:1.7}
+  .step p+p{margin-top:8px}
+
+  /* 줄 목록 - 「이건 되고 이건 안 된다」 같은 것 */
+  .rows{max-width:72ch}
+  .row-i{display:grid;grid-template-columns:150px 1fr;gap:20px;padding:17px 0;border-top:1px solid var(--line);font-size:15px}
+  .row-i:first-child{border-top:none}
+  .row-i b{font-weight:600;font-size:13.5px;letter-spacing:.01em}
+  .row-i span{color:var(--soft-ink);font-weight:350;line-height:1.68}
+  .ticks{list-style:none;max-width:70ch}
+  .ticks li{position:relative;padding:9px 0 9px 27px;font-size:15.5px;color:var(--soft-ink);font-weight:350;line-height:1.68}
+  .ticks li::before{content:"";position:absolute;left:2px;top:17px;width:7px;height:7px;border-radius:50%;background:var(--warm)}
+  .ticks li b{color:var(--ink);font-weight:550}
+
+  /* 눈에 띄게 둘 한 마디 */
+  .note{background:var(--accent-soft);border:1px solid #dfe6dd;border-radius:14px;padding:20px 24px;max-width:72ch;margin-top:8px}
+  .note p{font-size:15px;color:#33452f;font-weight:400;line-height:1.7}
+  .note p+p{margin-top:10px}
+  .note b{font-weight:600}
+
+  /* 사실 줄 - About 맨 위 */
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:6px}
+  .fact{background:var(--paper);padding:24px 26px}
+  .fact b{display:block;font-family:var(--display);font-weight:400;font-size:30px;line-height:1;letter-spacing:-.01em}
+  .fact span{display:block;margin-top:9px;font-size:12.5px;color:var(--faint);letter-spacing:.03em}
+
+  .cta{margin-top:40px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .btn-a{display:inline-block;background:var(--ink);color:var(--bg);border-radius:999px;padding:13px 26px;font-size:14.5px;font-weight:500;transition:opacity .2s}
+  .btn-a:hover{opacity:.84}
+  .btn-b{display:inline-block;border:1px solid var(--line-2);border-radius:999px;padding:12px 25px;font-size:14.5px;font-weight:500;transition:border-color .2s,background .2s}
+  .btn-b:hover{border-color:var(--ink);background:var(--paper)}
+
+@media(max-width:1000px){
+  nav.main{display:none}
+  .f-in{grid-template-columns:1fr 1fr}
+  .row-i{grid-template-columns:1fr;gap:5px}
+  .step{grid-template-columns:34px 1fr;gap:13px}
+}
+
+  /* FOOTERPAGES-1 - Customer Service 칸이 하나 늘어서 넷 -> 다섯이 됐다 */
+  .f-in{grid-template-columns:1.45fr repeat(4,1fr);gap:36px}
+@media(max-width:1000px){ .f-in{grid-template-columns:1fr 1fr;gap:30px} }
+
+  /* CLEARANCE-1 - 단종·사이즈 깨진 스타일 메뉴 */
+  nav.main .nav-item a.nav-clr{color:#b04a3a}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-in">
+    <a href="epacific-timeless.html" class="logo"><img src="logo-pacific.png" alt="Pacific Sports" class="logo-img"></a>
+    <nav class="main">
+      <div class="nav-item">
+        <a>Adult</a>
+        <div class="mega">
+          <div><h4>Categories</h4><a href="epacific-category.html?cat=Adult%20S%2FS">Short Sleeve</a><a href="epacific-category.html?cat=Adult%20L%2FS">Long Sleeve</a><a href="epacific-category.html?cat=Adult%20Hoodie%20L%2FS">Hoodies</a><a href="epacific-category.html?cat=Adult%20Tank%20Top">Tank Tops</a><a href="epacific-category.html?cat=Adult%20Raglan">Raglan</a><a href="epacific-category.html?cat=Adult%20Performance">Performance</a><a href="epacific-category.html">View All</a></div>
+          <div><h4>Featured</h4><a href="#">New Arrivals</a><a href="#">Best Sellers</a></div>
+        </div>
+      </div>
+      <div class="nav-item"><a>Kids &amp; Youth</a>
+        <div class="mega"><div><h4>Categories</h4><a href="epacific-category.html?cat=Kids%20S%2FS">Kids</a><a href="epacific-category.html?cat=Youth%20S%2FS">Youth</a><a href="epacific-category.html?cat=Juvy%20S%2FS">Juvy</a><a href="epacific-category.html?cat=Toddler%20S%2FS">Toddler</a><a href="epacific-category.html?cat=Youth%20Performance">Performance</a><a href="epacific-category.html?cat=Youth%20Tank%20Top">Tank</a><a href="epacific-category.html?group=kidsls">Long Sleeve</a></div><div><h4>Featured</h4><a href="epacific-category.html">New Arrivals</a><a href="epacific-category.html">Best Sellers</a></div></div>
+      </div>
+      <div class="nav-item"><a>Collections</a>
+        <div class="mega"><div><h4>Fabric</h4><a href="epacific-category.html?fabric=cotton">100% Cotton</a><a href="epacific-category.html?fabric=cvc">60/40 CVC Blend</a><a href="epacific-category.html?fabric=tri">Tri-Blend</a><a href="epacific-category.html?fabric=htr">Heather</a><a href="epacific-category.html?fabric=pfd">PFD</a><a href="epacific-category.html?fabric=perf">Performance</a></div><div><h4>Featured</h4><a href="epacific-category.html">All Styles</a></div></div>
+      </div>
+      <div class="nav-item"><a href="epacific-category.html?sale=1" class="nav-clr">Sale</a></div>
+    </nav>
+    <div class="h-icons">
+      <button id="searchBtn">Search</button>
+      <div id="searchInline" style="display:none;position:relative;align-items:center">
+        <span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:13px;pointer-events:none;opacity:.55">🔍</span>
+        <input id="searchInput" type="text" placeholder="Style # or name…" autocomplete="off"
+          style="width:250px;border:1px solid var(--line-2);border-radius:999px;padding:9px 32px 9px 32px;font-family:var(--body);font-size:14px;outline:none;background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(28,28,26,.05)">
+        <button id="searchClose" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:none;font-size:17px;cursor:pointer;color:var(--faint);line-height:1">×</button>
+        <div id="searchResults" style="display:none;position:absolute;top:calc(100% + 8px);right:0;width:380px;max-height:60vh;overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 50px -18px rgba(28,28,26,.4);padding:6px;z-index:300"></div>
+      </div>
+      <button id="hdAcct" style="display:none" onclick="location.href='epacific-account.html'">My Account</button>
+      <button id="hdLogin" style="display:none" onclick="location.href='epacific-login.html'">Log in</button>
+      <button id="hdOut" style="display:none" onclick="pacLogout()" title="Log out">Log out</button>
+      <button class="primary">Cart<span class="cart-c">0</span></button>
+    </div>
+  </div>
+</header>
+<div class="pagehead">
+  <div class="crumb"><a href="epacific-timeless.html">Home</a><span>/</span>Terms &amp; Conditions</div>
+  <h1>Terms &amp; Conditions</h1>
+  <p>These are the terms we sell on. They apply to every order placed on this site and to every account we open. The short version: we sell blanks wholesale to businesses, <b>check the goods before you decorate them</b>, and what you print is yours.</p>
+</div>
+<main class="page">
+<div class="sect sect2">
+  <h2>Who may buy here</h2>
+  <div class="sect-b">
+  <div class="prose">
+    <p>Pacific Sports sells blank apparel at wholesale to businesses that resell or decorate it. Accounts are opened by application and approved by us. To be approved you must give us a valid resale or tax identification number and, where your state requires one, a current resale certificate.</p>
+    <p>We may decline an application, and we may close an account, at our discretion. Buying for personal use is not what this site is for.</p>
+  </div>
+  </div>
+</div>
+
+<div class="sect sect2">
+  <h2>Your account and sign-in</h2>
+  <div class="sect-b">
+  <div class="prose">
+    <p>You are responsible for what happens under your sign-in. Keep your password to yourself, tell us promptly if you think someone else has it, and tell us when a person at your company leaves so we can close their access.</p>
+    <p>If several people at your company need access, ask us and we will set that up rather than having one password passed around.</p>
+  </div>
+  </div>
+</div>
+
+<div class="sect sect2">
+  <h2>Prices</h2>
+  <div class="sect-b">
+  <div class="rows">
+    <div class="row-i"><b>Your prices are yours</b><span>Pricing shown after you sign in is set for your account. It is confidential, and we ask that you do not publish it or pass it to other buyers.</span></div>
+    <div class="row-i"><b>Prices can change</b><span>Prices on the site may change without notice. The price that applies to an order is the price we confirm when we accept it.</span></div>
+    <div class="row-i"><b>Errors</b><span>If a price or specification is posted in error, we may correct it and cancel or re-quote any order placed at the wrong price. We will tell you before we do.</span></div>
+    <div class="row-i"><b>Freight</b><span>Freight is quoted at checkout from live carrier rates and added to your invoice. It is an estimate until the shipment is weighed.</span></div>
+    <div class="row-i"><b>Taxes</b><span>Sales tax is charged where required unless we hold a current resale certificate for your state. Keeping that certificate current is your responsibility.</span></div>
+  </div>
+  </div>
+</div>
+
+<div class="sect sect2">
+  <h2>Placing an order</h2>
+  <div class="sect-b">
+  <div class="prose">
+    <p>An order you submit on this site is an offer to buy. It becomes a contract when we accept it, which we do by confirming the order or by shipping it. Until then we may decline it, in whole or in part.</p>
+    <p>We may decline or reduce an order where stock has sold out, where a price was wrong, where your account is past due or over its limit, or where we suspect fraud. If we can only fill part of an order, we will ship what we have and tell you what is short.</p>
+  </div>
+  </div>
+</div>
+
+<div class="sect sect2">
+  <h2>Payment</h2>
+  <div class="sect-b">
+  <div class="rows">
+    <div class="row-i"><b>By card</b><span>Card payments are taken on a page hosted by our payment processor. We accept Visa, Mastercard and American Express. We never see or store your full card number.</span></div>
+    <div class="row-i"><b>On account</b><span>Terms are available only on accounts we have approved for them, and only up to the limit we set. An approved account can place an order on terms at checkout.</span></div>
+    <div class="row-i"><b>Where to pay</b><span>Pay as the remittance instructions on your invoice direct. Those instructions govern, even if they differ from an earlier invoice.</span></div>
+    <div class="row-i"><b>Past due</b><span>We may hold or cancel orders, and withdraw terms, while an account is past due. Costs of collection are chargeable to the account.</span></div>
+    <div class="row-i"><b>Returned payments</b><span>A returned check or reversed payment is chargeable to the account along with any fee our bank charges us.</span></div>
+  </div>
+  </div>
+</div>
+
+<div class="sect sect2">
+  <h2>Shipping, title and risk</h2>
+  <div class="sect-b">
+  <div class="prose">
+    <p>Unless we agree otherwise in writing, goods ship from our Sumter, South Carolina or Eastvale, California warehouse, and title and risk of loss pass to you when we hand the shipment to the carrier.</p>
+    <p>Shipping dates are estimates. We are not liable for a carrier&rsquo;s delay, and freight charges are not refundable because a shipment arrived later than estimated.</p>
+    <p>Claims for loss or damage in transit must be reported to us promptly so we can file with the carrier. Keep the cartons and packing material until the claim is settled.</p>
+  </div>
+  </div>
+</div>
+
+<div class="sect sect2">
+  <h2>Check the goods before you decorate them</h2>
+  <div class="sect-b">
+  <div class="note">
+    <p><b>This is the one term that matters most.</b> Once a garment has been printed, embroidered, heat-pressed, washed or altered, it is no longer a blank we can replace or resell &mdash; and that is true even if the problem was ours.</p>
+    <p>Count the cartons and pull samples from each one before anything goes on press. Our liability for a defective, short or mis-shipped blank is limited to replacing it or crediting what you paid for it, and does not extend to your decoration, your labor or your own customer&rsquo;s order. The <a href="epacific-returns.html">Return Policy</a> sets out how to start a claim.</p>
+  </div>
+  </div>
+</div>
+
+<div class="sect sect2">
+  <h2>Returns</h2>
+  <div class="sect-b">
+  <div class="prose">
+    <p>Returns are governed by our <a href="epacific-returns.html">Return Policy</a>, which forms part of these terms. In short: unprinted goods may come back within <strong>14 days of the invoice date</strong> with a <strong>15% restocking fee</strong> and a return authorization from us. Decorated, washed or altered goods cannot be returned.</p>
+  </div>
+  </div>
+</div>
+
+<div class="sect sect2">
+  <h2>What blanks are, and are not</h2>
+  <div class="sect-b">
+  <div class="prose">
+    <p>Blank apparel is a mill product, not a precision part. Within a style and color you should expect normal variation in shade between dye lots, and normal tolerance in measurements. We will tell you what we know about a lot when you ask, and we recommend ordering a full run from one lot where shade matters to you.</p>
+    <p>Colors shown on screen are a guide. A monitor cannot reproduce a dyed fabric exactly, so order a sample when an exact shade is critical.</p>
+    <p>Other than as stated here and in the Return Policy, goods are sold as is, and we make no warranty of merchantability or fitness for a particular purpose. Nothing here limits any liability that cannot be limited by law.</p>
+  </div>
+  </div>
+</div>
+
+<div class="sect sect2">
+  <h2>Limit of liability</h2>
+  <div class="sect-b">
+  <div class="prose">
+    <p>Our liability arising out of an order is limited to the amount you paid for the goods in question. We are not liable for lost profit, lost business, the cost of your decoration or labor, penalties your own customer charges you, or any other indirect or consequential loss.</p>
+    <p>You agree to cover us against claims arising from artwork or trademarks you apply to goods bought from us. What you print is yours, and so is the responsibility for having the right to print it.</p>
+  </div>
+  </div>
+</div>
+
+<div class="sect sect2">
+  <h2>Promotions and sale pricing</h2>
+  <div class="sect-b">
+  <div class="prose">
+    <p>From time to time we put styles or colors on sale, or run a promotion. Where a promotion carries conditions, those conditions are shown with it on the site, and they are part of these terms for anyone who takes it up. In general:</p>
+  </div>
+  <ul class="ticks">
+    <li>A sale price applies only to the styles, colors and sizes shown on sale, and only while it is posted.</li>
+    <li>Sale pricing runs while stock lasts and can end earlier than any posted date if the goods sell out.</li>
+    <li>Promotions are not retroactive. An order already confirmed is not re-priced.</li>
+    <li>Unless we say otherwise, promotions do not combine with each other.</li>
+    <li>Goods bought at a promotional price are still returnable under the Return Policy, credited at the price you actually paid.</li>
+    <li>We may change or end a promotion at any time. Orders already accepted under it are honored.</li>
+  </ul>
+  </div>
+</div>
+
+<div class="sect sect2">
+  <h2>The site itself</h2>
+  <div class="sect-b">
+  <div class="prose">
+    <p>The photographs, descriptions, specifications and layout on this site belong to us. You are welcome to use our product photographs and copy to sell the goods you buy from us. You may not use them to sell anyone else&rsquo;s goods, and you may not scrape or republish the catalog as a whole.</p>
+    <p>We try to keep stock figures, specifications and photographs accurate, but they can be out of date. Stock shown on the site is not a reservation until an order is accepted.</p>
+  </div>
+  </div>
+</div>
+
+<div class="sect sect2">
+  <h2>Governing law, and changes</h2>
+  <div class="sect-b">
+  <div class="prose">
+    <p>These terms are governed by the laws of the State of South Carolina, without regard to conflict of law rules, and the state and federal courts sitting in South Carolina have jurisdiction.</p>
+    <p>If any part of these terms is held unenforceable, the rest stays in force. Our not enforcing a term on one occasion does not waive it.</p>
+    <p>We may update these terms. The version posted here when you place an order is the version that applies to that order.</p>
+  </div>
+  <div class="cards" style="margin-top:24px">
+    <div class="card-i"><h3>Questions about these terms</h3><p>Peace Textile America, Inc. dba Pacific Sports<br>1605 South Guignard Parkway<br>Sumter, SC 29150</p><a class="tel" href="mailto:sales@peacepacificsports.com">sales@peacepacificsports.com</a></div>
+    <div class="card-i"><h3>Related</h3><p>Return Policy &middot; Shipping &middot; Privacy Policy</p><a class="tel" href="epacific-returns.html">Read the Return Policy</a></div>
+  </div>
+  <div class="prose" style="margin-top:26px"><p style="font-size:14px;color:var(--faint)">Last updated December 18, 2026.</p></div>
+  </div>
+</div>
+
+</main>
+
+<footer>
+  <div class="f-in">
+    <div class="fb">
+      <a href="epacific-timeless.html" class="logo"><img src="logo-pacific-white.png" alt="Pacific Sports" class="logo-img"></a>
+      <p>Headquartered in Sumter, South Carolina. Founded 1992. Premium blanks for decorators, shipped nationwide from two distribution centers.</p>
+      <div class="f-loc"><span><b>West Coast</b><em>14129 The Merge Street, Unit B</em><em>Eastvale, CA 92880</em><a href="tel:8034470012">(CA) 803-447-0012</a></span><span><b>East Coast</b><em>1605 South Guignard Parkway</em><em>Sumter, SC 29150</em><a href="tel:8037732177">(SC) 803-773-2177</a></span></div>
+    </div>
+    <div><h4>Shop</h4><a href="epacific-category.html?cat=Adult%20S%2FS">Adult</a><a href="epacific-category.html?cat=Youth%20S%2FS">Kids &amp; Youth</a><a href="epacific-category.html">Collections</a></div>
+    <div><h4>Company</h4><a href="epacific-about.html">About Us</a><a href="epacific-info.html">Information</a><a href="epacific-contact.html">Contact Us</a></div>
+    <div><h4>Customer Service</h4><a href="epacific-how-to-order.html">How to Order</a><a href="epacific-shipping.html">Shipping</a><a href="epacific-returns.html">Return Policy</a><a href="epacific-terms.html">Terms &amp; Conditions</a><a href="epacific-privacy.html">Privacy Policy</a></div>
+    <div><h4>Account</h4><a href="epacific-login.html?pane=reg">Register (Reseller)</a><a href="epacific-login.html">Login</a></div>
+  </div>
+  <div class="f-bot"><span>© <span class="f-yr">2026</span> Pacific Sports. All rights reserved.</span><span class="f-legal"><a href="epacific-privacy.html">Privacy Policy</a><a href="epacific-terms.html">Terms &amp; Conditions</a></span><span class="f-pay" aria-label="Cards we accept"><svg viewBox="0 0 38 24" role="img" aria-label="Visa"><rect width="38" height="24" rx="3" fill="#fff"/><text x="19" y="16.2" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="10.5" font-weight="700" font-style="italic" letter-spacing=".6" fill="#1434CB">VISA</text></svg><svg viewBox="0 0 38 24" role="img" aria-label="Mastercard"><rect width="38" height="24" rx="3" fill="#fff"/><circle cx="15.4" cy="12" r="6.6" fill="#EB001B"/><circle cx="22.6" cy="12" r="6.6" fill="#F79E1B"/><path d="M19 6.9a6.6 6.6 0 0 0 0 10.2 6.6 6.6 0 0 0 0-10.2z" fill="#FF5F00"/></svg><svg viewBox="0 0 38 24" role="img" aria-label="American Express"><rect width="38" height="24" rx="3" fill="#006FCF"/><text x="19" y="15.6" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="7.2" font-weight="700" letter-spacing=".5" fill="#fff">AMEX</text></svg></span></div>
+</footer>
+
+<!-- 카탈로그·로그인 상태·장바구니를 다루는 공용 스크립트. 다른 장과 같은 순서다
+     (pacific-config -> admin-auth -> data -> 검색 -> nav). 순서가 바뀌면 조용히 깨진다. -->
+<script src="pacific-config.js"></script>
+<script src="pacific-admin-auth.js"></script>
+<script src="pacific-data.js"></script>
+<script>
+(function(){
+  function boot(){
+  /* ===== 사이트 검색 (헤더 줄에서 입력칸 확장) ===== */
+  (function(){
+    const btn=document.getElementById('searchBtn');
+    const box=document.getElementById('searchInline');
+    const inp=document.getElementById('searchInput');
+    const res=document.getElementById('searchResults');
+    if(!btn||!box||!inp) return;
+    let allStyles=[];
+    async function ensureStyles(){
+      if(allStyles.length) return;
+      try{ allStyles = await PacificData.getStyles(); }catch(e){ allStyles=[]; }
+    }
+    function openSearch(){
+      btn.style.display='none'; box.style.display='inline-flex';
+      document.body.classList.add('searching');   /* 메뉴를 접고 검색칸에 자리를 준다 */
+      ensureStyles(); setTimeout(()=>inp.focus(),30);
+    }
+    function closeSearch(){
+      box.style.display='none'; btn.style.display='';
+      document.body.classList.remove('searching');
+      inp.value=''; res.style.display='none'; res.innerHTML='';
+    }
+    function render(q){
+      q=q.trim().toLowerCase();
+      if(!q){ res.style.display='none'; return; }
+      const list=allStyles.filter(s=>
+        String(s.no).toLowerCase().includes(q) ||
+        String(s.desc||'').toLowerCase().includes(q) ||
+        String(s.cat||'').toLowerCase().includes(q));
+      res.style.display='block';
+      if(!list.length){ res.innerHTML='<div style="padding:14px;color:var(--faint);font-size:13.5px">No styles found.</div>'; return; }
+      res.innerHTML = list.slice(0,30).map(s=>
+        `<a href="epacific-product.html?style=${encodeURIComponent(s.no)}" style="display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:8px;text-decoration:none;color:var(--ink)" onmouseover="this.style.background='var(--accent-soft)'" onmouseout="this.style.background='none'">`+
+        `<b style="min-width:50px;font-size:13.5px">#${s.no}</b>`+
+        `<span style="font-size:13px;color:var(--soft-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.desc||''}</span></a>`
+      ).join('');
+    }
+    btn.addEventListener('click',openSearch);
+    document.getElementById('searchClose').addEventListener('click',closeSearch);
+    inp.addEventListener('input',()=>render(inp.value));
+    // Enter → 정확히 일치하는 스타일, 없으면 맨 위 결과로 바로 이동
+    inp.addEventListener('keydown',e=>{
+      if(e.key!=='Enter') return;
+      const q=inp.value.trim().toLowerCase(); if(!q) return;
+      let target=allStyles.find(s=>String(s.no).toLowerCase()===q);  // 번호 정확 일치
+      if(!target){
+        const list=allStyles.filter(s=>
+          String(s.no).toLowerCase().includes(q) ||
+          String(s.desc||'').toLowerCase().includes(q) ||
+          String(s.cat||'').toLowerCase().includes(q));
+        target=list[0];
+      }
+      if(target) location.href='epacific-product.html?style='+encodeURIComponent(target.no);
+    });
+    document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeSearch(); });
+    // 바깥 클릭하면 결과만 닫기
+    document.addEventListener('click',e=>{ if(box.style.display!=='none' && !box.contains(e.target) && e.target!==btn){ res.style.display='none'; } });
+  })();
+  }
+  if(window.PacificData && document.getElementById("searchBtn")) boot();
+  else document.addEventListener("DOMContentLoaded",()=>setTimeout(boot,200));
+})();
+</script>
+<script src="pacific-nav.js"></script>
+<script>
+/* 상단바 계정 버튼 — 예전 utility 바에 있던 My Account / Login 을 여기로 옮겼다 (2026-09-06).
+   로그인 상태면 My Account, 아니면 Log in 하나만 보인다. */
+(function(){
+  var on=false;
+  try{ var s=JSON.parse(localStorage.getItem("pacific_user")||"null"); on=!!(s&&s.token); }catch(e){}
+  var a=document.getElementById("hdAcct"), l=document.getElementById("hdLogin");
+  if(a) a.style.display = on ? "" : "none";
+  if(l) l.style.display = on ? "none" : "";
+  var o=document.getElementById("hdOut");
+  if(o) o.style.display = on ? "" : "none";
+})();
+function pacLogout(){
+  try{ localStorage.removeItem("pacific_user"); localStorage.removeItem("pacific_customer"); }catch(e){}
+  location.href="epacific-timeless.html";
+}
+</script>
+</body>
+</html>

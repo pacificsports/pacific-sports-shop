@@ -237,6 +237,12 @@
   .cat.has-img:hover img{height:65%}
   .cat.has-img .lbl{background:none;color:var(--ink);padding:0 14px 16px;font-size:13.5px;line-height:1.25}
   @supports not (mix-blend-mode: multiply){ .cat.has-img{background:#fdfdfc} }
+  /* FABEDIT-1 - the pencil only exists while Edit is on */
+  .fab-pen{position:absolute;top:8px;right:8px;z-index:3;border:1px solid var(--line-2);background:rgba(253,253,251,.94);
+           color:var(--ink);border-radius:9px;width:30px;height:30px;font-size:14px;line-height:1;cursor:pointer;display:none}
+  body.fabedit .cat .fab-pen{display:block}
+  body.fabedit .cat{outline:2px dashed #c6d3c3;outline-offset:2px}
+  .fab-pen:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
 
   .order{background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
   .order-wrap{max-width:1240px;margin:0 auto;padding:90px 30px}
@@ -456,6 +462,10 @@
        [stated] Hyun: orders, signups, prices and staff accounts all live in psflowx.
        The website keeps only what the website itself needs: Manage styles, Photos, Banner.
        That staff screen is now a one-line notice page pointing at psflowx. -->
+  <!-- FABEDIT-1 (2026-12-21) - Shop by Fabric tiles get a pencil while this is on.
+       Same idea as Edit on the product page: nothing is editable until it is switched on,
+       so a warehouse login browsing the site cannot change a tile by accident. -->
+  <button id="homeEditTgl" onclick="fabEditToggle()" style="border:1px solid #4a5d4b;background:transparent;color:#e8e6df;padding:7px 16px;border-radius:8px;cursor:pointer;font-size:13px">Edit</button>
   <button id="homeStaffLogout" style="border:none;background:none;color:#b9b6ab;cursor:pointer;font-size:13px">Log out</button>
 </div>
 <script>
@@ -812,50 +822,310 @@
 <script>
 /* FABPHOTO-1 (2026-12-10) - Shop by Fabric tiles get a real photo.
    Falls back to the lettered tile when a photo cannot be found.
-   Hidden styles are never used (same rule as Shop by Garment). */
+   Hidden styles are never used by the automatic pick (same rule as Shop by Garment).
+
+   FABEDIT-1 (2026-12-21) - staff can now choose the picture for each tile.
+   [stated] Hyun: "we want to change the photo here and there is no way to".
+   What is stored, in pr_config row 'web_fabric_photos', keyed by the fabric slug:
+       { "cotton": { "style": "1315" },  "cvc": { "url": "https://.../_fabric/cvc-173...png" } }
+   An entry wins over the automatic pick. No entry means automatic, exactly as before.
+   The row starts with web_ so the anon key can read it; writing needs a staff token
+   (same path the banner editor already uses). */
 (function(){
+  var FAB_KEY = 'web_fabric_photos';
+  var _ov = {};        /* what is stored */
+  var _thumbs = {};    /* style number -> photo url */
+  var _hide = {};
+  var _styles = [];    /* [{no, desc}] that have a photo */
+  var _slug = '';      /* the tile being edited */
+  var _busy = false;
+
+  function C(){ return window.PACIFIC_CONFIG || {}; }
+  function esc2(v){ return String(v == null ? '' : v)
+    .split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;'); }
+  function slugOf(el){
+    var h = String(el.getAttribute('href') || '');
+    var m = h.match(/fabric\u003d([a-z0-9_-]+)/i);
+    return m ? m[1] : '';
+  }
+  function msg(t, bad){
+    var m = document.getElementById('fabMsg'); if(!m) return;
+    m.style.display = t ? 'block' : 'none';
+    m.textContent = t || '';
+    m.style.color = bad ? '#a8463f' : 'var(--accent)';
+  }
+
   async function hiddenSet(){
-    var C = window.PACIFIC_CONFIG || {};
-    if(!C.SUPABASE_URL || !C.SUPABASE_ANON_KEY) throw new Error('no config');
-    var r = await fetch(C.SUPABASE_URL + '/rest/v1/style_settings?select=style_number,is_hidden&limit=100000',
-      { headers:{ apikey:C.SUPABASE_ANON_KEY, Authorization:'Bearer ' + C.SUPABASE_ANON_KEY } });
+    var c = C();
+    if(!c.SUPABASE_URL || !c.SUPABASE_ANON_KEY) throw new Error('no config');
+    var r = await fetch(c.SUPABASE_URL + '/rest/v1/style_settings?select=style_number,is_hidden&limit=100000',
+      { headers:{ apikey:c.SUPABASE_ANON_KEY, Authorization:'Bearer ' + c.SUPABASE_ANON_KEY } });
     if(!r.ok) throw new Error('style_settings HTTP ' + r.status);
     var out = {};
     (await r.json() || []).forEach(function(x){ if(x && x.is_hidden) out[String(x.style_number)] = 1; });
     return out;
   }
+
+  /* what staff chose. Never throws - a bad read just means automatic. */
+  async function fabOvLoad(){
+    try{
+      var c = C();
+      var r = await fetch(c.SUPABASE_URL + '/rest/v1/pr_config?select=v&k=eq.' + FAB_KEY,
+        { headers:{ apikey:c.SUPABASE_ANON_KEY } });
+      var j = r.ok ? await r.json() : [];
+      _ov = (j && j[0] && j[0].v && typeof j[0].v === 'object') ? j[0].v : {};
+    }catch(e){ _ov = {}; }
+  }
+
+  /* one tile: put the right picture in, or leave the lettered tile alone */
+  function paintTile(el){
+    var old = el.querySelector('img');
+    if(old) old.remove();
+    el.classList.remove('has-img');
+    var sg = slugOf(el);
+    var ov = _ov[sg] || null;
+    var src = null;
+    if(ov && ov.url) src = ov.url;
+    else if(ov && ov.style && _thumbs[ov.style]) src = _thumbs[ov.style];
+    if(!src){
+      var list = String(el.dataset.pref || '').split(',');
+      for(var j = 0; j < list.length && !src; j++){
+        var n = list[j].trim();
+        if(n && !_hide[n] && _thumbs[n]) src = _thumbs[n];
+      }
+    }
+    if(!src) return;
+    var img = document.createElement('img');
+    img.src = src; img.alt = ''; img.loading = 'lazy';
+    el.insertBefore(img, el.firstChild);
+    el.classList.add('has-img');
+  }
+  function paintAll(){
+    var tiles = document.querySelectorAll('.cats .cat[data-pref]');
+    for(var i = 0; i < tiles.length; i++) paintTile(tiles[i]);
+  }
+
   async function boot(){
     var tiles = document.querySelectorAll('.cats .cat[data-pref]');
     if(!tiles.length) return;
     if(!(window.PacificData && PacificData.getStyleThumbs)){
       console.error('FABPHOTO-1: PacificData missing - tiles stay as letters'); return; }
-    var thumbs, hide;
     try{
-      thumbs = await PacificData.getStyleThumbs();
-      hide   = await hiddenSet();
+      _thumbs = await PacificData.getStyleThumbs();
+      _hide   = await hiddenSet();
     }catch(e){
       console.error('FABPHOTO-1: load failed - tiles stay as letters', e); return; }
+    await fabOvLoad();
+    paintAll();
+    /* a pencil on every tile. It stays hidden until Edit is switched on. */
     for(var i = 0; i < tiles.length; i++){
-      var el = tiles[i];
-      var list = String(el.dataset.pref || '').split(',');
-      var pick = null;
-      for(var j = 0; j < list.length && !pick; j++){
-        var n = list[j].trim();
-        if(n && !hide[n] && thumbs[n]) pick = n;
-      }
-      if(!pick) continue;
-      var img = document.createElement('img');
-      img.src = thumbs[pick];
-      img.alt = '';
-      img.loading = 'lazy';
-      el.insertBefore(img, el.firstChild);
-      el.classList.add('has-img');
+      (function(el){
+        var b = document.createElement('button');
+        b.className = 'fab-pen'; b.type = 'button'; b.textContent = '\u270E';
+        b.title = 'Change this picture';
+        b.addEventListener('click', function(ev){
+          ev.preventDefault(); ev.stopPropagation();
+          fabOpen(slugOf(el), (el.querySelector('.lbl') || {}).textContent || '');
+        });
+        el.appendChild(b);
+      })(tiles[i]);
     }
+    try{
+      var st = window.PacificAuth ? await PacificAuth.currentStaff() : null;
+      var t = document.getElementById('homeEditTgl');
+      if(t && !st) t.style.display = 'none';
+    }catch(e){}
   }
+
+  /* ---- the picker ---- */
+  window.fabEditToggle = function(){
+    var on = document.body.classList.toggle('fabedit');
+    var t = document.getElementById('homeEditTgl');
+    if(t){
+      t.textContent = on ? 'Edit \u25CF' : 'Edit';
+      t.style.background = on ? '#e8e6df' : 'transparent';
+      t.style.color = on ? '#243425' : '#e8e6df';
+    }
+  };
+  window.fabClose = function(){
+    var m = document.getElementById('fabModal'); if(m) m.style.display = 'none';
+  };
+  window.fabTab = function(which){
+    var a = document.getElementById('fabPaneStyle'), b = document.getElementById('fabPaneUp');
+    var ta = document.getElementById('fabTabStyle'), tb = document.getElementById('fabTabUp');
+    var on  = 'border:1.5px solid var(--accent);background:var(--accent);color:#fff;';
+    var off = 'border:1.5px solid var(--line-2);background:var(--paper);color:var(--ink);';
+    var rest = 'border-radius:9px;padding:8px 16px;font-size:13.5px;font-weight:600;cursor:pointer';
+    if(which === 'up'){ a.style.display = 'none'; b.style.display = 'block';
+      ta.style.cssText = off + rest; tb.style.cssText = on + rest; }
+    else { a.style.display = 'block'; b.style.display = 'none';
+      ta.style.cssText = on + rest; tb.style.cssText = off + rest; }
+  };
+
+  window.fabOpen = async function(sg, label){
+    if(!sg) return;
+    _slug = sg;
+    var t = document.getElementById('fabTitle'); if(t) t.textContent = String(label || sg).trim();
+    msg('');
+    fabTab('style');
+    var q = document.getElementById('fabQ'); if(q) q.value = '';
+    var f = document.getElementById('fabFile'); if(f) f.value = '';
+    var pv = document.getElementById('fabPrev'); if(pv) pv.innerHTML = '';
+    if(!_styles.length){
+      try{
+        var all = await PacificData.getStyles();
+        _styles = (all || []).filter(function(x){ return x && _thumbs[String(x.no)]; })
+                             .map(function(x){ return { no:String(x.no), desc:String(x.desc || '') }; });
+      }catch(e){ _styles = Object.keys(_thumbs).map(function(n){ return { no:n, desc:'' }; }); }
+    }
+    fabPaint();
+    var m = document.getElementById('fabModal'); if(m) m.style.display = 'flex';
+  };
+
+  window.fabPaint = function(){
+    var g = document.getElementById('fabGrid'); if(!g) return;
+    var q = String((document.getElementById('fabQ') || {}).value || '').trim().toLowerCase();
+    var tile = null;
+    var tiles = document.querySelectorAll('.cats .cat[data-pref]');
+    for(var i = 0; i < tiles.length; i++) if(slugOf(tiles[i]) === _slug) tile = tiles[i];
+    var pref = tile ? String(tile.dataset.pref || '').split(',').map(function(x){ return x.trim(); }) : [];
+    var ov = _ov[_slug] || {};
+    /* FABNOW-1 - "now" means the one actually on the tile, not every candidate.
+       With an override set, the check mark says which one, so nothing is "now". */
+    var autoNo = '';
+    for(var k = 0; k < pref.length && !autoNo; k++){
+      var pn = pref[k];
+      if(pn && !_hide[pn] && _thumbs[pn]) autoNo = pn;
+    }
+    var showNow = !ov.url && !ov.style;
+    var list = _styles.filter(function(x){
+      return !q || x.no.toLowerCase().indexOf(q) >= 0 || x.desc.toLowerCase().indexOf(q) >= 0;
+    });
+    /* the styles this tile was built from come first - they are the likely answers */
+    list.sort(function(a, b){
+      var pa = pref.indexOf(a.no), pb = pref.indexOf(b.no);
+      if(pa >= 0 && pb < 0) return -1;
+      if(pb >= 0 && pa < 0) return 1;
+      if(pa >= 0 && pb >= 0) return pa - pb;
+      return a.no.localeCompare(b.no);
+    });
+    g.innerHTML = list.slice(0, 120).map(function(x){
+      var sel = (ov.style === x.no);
+      return '<button type="button" onclick="fabPick(\'' + esc2(x.no) + '\')" title="' + esc2(x.desc) + '"'
+        + ' style="border:' + (sel ? '2px solid var(--accent)' : '1px solid var(--line)') + ';background:#faf9f5;'
+        + 'border-radius:11px;padding:8px 6px 6px;cursor:pointer;display:block">'
+        + '<img src="' + esc2(_thumbs[x.no]) + '" alt="" loading="lazy" style="width:100%;height:92px;object-fit:contain;display:block">'
+        + '<div style="margin-top:5px;font-size:11.5px;font-weight:700;color:' + (sel ? 'var(--accent)' : 'var(--soft-ink)') + '">'
+        + (sel ? '\u2713 ' : '') + esc2(x.no) + (showNow && x.no === autoNo ? ' \u00b7 now' : '') + '</div></button>';
+    }).join('') || '<div style="color:var(--faint);font-size:13px;padding:10px">No style matches that.</div>';
+  };
+
+  window.fabPick = function(no){ fabSave({ style: String(no) }); };
+
+  /* null = back to automatic */
+  window.fabSave = async function(val){
+    if(_busy) return;
+    var st = null;
+    try{ st = window.PacificAuth ? await PacificAuth.currentStaff() : null; }catch(e){}
+    if(!st){ msg('Please log in again.', true); return; }
+    _busy = true; msg('Saving...');
+    var next = JSON.parse(JSON.stringify(_ov || {}));
+    if(val) next[_slug] = val; else delete next[_slug];
+    try{
+      var c = C();
+      var r = await fetch(c.SUPABASE_URL + '/rest/v1/pr_config', {
+        method:'POST',
+        headers:{ apikey:c.SUPABASE_ANON_KEY, Authorization:'Bearer ' + st.token,
+                  'Content-Type':'application/json',
+                  Prefer:'return=representation,resolution=merge-duplicates' },
+        body: JSON.stringify([{ k:FAB_KEY, v:next }]) });
+      /* a row count of zero still comes back as 2xx - count what came back */
+      if(!r.ok){ msg('Could not save (' + r.status + '). Nothing was changed.', true); _busy = false; return; }
+      var back = await r.json();
+      if(!Array.isArray(back) || !back.length){ msg('Could not save - the server saved nothing.', true); _busy = false; return; }
+      _ov = next;
+      paintAll();
+      /* FABNOW-1 - the picker stays open, so its check mark and "now" must move too */
+      try{ fabPaint(); }catch(e){}
+      msg(val ? 'Saved. The tile shows it now.' : 'Back to picking it automatically.');
+    }catch(e){ msg('Could not save (' + String(e && e.message || e) + ').', true); }
+    _busy = false;
+  };
+
+  window.fabUpload = async function(){
+    if(_busy) return;
+    var f = document.getElementById('fabFile');
+    var file = f && f.files && f.files[0];
+    if(!file){ msg('Pick a picture file first.', true); return; }
+    if(!/^image\//.test(file.type || '')){ msg('That is not a picture file.', true); return; }
+    if(file.size > 8 * 1024 * 1024){ msg('That picture is over 8 MB - please use a smaller one.', true); return; }
+    var st = null;
+    try{ st = window.PacificAuth ? await PacificAuth.currentStaff() : null; }catch(e){}
+    if(!st){ msg('Please log in again.', true); return; }
+    _busy = true; msg('Uploading...');
+    try{
+      var c = C();
+      var bucket = c.IMAGE_BUCKET || 'product-images';
+      var ext = (String(file.name || '').split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '');
+      /* a fresh name every time - an old picture can stay cached in a browser for days */
+      var path = '_fabric/' + _slug + '-' + Date.now() + '.' + (ext || 'png');
+      var up = await fetch(c.SUPABASE_URL + '/storage/v1/object/' + bucket + '/' + encodeURI(path), {
+        method:'POST',
+        headers:{ apikey:c.SUPABASE_ANON_KEY, Authorization:'Bearer ' + st.token,
+                  'Content-Type': file.type || 'image/png', 'x-upsert':'true' },
+        body: file });
+      if(!up.ok){
+        var tx = '';
+        try{ tx = (await up.text()).slice(0, 120); }catch(e){}
+        msg('Upload failed (' + up.status + ') ' + tx, true); _busy = false; return;
+      }
+      var url = c.SUPABASE_URL + '/storage/v1/object/public/' + bucket + '/' + encodeURI(path);
+      _busy = false;
+      await fabSave({ url: url });
+    }catch(e){ msg('Upload failed (' + String(e && e.message || e) + ').', true); _busy = false; }
+  };
+
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
 </script>
+
+
+<!-- FABEDIT-1 - picker for one Shop by Fabric tile. Staff only, and only while Edit is on. -->
+<div id="fabModal" style="display:none;position:fixed;inset:0;background:rgba(28,28,26,.55);z-index:400;align-items:center;justify-content:center;padding:20px">
+  <div style="background:var(--paper);border-radius:16px;width:720px;max-width:100%;max-height:90vh;overflow:hidden;box-shadow:0 24px 70px rgba(28,28,26,.35);display:flex;flex-direction:column">
+    <div style="padding:20px 24px 0">
+      <h2 style="font-family:var(--display);font-weight:400;font-size:26px;line-height:1.1">Picture for <span id="fabTitle">this tile</span></h2>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <button id="fabTabStyle" onclick="fabTab('style')" style="border:1.5px solid var(--accent);background:var(--accent);color:#fff;border-radius:9px;padding:8px 16px;font-size:13.5px;font-weight:600;cursor:pointer">From a style</button>
+        <button id="fabTabUp" onclick="fabTab('up')" style="border:1.5px solid var(--line-2);background:var(--paper);color:var(--ink);border-radius:9px;padding:8px 16px;font-size:13.5px;font-weight:600;cursor:pointer">Upload my own</button>
+        <span style="flex:1"></span>
+        <button id="fabReset" onclick="fabSave(null)" style="border:1px solid var(--line-2);background:var(--paper);color:var(--soft-ink);border-radius:9px;padding:8px 14px;font-size:13px;cursor:pointer" title="Go back to picking the photo automatically">Automatic</button>
+      </div>
+    </div>
+
+    <div id="fabPaneStyle" style="padding:14px 24px 0;overflow-y:auto;flex:1">
+      <input id="fabQ" type="text" placeholder="Search a style number" oninput="fabPaint()"
+             style="width:100%;font-size:14px;padding:10px 12px;border:1px solid var(--line-2);border-radius:9px;margin-bottom:12px">
+      <div id="fabGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px"></div>
+    </div>
+
+    <div id="fabPaneUp" style="display:none;padding:18px 24px 0;overflow-y:auto;flex:1">
+      <input id="fabFile" type="file" accept="image/*" style="width:100%;font-size:14px">
+      <div style="margin-top:10px;font-size:12.5px;color:var(--faint);line-height:1.6">
+        A tall picture of one shirt on a plain background works best &mdash; the tiles are
+        portrait shaped. PNG with a see-through background looks cleanest.
+      </div>
+      <div id="fabPrev" style="margin-top:14px"></div>
+      <button onclick="fabUpload()" style="margin-top:14px;border:1.5px solid var(--accent);background:var(--accent);color:#fff;border-radius:10px;padding:11px 20px;font-size:14px;font-weight:600;cursor:pointer">Upload and use it</button>
+    </div>
+
+    <div id="fabMsg" style="display:none;margin:12px 24px 0;font-size:13.5px;font-weight:600"></div>
+    <div style="display:flex;justify-content:flex-end;padding:16px 24px 20px">
+      <button onclick="fabClose()" style="border:1px solid var(--line-2);background:var(--paper);color:var(--ink);border-radius:10px;padding:11px 22px;font-size:14px;font-weight:600;cursor:pointer">Close</button>
+    </div>
+  </div>
+</div>
 
 <!-- HOMEDEL-1 (2026-09-27) - 홈의 주문표 시연 블록을 없앴다.
      [stated] 하윤: "경쟁업체들은 이미 다 저런식으로 오더가 되거든 저게 우리의 장점이 아니야"

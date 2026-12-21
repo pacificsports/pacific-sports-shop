@@ -921,8 +921,11 @@
     /* 🚚 직접 가져가는 옵션 (Local pickup · LTL) — 무엇이 무료인지 분명히 적는다 */
     if(svc && svc.selfService){
       box.style.display='';
+      /* FXPICK-1 (2026-12-21) - 「UPS Ground」 를 박아놓지 않는다. FedEx 로 고른 줄에도
+         같은 글자가 나와 거짓말이 됐다. 고른 서비스가 제 이름을 들고 있으니 그걸 쓴다. */
+      const _leg2 = String((svc && svc.name) || '').split('+ ').pop().replace(/ from Sumter, SC$/, '').trim();
       box.textContent = (legs && legs.CA===0 && legs.SC!=null)
-        ? ('Eastvale, CA — you pick up (no charge)  ·  Sumter, SC — UPS Ground '+money(legs.SC))
+        ? ('Eastvale, CA — you pick up (no charge)  ·  Sumter, SC — ' + (_leg2 || 'ground') + ' ' + money(legs.SC))
         : 'No shipping charge — you arrange the pickup. We will have the order ready and call you.';
       return;
     }

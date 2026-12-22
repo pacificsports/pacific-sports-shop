@@ -144,6 +144,10 @@
   #coverSlot button.on{border-color:var(--accent);color:var(--accent)}
   #coverSlot button.warn{border-color:#b04;color:#b04}
   .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:8px;max-height:none}
+  /* VISCOLOR-1 - 주문표가 안 열리는 사람에게만 보이는 색 줄 */
+  #visColors{display:none;margin:18px 0 2px}
+  body.no-order #visColors{display:grid}
+  #visColors .sw{cursor:zoom-in}
   .sw{width:34px;height:34px;border-radius:50%;cursor:pointer;border:1px solid var(--line-2);background:#fff;padding:0;transition:transform .12s,box-shadow .12s,border-color .12s;position:relative}
   /* 사진 칩: 셔츠 가슴 부분을 줌인해서 원단/색이 보이게 */
   .sw.sw-photo{background-repeat:no-repeat;background-size:340%;background-position:50% 36%}
@@ -745,6 +749,11 @@
       <div class="sg-panel" id="sgPanel"><div id="sgBody"></div></div>
     </div>
 
+    <!-- VISCOLOR-1 (2026-12-22) - 로그인 안 한 사람에게도 색 동그라미를 보여준다.
+         색칩은 주문표(#orderSection) 안에 들어 있었는데 그 상자가 권한이 풀려야 열려서,
+         그냥 들른 손님은 「색이 이렇게 많구나」를 아예 못 봤다. 여기 따로 한 줄을 둔다.
+         누르면 그 색을 크게 본다 (주문표가 없으니 jumpTo 는 쓸 수 없다). -->
+    <div id="visColors" class="swatches"></div>
     <div class="login-note" id="loginNote">🔒 <span><b>Wholesale pricing</b> is visible after you log in as a registered reseller.</span></div>
   </div><!-- /info -->
 
@@ -2662,6 +2671,26 @@
     const ccChip=document.getElementById('colorCountChip');
     if(ccChip) ccChip.textContent = colors.length+' Colors';
     markActive();          /* 다시 그려도 선택 표시가 남는다 */
+    try{ renderVisSwatches(); }catch(e){}
+  }
+
+  /* VISCOLOR-1 - 로그인 안 한 사람이 보는 색 줄. 칩 모양은 위와 같고,
+     누르면 그 색을 크게 본다. 숨긴 색은 여기에도 안 나온다 (colors 만 쓴다). */
+  function renderVisSwatches(){
+    const box=document.getElementById('visColors');
+    if(!box) return;
+    box.innerHTML='';
+    colors.forEach(c=>{
+      const sw=document.createElement('button');
+      sw.className='sw'+(c.img?' sw-photo':'');
+      sw.dataset.name=c.name;
+      if(c.img) sw.style.backgroundImage='url("'+c.img+'")';
+      else sw.style.background=c.hex;
+      sw.addEventListener('click',()=>{ try{ zoomOpen(c); }catch(e){} });
+      sw.addEventListener('mouseenter',()=>swTipShow(sw,c.name));
+      sw.addEventListener('mouseleave',swTipHide);
+      box.appendChild(sw);
+    });
   }
   renderSwatches();
   _renderSwatchesFn = renderSwatches;
@@ -2952,6 +2981,8 @@
       (function(){
         const note=document.getElementById('loginNote');
         const sec=document.getElementById('orderSection');
+        /* VISCOLOR-1 - 색 줄은 CSS 가 이 표를 보고 켜고 끈다 */
+        document.body.classList.toggle('no-order', !canOrder);
         if(canOrder){
           if(sec) sec.style.display='';
           if(note) note.style.display='none';

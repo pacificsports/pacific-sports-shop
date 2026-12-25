@@ -554,6 +554,15 @@
   function titleHtml(s){ return esc(s).replace(/&lt;i&gt;/g,'<i>').replace(/&lt;\/i&gt;/g,'</i>'); }
   /* 링크는 우리 사이트 안이나 http(s)/mailto 만 통과시킨다 — 배너 글은 직원이 넣는 값이라
      javascript: 같은 게 들어오면 안 된다. */
+  /* BNKIND-1 - 「사진 장인가」 판정은 여기 한 군데에서만 한다.
+     편집기(isPic)와 손님 화면(slideHtml)이 따로 판정해서 어긋났다:
+     Text 를 눌러도 sl.pic 이 남아 있으면 배너가 계속 사진으로 그려졌다. */
+  window.hsIsPic = window.hsIsPic || function(s){
+    if(!s) return false;
+    if(s.kind === 'pic')  return true;
+    if(s.kind === 'text') return false;
+    return !!s.pic;
+  };
   function safeHref(h){
     h = String(h==null?'':h).trim();
     if(!h) return '';
@@ -659,7 +668,7 @@
   function slideHtml(sl, i){
     /* PICBNR-1 - 사진이 올려져 있으면 그 사진 한 장이 배너 전체다 (글자칸은 아예 안 그린다).
        ⚠ 핸드폰 사진이 있으면 그걸 쓰고, 없으면 가로 사진이 양옆만 조금 잘린다. */
-    if(sl && sl.pic){
+    if(sl && sl.pic && window.hsIsPic(sl)){
       var w = esc(IMGBASE + sl.pic);
       var m = sl.picM ? esc(IMGBASE + sl.picM) : '';
       var inner = '<picture>'
@@ -1547,10 +1556,8 @@ function pacLogout(){
   /* ⚠ kind 가 적혀 있으면 **그것이 이긴다**. `|| s.pic` 로만 보면 사진이 남아 있는 한
      Text 로 못 바꾼다 (시험에서 잡혔다). kind 가 없는 옛 줄만 사진 유무로 가른다. */
   function isPic(s){
-    if(!s) return false;
-    if(s.kind === 'pic') return true;
-    if(s.kind === 'text') return false;
-    return !!s.pic;
+    /* BNKIND-1 - 판정은 슬라이더 쪽 window.hsIsPic 하나뿐이다. 여기에 또 적지 않는다. */
+    return window.hsIsPic ? window.hsIsPic(s) : (!!s && (s.kind === 'pic' || (s.kind !== 'text' && !!s.pic)));
   }
 
   /* 위 배너에 지금 고치는 내용을 비춘다. 꺼둔 장도 **편집 중에는 보여준다** -

@@ -127,6 +127,23 @@
   /* PICBNR-1 - 사진 한 장이 배너 전체가 되는 장. 높이는 글자 장과 **같은 clamp** 를 쓴다
      (grid 한 칸에 포개지므로 높이가 다르면 다른 장이 잘린다). */
   .hs-slide.pic,.hs-slide.pic>a,.hs-slide.pic picture{display:block}
+  /* PICCTA-1 - 사진 위에 얹는 진짜 단추. 사진 안에 그려 넣지 않는다.
+     자리(left/top)는 장마다 다르다 - 글자가 사진에 그려져 있어서 그 글자 끝에 맞춰야 한다.
+     바깥 a 가 클릭을 받으므로 여기는 span 이고 pointer-events 를 꺼 둔다. */
+  .hs-slide.pic{position:relative}
+  .hs-slide.pic .hs-pcta{
+    position:absolute;display:inline-flex;align-items:center;gap:.85em;
+    padding:.85em 1.6em;border:1px solid var(--cfg);color:var(--cfg);
+    font-size:clamp(10px,1.02vw,13px);font-weight:600;line-height:1;
+    letter-spacing:.17em;text-transform:uppercase;white-space:nowrap;
+    background:transparent;pointer-events:none;
+    transition:background .18s ease,color .18s ease}
+  .hs-slide.pic .hs-pcta::after{content:"\2192";font-size:1.15em;line-height:0}
+  /* hover 에 currentColor 를 배경으로 쓰면 글자가 배경에 묻힌다 - 두 색을 따로 들고 뒤집는다 */
+  .hs-slide.pic a:hover .hs-pcta{background:var(--cfg);color:var(--cbg)}
+  @media(max-width:760px){
+    .hs-slide.pic .hs-pcta{padding:.72em 1.15em;letter-spacing:.13em;font-size:10px;gap:.6em}
+  }
   .hs-slide.pic img{display:block;width:100%;height:clamp(390px,44vw,530px);object-fit:cover}
   /* 핸드폰: 세로로 만든 사진이 **안 잘리게** 제 비율로 보여준다.
      가로 사진만 올렸으면 min-height 가 받쳐 주고 양옆이 조금 잘린다 (그게 그 선택의 값이다). */
@@ -676,10 +693,20 @@
         + '<img src="' + w + '" alt="' + esc(sl.title || '') + '">'
         + '</picture>';
       var ph = safeHref(sl.href);
+      /* PICCTA-1 - ctaX / ctaY 는 **칸 기준 %** 다 (사진 기준이 아니다 - 사진은 위아래가 잘린다) */
+      var cta = '';
+      if (ph && sl.btn){
+        var cx = Number(sl.ctaX); if (!(cx >= 0 && cx <= 95)) cx = 5;
+        var cy = Number(sl.ctaY); if (!(cy >= 0 && cy <= 95)) cy = 72;
+        var cf = safeColor(sl.ctaFg) || safeColor(sl.fg) || '#1c1c1a';
+        var cb = safeColor(sl.ctaBg) || safeColor(sl.bg) || '#fbfbf9';
+        cta = '<span class="hs-pcta" style="left:' + cx + '%;top:' + cy
+            + '%;--cfg:' + cf + ';--cbg:' + cb + ';">' + esc(sl.btn) + '</span>';
+      }
       return '<div class="hs-slide pic" role="group" aria-roledescription="slide" aria-label="'
         + (i+1) + ' / ' + slides.length + '" style="--sbg:' + (safeColor(sl.bg) || '#fbfbf9')
         + ';--sfg:' + (safeColor(sl.fg) || '#1c1c1a') + ';">'
-        + (ph ? ('<a href="' + esc(ph) + '">' + inner + '</a>') : inner)
+        + (ph ? ('<a href="' + esc(ph) + '">' + inner + cta + '</a>') : inner)
         + '</div>';
     }
     var right = mosaicHtml(sl) || artHtml(sl);

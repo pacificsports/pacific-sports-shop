@@ -56,7 +56,7 @@
     var map = {
       'my account': 'epacific-account.html',
       'order history': 'epacific-orders.html',
-      'home': 'epacific-timeless.html'
+      'home': '/'
     };
     var as = document.querySelectorAll('a[href="#"]');
     for (var i = 0; i < as.length; i++) {

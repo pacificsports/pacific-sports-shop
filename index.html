@@ -1,12 +1,1909 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="ko">
 <head>
-<meta charset="utf-8">
-<title>Pacific Sports</title>
-<meta http-equiv="refresh" content="0; url=epacific-timeless.html">
-<script>location.replace('epacific-timeless.html');</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pacific Sports — Premium Blank Apparel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fbfbf9;
+    --paper:#ffffff;
+    --ink:#1c1c1a;
+    --soft-ink:#56564f;
+    --faint:#8e8e85;
+    --line:#e8e7e1;
+    --line-2:#deded6;
+    --accent:#3d5a40;       /* muted forest — calm, not trendy */
+    --accent-soft:#eef1ec;
+    --warm:#d9cfbf;
+    --display:'Instrument Serif',Georgia,serif;
+    --body:'Geist','Helvetica Neue',sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--body);color:var(--ink);background:var(--bg);line-height:1.55;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+  a{color:inherit;text-decoration:none}
+  img{display:block;max-width:100%}
+
+  /* subtle entrance */
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  .rise{animation:rise .7s cubic-bezier(.2,.7,.3,1) both}
+  .d1{animation-delay:.05s}.d2{animation-delay:.13s}.d3{animation-delay:.21s}.d4{animation-delay:.29s}
+
+  .utility{border-bottom:1px solid var(--line);font-size:12.5px;color:var(--soft-ink)}
+  .utility-in{max-width:1240px;margin:0 auto;padding:10px 30px;display:flex;justify-content:space-between;align-items:center}
+  .utility-in .left{display:flex;gap:20px}
+  .utility a{margin-left:18px;transition:color .2s}
+  /* 창고 위치·전화번호는 푸터로 (2026-09-06). 예전엔 화면 맨 위 utility 바에 있었는데
+     주문할 때 아무 쓸모가 없으면서 붙어 있는 자리만 39px 먹었다. 이런 정보는 보통 아래에 둔다. */
+  .f-loc{margin-top:16px;display:flex;flex-direction:column;gap:13px;font-size:13px;color:#8f8f85;line-height:1.55}
+  .f-loc span{display:flex;flex-direction:column}
+  .f-loc em{font-style:normal}
+  .f-loc b{margin-bottom:2px}
+  .f-loc a{margin-top:3px}
+  .f-loc b{color:#c9c9be;font-weight:600}
+  .f-loc a{color:#8f8f85}
+  .f-loc a:hover{color:#fff}
+  .utility a:hover{color:var(--ink)}
+
+  header{position:sticky;top:0;z-index:100;background:var(--bg,#fbfbf9);border-bottom:1px solid var(--line)}
+  .header-in{max-width:1240px;margin:0 auto;padding:20px 30px;display:flex;align-items:center;gap:46px}
+  .logo{display:flex;align-items:center;gap:2px}
+  .logo-img{height:40px;width:auto;display:block}
+  .fb .logo .logo-img, .footer .logo-img, footer .logo-img{height:34px}
+
+  .logo i{font-style:italic;color:var(--accent)}
+
+  nav.main{display:flex;gap:2px;flex:1}
+  /* ═══ 검색을 열면 **검색 모드**로 바뀐다 (2026-09-16) ═══
+     [stated] 하윤: "너무 꽉차서 search누르면 저렇케 되버리네"
+     실측(카테고리 1240px): 머리띠 83 → 130px 으로 부풀고 'Kids & Youth'(43→90px)·
+     'Shop by Color'(43→90px)·'My Account'(36→54px) 이 **낱말 가운데서** 쪼개졌다.
+     ⚠ 틈만 줄여선 안 맞는다: 로고164 + 메뉴570 + 아이콘533(검색칸 250 포함) + 틈92
+       = 1359 인데 쓸 수 있는 폭은 1180 → **180px 부족**. 노트북(1366)에선 더 나쁘다.
+     그래서 검색 중에는 메뉴를 접고 검색칸이 그 자리를 쓴다. ✕/Esc 로 그대로 복귀. */
+  /* ⚠ `display:none` 으로 메뉴를 없애면 **머리띠가 3px 줄어든다**(실측 83→80px) —
+     줄 높이를 정하던 게 메뉴 항목(43px)이었기 때문이다. 열고 닫을 때마다 화면이 살짝
+     튄다. 그래서 없애지 않고 **폭만 0 으로 접는다**: 메뉴의 높이는 그대로 줄 높이를
+     지탱하므로 높이가 한 픽셀도 안 바뀐다 (글꼴이 달라져도 자동으로 맞는다). */
+  body.searching nav.main{flex:0 0 0;overflow:hidden;opacity:0;pointer-events:none}
+  body.searching .h-icons{flex:1 1 auto;min-width:0}
+  body.searching #searchInline{flex:1 1 auto;min-width:0}
+  body.searching #searchInput{width:100%!important}
+  /* ⚠ 머리띠 글자는 절대 쪼개지지 않게 — 자리가 모자라면 줄이 늘지 말고 넘치게 둔다 */
+  .nav-item>a, .h-icons button{white-space:nowrap}
+  .nav-item{position:relative}
+  .nav-item>a{display:block;padding:10px 16px;font-weight:450;font-size:15px;color:var(--soft-ink);cursor:pointer;border-radius:8px;transition:color .2s,background .2s}
+  .nav-item>a:hover{color:var(--ink);background:var(--accent-soft)}
+  .mega{position:absolute;top:100%;left:0;margin-top:6px;background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 30px 60px -30px rgba(28,28,26,.25);padding:28px 32px;display:none;grid-template-columns:repeat(2,minmax(150px,1fr));gap:32px;min-width:410px}
+  .mega::before{content:"";position:absolute;top:-10px;left:0;right:0;height:10px}
+  .nav-item:hover .mega{display:grid}
+  .mega h4{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:15px}
+  .mega a{display:block;padding:8px 10px;margin:0 -10px;font-size:15px;font-weight:450;color:var(--soft-ink);border-radius:9px;transition:background .15s,color .15s}
+  .mega a:hover{background:var(--accent-soft);color:var(--ink)}
+
+  .h-icons{display:flex;align-items:center;gap:10px}
+  .h-icons button{background:none;border:none;cursor:pointer;font-size:14px;font-family:var(--body);font-weight:450;color:var(--soft-ink);padding:9px 12px;border-radius:9px;display:flex;align-items:center;gap:7px;transition:background .2s,color .2s}
+  .h-icons button:hover{background:var(--accent-soft);color:var(--ink)}
+  /* CARTB-1 (2026-12-18) - [stated] 하윤: "저 카트 모양하고 색칠해지는게 별로 세련되지 않치 않나?"
+     검은 알약을 걷어냈다. 카트도 옆의 Search · My Account 와 같은 글자로 서고,
+     굵기와 작은 초록 점으로만 구분한다. 알약 안에 또 알약이 들어가던 모양이 없어진다. */
+  .h-icons .primary{background:none;color:var(--ink);font-weight:600;gap:2px}
+  .h-icons .primary:hover{background:var(--accent-soft);color:var(--ink)}
+  .cart-c{background:var(--accent);color:#fff;border-radius:999px;font-size:10px;font-weight:700;min-width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;padding:0 4px;transform:translateY(-6px)}
+
+  .hero{position:relative;overflow:hidden}
+  .hero-in{max-width:1240px;margin:0 auto;padding:96px 30px 88px}
+  .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:13px;color:var(--soft-ink);margin-bottom:30px}
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+  .hero h1{font-family:var(--display);font-weight:400;font-size:clamp(52px,8.5vw,118px);line-height:.96;letter-spacing:-.015em;margin-bottom:30px;max-width:13ch}
+  .hero h1 i{font-style:italic;color:var(--accent)}
+  .hero p{font-size:19px;color:var(--soft-ink);max-width:48ch;margin-bottom:38px;font-weight:350}
+  .cta{display:flex;gap:13px;flex-wrap:wrap;align-items:center}
+  .btn{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);font-family:var(--body);font-weight:500;font-size:15px;padding:16px 30px;border:none;border-radius:999px;cursor:pointer;transition:transform .2s cubic-bezier(.2,.7,.3,1),background .25s}
+  .btn:hover{transform:translateY(-2px);background:var(--accent)}
+  .btn.text{background:none;color:var(--ink);padding:16px 8px}
+  .btn.text:hover{transform:none;color:var(--accent);background:none}
+  .btn.text span{border-bottom:1px solid currentColor;padding-bottom:2px}
+
+  /* ══════════════ 🎞 메인 배너 슬라이더 (2026-09-10) ══════════════
+     예전엔 hero 가 글자만 있는 고정 한 장이었다. 광고할 자리가 없어서
+     Next Level 처럼 여러 장이 도는 배너로 바꿨다.
+     내용은 psflowx → Website 탭 → 🎞 Banner 에서 직원이 직접 고친다
+     (pr_config 의 'web_banners' 한 줄에 JSON 으로 저장된다).
+     ⚠ 서버에 아무것도 없거나 못 읽어도 화면이 비지 않는다 — 스크립트의 HS_FALLBACK 이 뜬다. */
+
+  /* ⚠ 슬라이드를 position:absolute 로 겹치면 **가장 높은 장이 잘린다** (첫 장이 높이를 정하니까).
+     그래서 grid 한 칸에 전부 포개서 track 높이가 제일 큰 장을 따라가게 했다. */
+  .hs{position:relative;overflow:hidden;background:var(--sbg,var(--bg));color:var(--sfg,var(--ink));
+    transition:background .55s ease,color .55s ease}
+  .hs-track{display:grid}
+  .hs-slide{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .5s ease;
+    background:var(--sbg,var(--bg));color:var(--sfg,var(--ink))}
+  .hs-slide.on{opacity:1;visibility:visible;z-index:2}
+  /* PICBNR-1 - 사진 한 장이 배너 전체가 되는 장. 높이는 글자 장과 **같은 clamp** 를 쓴다
+     (grid 한 칸에 포개지므로 높이가 다르면 다른 장이 잘린다). */
+  .hs-slide.pic,.hs-slide.pic>a,.hs-slide.pic picture{display:block}
+  /* PICCTA-1 - 사진 위에 얹는 진짜 단추. 사진 안에 그려 넣지 않는다.
+     자리(left/top)는 장마다 다르다 - 글자가 사진에 그려져 있어서 그 글자 끝에 맞춰야 한다.
+     바깥 a 가 클릭을 받으므로 여기는 span 이고 pointer-events 를 꺼 둔다. */
+  .hs-slide.pic{position:relative}
+  .hs-slide.pic .hs-pcta{
+    position:absolute;display:inline-flex;align-items:center;gap:.85em;
+    padding:.85em 1.6em;border:1px solid var(--cfg);color:var(--cfg);
+    font-size:clamp(10px,1.02vw,13px);font-weight:600;line-height:1;
+    letter-spacing:.17em;text-transform:uppercase;white-space:nowrap;
+    background:transparent;pointer-events:none;
+    transition:background .18s ease,color .18s ease}
+  .hs-slide.pic .hs-pcta::after{content:"\2192";font-size:1.15em;line-height:0}
+  /* hover 에 currentColor 를 배경으로 쓰면 글자가 배경에 묻힌다 - 두 색을 따로 들고 뒤집는다 */
+  .hs-slide.pic a:hover .hs-pcta{background:var(--cfg);color:var(--cbg)}
+  @media(max-width:760px){
+    .hs-slide.pic .hs-pcta{padding:.72em 1.15em;letter-spacing:.13em;font-size:10px;gap:.6em}
+  }
+  .hs-slide.pic img{display:block;width:100%;height:clamp(390px,44vw,530px);object-fit:cover}
+  /* 핸드폰: 세로로 만든 사진이 **안 잘리게** 제 비율로 보여준다.
+     가로 사진만 올렸으면 min-height 가 받쳐 주고 양옆이 조금 잘린다 (그게 그 선택의 값이다). */
+  @media(max-width:760px){
+    .hs-slide.pic img{height:auto;min-height:clamp(260px,62vw,380px);max-height:80vh}
+    .hs-slide.pic .ph{height:clamp(260px,62vw,380px)}
+  }
+  .hs-slide.pic .ph{display:flex;align-items:center;justify-content:center;
+    height:clamp(390px,44vw,530px);background:#f1efe8;color:#8a887f;
+    font:600 14px/1.5 system-ui;text-align:center;padding:0 24px}
+  .hs-in{max-width:1240px;margin:0 auto;padding:74px 30px 82px;display:grid;
+    grid-template-columns:1.02fr .98fr;gap:34px;align-items:center;min-height:clamp(390px,44vw,530px)}
+  .hs-txt .eyebrow{color:inherit;opacity:.72;margin-bottom:22px}
+  .hs-txt .eyebrow .dot{background:currentColor;opacity:.85}
+  .hs-txt h2{font-family:var(--display);font-weight:400;font-size:clamp(40px,5.6vw,80px);
+    line-height:.98;letter-spacing:-.015em;margin:0 0 20px;max-width:15ch;color:inherit;text-wrap:balance}
+  .hs-txt h2 i{font-style:italic;opacity:.78}
+  .hs-txt p{font-size:17.5px;max-width:44ch;margin:0 0 30px;font-weight:350;opacity:.82;color:inherit}
+  /* ⚠ 여기서 background:currentColor 를 쓰면 안 된다 — 같은 규칙의 color 가 먼저 적용돼서
+     글자색과 배경색이 같아지고 버튼이 통째로 사라진다. 변수를 직접 쓴다. */
+  .hs-slide .cta .btn{background:var(--sfg,var(--ink));color:var(--sbg,var(--bg))}
+  .hs-slide .cta .btn:hover{background:var(--sfg,var(--ink));color:var(--sbg,var(--bg));opacity:.84}
+  .hs-slide .cta .btn.text{background:none;color:var(--sfg,var(--ink));opacity:.85}
+  .hs-slide .cta .btn.text:hover{opacity:1;background:none;color:var(--sfg,var(--ink))}
+
+  /* 사진 세 장을 겹쳐 펼친다 — 한 장 딸랑 놓는 것보다 색 종류가 많다는 게 보인다.
+     ⚠ 상품 사진은 전부 **흰 배경(불투명)** 이다 — 투명 PNG 가 아니다. 어두운 배너에 그냥 얹으면
+     흰 네모가 둥둥 떠서 망가진 것처럼 보인다. 그래서 아예 **흰 카드**로 만들었다:
+     둥근 모서리 + 그림자를 주면 어떤 배경색에서도 일부러 그렇게 디자인한 것처럼 읽힌다.
+     (사진 배경을 투명하게 다시 찍으면 그때 background/box-shadow 를 빼고
+      filter:drop-shadow 로 바꾸면 된다.) */
+  .hs-art{position:relative;height:clamp(250px,29vw,370px);display:flex;align-items:center;justify-content:center}
+  .hs-art img{position:absolute;height:100%;width:auto;max-width:44%;object-fit:contain;
+    background:#fff;border-radius:16px;box-shadow:0 16px 38px rgba(0,0,0,.24)}
+  .hs-art img:nth-child(1){transform:translateX(-66%) rotate(-8deg) scale(.8);z-index:1}
+  .hs-art img:nth-child(2){transform:translateX(66%) rotate(8deg) scale(.8);z-index:1}
+  .hs-art img:nth-child(3){transform:scale(.98);z-index:2}
+  .hs-art.one img{position:relative;transform:none;max-width:72%}
+
+  /* 🎨 색 모음판 — 사진 대신 색만 쫙 깐다. '색이 많다' 를 한 눈에 보여주는 게 목적이라
+     이름은 안 쓰고 네모만 쓴다. 색은 pr_config 의 web_color_hex (상품 사진에서 뽑아낸 실제 색). */
+  .hs-mos{display:grid;gap:6px;grid-template-columns:repeat(10,1fr);
+    height:clamp(250px,29vw,370px);align-content:center}
+  .hs-mos i{display:block;aspect-ratio:1;border-radius:6px;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.10), 0 1px 2px rgba(0,0,0,.10)}
+  .hs-mos.lite i{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14), 0 1px 3px rgba(0,0,0,.3)}
+
+  /* ⚠ 사진도 모음판도 없는 슬라이드는 예전에 2단 격자 그대로라 **오른쪽 절반이 죽어** 있었다.
+     그런 슬라이드는 한 단으로 만들고 글자를 넓게 쓴다. */
+  .hs-slide.bare .hs-in{grid-template-columns:1fr;max-width:1000px}
+  .hs-slide.bare .hs-txt h2{max-width:24ch;font-size:clamp(44px,6.4vw,92px)}
+  .hs-slide.bare .hs-txt p{max-width:56ch;font-size:18.5px}
+
+  /* 화살표·점·진행바는 .hs 의 color 를 물려받는다 — 슬라이드가 바뀔 때 스크립트가 .hs 의
+     색을 같이 바꿔주기 때문에 어두운 장에서도 안 사라진다. */
+  .hs-arw{position:absolute;top:50%;transform:translateY(-50%);z-index:6;width:42px;height:42px;
+    border-radius:50%;border:1px solid currentColor;background:transparent;color:inherit;
+    font-size:19px;line-height:1;cursor:pointer;opacity:.28;transition:opacity .2s,background .2s;
+    display:flex;align-items:center;justify-content:center;padding:0 0 2px}
+  .hs:hover .hs-arw{opacity:.72}
+  .hs-arw:hover,.hs-arw:focus-visible{opacity:1;background:rgba(128,128,128,.16)}
+  .hs-prev{left:14px}.hs-next{right:14px}
+
+  .hs-bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(128,128,128,.2);z-index:6}
+  .hs-bar i{display:block;height:100%;width:0;background:currentColor;opacity:.5}
+  .hs-bar i.run{animation:hsfill linear forwards}
+  @keyframes hsfill{from{width:0}to{width:100%}}
+
+  .hs-dots{position:absolute;left:0;right:0;bottom:16px;z-index:6;display:flex;gap:8px;
+    justify-content:center;align-items:center}
+  .hs-dots button{width:9px;height:9px;padding:0;border-radius:50%;border:1px solid currentColor;
+    background:transparent;color:inherit;opacity:.4;cursor:pointer;transition:opacity .2s,width .25s}
+  .hs-dots button.on{opacity:1;background:currentColor;width:24px;border-radius:99px}
+
+  @media (max-width:860px){
+    .hs-in{grid-template-columns:1fr;padding:52px 22px 70px;gap:24px;min-height:0}
+    .hs-txt h2{max-width:none}
+    .hs-art{height:clamp(190px,46vw,260px);order:2}
+    .hs-mos{height:auto;grid-template-columns:repeat(12,1fr);gap:4px;order:2}
+    .hs-arw{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .hs,.hs-slide{transition:none}
+    .hs-bar i.run{animation:none;width:100%}
+  }
+
+  .marquee-soft{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;background:var(--paper)}
+  .marquee-soft .row{display:flex;gap:60px;padding:20px 0;white-space:nowrap;animation:slide 38s linear infinite;font-family:var(--display);font-size:24px;color:var(--faint)}
+  .marquee-soft .row i{font-style:italic;color:var(--accent)}
+  @keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  section{max-width:1240px;margin:0 auto;padding:90px 30px}
+  .s-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:38px}
+  .s-head h2{font-family:var(--display);font-weight:400;font-size:46px;letter-spacing:-.01em}
+  .s-head a{font-size:14px;font-weight:450;color:var(--soft-ink);border-bottom:1px solid var(--line-2);padding-bottom:3px;transition:color .2s,border-color .2s}
+  .s-head a:hover{color:var(--accent);border-color:var(--accent)}
+  .cats{display:grid;grid-template-columns:repeat(6,1fr);gap:26px}
+  .cat{position:relative;aspect-ratio:3/4.2;border-radius:14px;overflow:hidden;cursor:pointer;background:var(--paper);border:1px solid var(--line)}
+  .cat .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:30px;color:#c8c8bd;background:linear-gradient(165deg,#f4f4ee,#e9e9e0);transition:transform .6s cubic-bezier(.2,.7,.3,1)}
+  .cat:hover .ph{transform:scale(1.05)}
+  .cat .lbl{position:absolute;left:0;right:0;bottom:0;padding:16px;font-weight:500;font-size:15px;background:linear-gradient(transparent,rgba(28,28,26,.72));color:var(--bg)}
+  /* FABPHOTO-1 - 사진이 들어온 칸. 글자는 사진 **밑 빈 띄**에 앞힌다
+     (사진 위에 어두운 그라데이션을 깔면 옷 아랫도리가 가려진다 - Shop by Garment 에서 개던 그것). */
+  .cat.has-img{background:#faf9f5}
+  .cat.has-img .ph{display:none}
+  .cat.has-img img{position:absolute;left:50%;transform:translateX(-50%);bottom:62px;height:62%;width:auto;
+    max-width:none;object-fit:contain;mix-blend-mode:multiply;transition:height .6s cubic-bezier(.2,.7,.3,1)}
+  .cat.has-img:hover img{height:65%}
+  .cat.has-img .lbl{background:none;color:var(--ink);padding:0 14px 16px;font-size:13.5px;line-height:1.25}
+  @supports not (mix-blend-mode: multiply){ .cat.has-img{background:#fdfdfc} }
+  /* FABLOOK-1 - a picture staff uploaded is a fabric close-up, not a cut-out shirt.
+     It fills the tile edge to edge; the card frame, the blend and the shrink all come off,
+     and the name sits under the photo in the heading's own face. A picture taken from a
+     style is still a shirt on white, so it keeps the rules above. */
+  .cat.cat-up{aspect-ratio:auto;border:0;background:none;border-radius:0;overflow:visible;display:block}
+  .cat.cat-up img{position:relative;left:auto;bottom:auto;transform:none;max-width:100%;
+    width:100%;height:auto;aspect-ratio:3/4.3;object-fit:cover;object-position:50% 50%;
+    mix-blend-mode:normal;border-radius:0;display:block;transition:opacity .45s ease}
+  .cat.cat-up:hover img{height:auto;opacity:.9}
+  .cat.cat-up .lbl{position:static;padding:15px 1px 0;background:none;color:var(--ink);
+    font-family:var(--display);font-size:16px;font-weight:400;letter-spacing:.005em;line-height:1.3}
+  /* FABEDIT-1 - the pencil only exists while Edit is on */
+  .fab-pen{position:absolute;top:8px;right:8px;z-index:3;border:1px solid var(--line-2);background:rgba(253,253,251,.94);
+           color:var(--ink);border-radius:9px;width:30px;height:30px;font-size:14px;line-height:1;cursor:pointer;display:none}
+  body.fabedit .cat .fab-pen{display:block}
+  body.fabedit .cat{outline:2px dashed #c6d3c3;outline-offset:2px}
+  .fab-pen:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+  .order{background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .order-wrap{max-width:1240px;margin:0 auto;padding:90px 30px}
+  .order-intro{max-width:680px;margin:0 auto 52px;text-align:center}
+  .order-intro .eyebrow{justify-content:center}
+  .order-intro h2{font-family:var(--display);font-weight:400;font-size:clamp(36px,5vw,60px);line-height:1.02;letter-spacing:-.015em;margin-bottom:18px}
+  .order-intro h2 i{font-style:italic;color:var(--accent)}
+  .order-intro p{color:var(--soft-ink);font-size:18px;font-weight:350}
+
+  .demo-card{background:var(--bg);border:1px solid var(--line);border-radius:20px;display:grid;grid-template-columns:minmax(280px,420px) 1fr;overflow:hidden}
+  .di{position:relative;min-height:520px;background:linear-gradient(165deg,#f4f4ee,#e7e7dd);display:flex;align-items:center;justify-content:center}
+  .di .preview{font-family:var(--display);font-size:26px;color:#b7b7ab;text-align:center;line-height:1.25}
+  .di .sn{position:absolute;top:24px;left:24px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:500;padding:7px 13px;border-radius:999px;letter-spacing:.02em}
+  .db{padding:42px 44px}
+  .db .ct{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:10px}
+  .db h3{font-family:var(--display);font-weight:400;font-size:32px;line-height:1.05;margin-bottom:6px}
+  .db .spec{color:var(--soft-ink);font-size:14px;margin-bottom:32px;font-weight:350}
+
+  .flabel{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:14px;display:flex;align-items:center;gap:9px}
+  .flabel .n{background:var(--accent);color:#fff;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+  .sw{display:flex;gap:11px;flex-wrap:wrap;margin-bottom:34px}
+  .swatch{width:38px;height:38px;border-radius:50%;cursor:pointer;border:2px solid transparent;position:relative;transition:transform .18s cubic-bezier(.2,.7,.3,1);box-shadow:inset 0 0 0 1px rgba(0,0,0,.09)}
+  .swatch:hover{transform:scale(1.12)}
+  .swatch.active{border-color:var(--ink)}
+  .swatch span{position:absolute;bottom:-21px;left:50%;transform:translateX(-50%);font-size:10px;white-space:nowrap;color:var(--faint);opacity:0;transition:opacity .15s}
+  .swatch.active span{opacity:1}
+
+  .grid-wrap{border:1px solid var(--line-2);border-radius:14px;overflow:hidden;margin-bottom:6px}
+  .grid-wrap table{width:100%;border-collapse:collapse}
+  .grid-wrap th{background:var(--paper);font-family:var(--display);font-weight:400;font-size:17px;padding:14px 6px;text-align:center;border-right:1px solid var(--line);color:var(--ink)}
+  .grid-wrap th:last-child{border-right:none}
+  .grid-wrap td{border-right:1px solid var(--line);border-top:1px solid var(--line);padding:12px 6px;text-align:center}
+  .grid-wrap td:last-child{border-right:none}
+  .grid-wrap input{width:100%;max-width:62px;text-align:center;font-size:18px;font-weight:500;font-family:var(--body);padding:10px 4px;border:1.5px solid var(--line-2);border-radius:10px;background:var(--paper);transition:border .18s,background .18s}
+  .grid-wrap input:focus{outline:none;border-color:var(--accent);background:var(--accent-soft)}
+  .pr{font-size:11px;color:var(--faint);margin-top:3px}
+
+  .summary{display:flex;justify-content:space-between;align-items:center;padding:24px 0 4px;border-top:1.5px solid var(--ink);margin-top:20px}
+  .summary .blk small{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);font-weight:500}
+  .summary .blk b{font-family:var(--display);font-weight:400;font-size:36px}
+  .addbtn{background:var(--ink);color:var(--bg);font-family:var(--body);font-weight:500;font-size:15px;border:none;border-radius:999px;cursor:pointer;padding:18px 36px;transition:transform .2s cubic-bezier(.2,.7,.3,1),background .25s}
+  .addbtn:hover{transform:translateY(-2px);background:var(--accent)}
+  .addbtn:disabled{opacity:.3;cursor:not-allowed;transform:none;background:var(--ink)}
+
+  .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(150%);background:var(--ink);color:var(--bg);padding:16px 28px;border-radius:999px;font-family:var(--body);font-weight:500;font-size:14px;z-index:300;transition:transform .45s cubic-bezier(.2,.8,.2,1);box-shadow:0 24px 48px -20px rgba(28,28,26,.5)}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+
+  footer{background:var(--ink);color:#9c9c92;padding:70px 30px 32px}
+  .f-in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:1.6fr repeat(3,1fr);gap:44px}
+  footer h4{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--bg);margin-bottom:18px;font-weight:600}
+  footer a{display:block;padding:6px 0;font-size:14px;color:#9c9c92;font-weight:350;transition:color .2s}
+  footer a:hover{color:var(--bg)}
+  .fb .logo{color:var(--bg);margin-bottom:18px}
+  .fb .logo i{color:var(--warm)}
+  .fb p{font-size:13px;line-height:1.75;color:#7a7a70;max-width:38ch;font-weight:350}
+  .f-bot{max-width:1240px;margin:52px auto 0;padding-top:24px;border-top:1px solid #313129;font-size:12px;color:#7a7a70;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  /* CARDS-1 - 맨 아래 줄: 법적 문서 두 장과 받는 카드. 로고는 파일이 아니라
+     그림(SVG)으로 박아 넣는다 - 외부 주소를 못 쓰고, 안 깨진다. */
+  .f-bot a{display:inline;padding:0;font-size:12px;font-weight:400;color:#9c9c92;transition:color .2s}
+  .f-bot a:hover{color:#e8e7e1}
+  .f-legal{display:inline-flex;gap:18px;flex-wrap:wrap}
+  .f-pay{display:inline-flex;align-items:center;gap:7px}
+  .f-pay svg{height:21px;width:auto;display:block;border-radius:3px}
+  @media(max-width:700px){.f-bot{flex-direction:column;align-items:flex-start;gap:14px}}
+
+  /* GARMENT-1 (2026-09-27) - 옷 종류 진열.
+     크기를 다르게 한 12칸 격자: 첫 칸이 6칸x2줄, 나머지 넷이 3칸x1줄.
+     ⚠⚠ 실측: 상품 사진은 PNG 지만 투명이 아니다 (바탕이 흰색으로 칠해져 있다).
+        그래서 색 판에 얹으면 흰 네모가 보인다. 아래 multiply 로 흰 부분을 뺀다.
+        바탕색도 흰색에서 1%만 벗어난 값이라 옷 색이 물들지 않는다.
+     ⚠ 글자는 사진 아래 빈 띠에 앉힌다 - 사진 위에 흰 그라데이션을 깔았더니
+        옷 아랫도리가 안개처럼 날아갔다 (하윤 브라우저에서 실제로 보고 고쳤다). */
+  .gmt{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:298px;gap:18px}
+  .gm-tile{position:relative;display:block;color:inherit;text-decoration:none;overflow:hidden;
+    border-radius:16px;border:1px solid var(--line);background:#faf9f5;
+    transition:border-color .3s,transform .5s cubic-bezier(.2,.7,.3,1)}
+  .gm-tile:hover{border-color:var(--line-2);transform:translateY(-3px)}
+  .gm-tile.big{grid-column:span 6;grid-row:span 2}
+  .gm-tile.sm{grid-column:span 3}
+  /* GMGAP-1 (2026-12-10) - [stated] Hyun: the label looked like it sat on the photo.
+     The label block is ~48px (small) / ~63px (big) tall but the photo bottom was at
+     64 / 80px, so they nearly touched. Lift the photo and trim it a little. */
+  .gm-tile img{position:absolute;left:50%;transform:translateX(-50%);bottom:96px;height:66%;width:auto;
+    max-width:none;object-fit:contain;mix-blend-mode:multiply;transition:height .5s cubic-bezier(.2,.7,.3,1)}
+  .gm-tile.big img{bottom:124px;height:76%}
+  .gm-tile:hover img{height:69%}
+  .gm-tile.big:hover img{height:79%}
+  @supports not (mix-blend-mode: multiply){
+    .gm-tile{background:#fdfdfc}
+  }
+  .gm-tile .gl{position:absolute;left:22px;right:22px;bottom:20px}
+  .gm-tile .gl b{display:block;font-family:var(--display);font-weight:400;font-size:24px;
+    line-height:1.08;letter-spacing:-.01em;color:var(--ink)}
+  .gm-tile.big .gl{left:30px;right:30px;bottom:28px}
+  .gm-tile.big .gl b{font-size:38px}
+  .gm-tile .gl i{display:block;font-style:normal;font-size:12.5px;font-weight:500;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--accent);margin-top:7px;opacity:0;transform:translateY(5px);
+    transition:opacity .28s,transform .28s}
+  .gm-tile:hover .gl i{opacity:1;transform:translateY(0)}
+  /* COTTON-1 (2026-09-27) - 기본부터 신경 쓴다 밴드.
+     왼쪽 색 판 + 오른쪽 원단 사진. 사진은 상품사진의 가슴 부분을 바싹 잘라 쓴다
+     (사진 속을 파고 들어가므로 흰 배경이 화면에 안 들어온다). */
+  .cot{display:grid;grid-template-columns:46% 54%;min-height:560px;background:#2f4632;
+    border-top:1px solid var(--line)}
+  .cot-txt{background:linear-gradient(152deg,#40603f 0%,#2b402e 100%);color:#f2f0e8;
+    padding:clamp(44px,5.4vw,92px);display:flex;flex-direction:column;justify-content:center}
+  .cot-eye{display:inline-flex;align-items:center;gap:9px;font-size:12.5px;font-weight:500;
+    letter-spacing:.09em;text-transform:uppercase;color:rgba(242,240,232,.62);margin-bottom:26px}
+  .cot-eye .cd{width:6px;height:6px;border-radius:50%;background:var(--warm)}
+  .cot h2{font-family:var(--display);font-weight:400;font-size:clamp(34px,5vw,60px);
+    line-height:1.04;letter-spacing:-.015em;margin:0 0 30px}
+  .cot h2 span{display:block}
+  .cot h2 em{font-style:italic;font-size:.42em;opacity:.55;letter-spacing:0;margin-right:.32em;
+    vertical-align:baseline}
+  .cot p{font-size:16px;font-weight:350;line-height:1.72;color:rgba(242,240,232,.8);max-width:46ch}
+  /* 하운 밌라우자에서 진짜 사진으로 세 번 맞추어 본 값이다.
+     185% 는 목·얼굴이 들어오고, 265% 는 오른손 아리 뒤로 흔 배경이 떠서
+     320% 로 정했다 - 원단 결리만 보이고 배경이 한 점도 안 들어오는 값. */
+  .cot-img{background:#2f4632 center/cover no-repeat;background-size:320%;
+    background-position:55% 40%}
+  @media(max-width:1000px){
+    .cot{grid-template-columns:1fr;min-height:0}
+    .cot-txt{padding:52px 24px 48px;order:1}
+    .cot-img{order:2;min-height:280px;background-size:320%;background-position:55% 40%}
+    .cot p{font-size:15px}
+  }
+  .demo-banner{background:var(--accent);color:#fff;text-align:center;padding:10px 20px;font-size:13px;font-weight:400;letter-spacing:.01em}
+
+  @media(max-width:1000px){
+    .cats{grid-template-columns:repeat(2,1fr)}
+    /* 폰: 큰 칸은 한 줄 전체, 나머지 넷은 두 칸씩.
+       ⚠ 사진 높이 + 아래 빈 띠가 칸 높이를 넘으면 머리가 잘린다 - 그래서 값이 따로다. */
+    .gmt{grid-template-columns:repeat(2,1fr);grid-auto-rows:216px;gap:12px}
+    .gm-tile.big{grid-column:span 2;grid-row:span 2}
+    .gm-tile.sm{grid-column:span 1}
+    .gm-tile img{bottom:76px;height:60%}
+    .gm-tile.big img{bottom:94px;height:72%}
+    .gm-tile .gl{left:15px;right:15px;bottom:12px}
+    .gm-tile .gl b{font-size:19px}
+    .gm-tile.big .gl{left:22px;right:22px;bottom:16px}
+    .gm-tile.big .gl b{font-size:30px}
+    .gm-tile .gl i{opacity:1;transform:none;margin-top:4px;font-size:11.5px}
+    .demo-card{grid-template-columns:1fr}
+    .di{min-height:300px}
+    nav.main{display:none}
+    .f-in{grid-template-columns:1fr 1fr}
+  }
+
+  /* FOOTERPAGES-1 - Customer Service 칸이 하나 늘어서 넷 -> 다섯이 됐다 */
+  .f-in{grid-template-columns:1.45fr repeat(4,1fr);gap:36px}
+@media(max-width:1000px){ .f-in{grid-template-columns:1fr 1fr;gap:30px} }
+  /* CLEARANCE-1 - 단종·사이즈 깨진 스타일 메뉴 */
+  nav.main .nav-item a.nav-clr{color:#b04a3a}
+</style>
 </head>
 <body>
-<p style="font-family:sans-serif;padding:40px">Redirecting to <a href="epacific-timeless.html">Pacific Sports</a>…</p>
+
+
+<header>
+  <div class="header-in">
+    <a href="/" class="logo"><img src="logo-pacific.png" alt="Pacific Sports" class="logo-img"></a>
+    <nav class="main">
+      <div class="nav-item">
+        <a>Adult</a>
+        <div class="mega">
+          <div><h4>Categories</h4><a href="epacific-category.html?cat=Adult%20S%2FS">Short Sleeve</a><a href="epacific-category.html?cat=Adult%20L%2FS">Long Sleeve</a><a href="epacific-category.html?cat=Adult%20Hoodie%20L%2FS">Hoodies</a><a href="epacific-category.html?cat=Adult%20Tank%20Top">Tank Tops</a><a href="epacific-category.html?cat=Adult%20Raglan">Raglan</a><a href="epacific-category.html?cat=Adult%20Performance">Performance</a><a href="epacific-category.html">View All</a></div>
+          <div><h4>Featured</h4><a href="#">New Arrivals</a><a href="#">Best Sellers</a></div>
+        </div>
+      </div>
+      <div class="nav-item">
+        <a>Kids &amp; Youth</a>
+        <div class="mega">
+          <div><h4>Categories</h4><a href="epacific-category.html?cat=Kids%20S%2FS">Kids</a><a href="epacific-category.html?cat=Youth%20S%2FS">Youth</a><a href="epacific-category.html?cat=Juvy%20S%2FS">Juvy</a><a href="epacific-category.html?cat=Toddler%20S%2FS">Toddler</a><a href="epacific-category.html?cat=Youth%20Performance">Performance</a><a href="epacific-category.html?cat=Youth%20Tank%20Top">Tank</a><a href="epacific-category.html?group=kidsls">Long Sleeve</a></div>
+          <div><h4>Featured</h4><a href="#">New Arrivals</a><a href="#">Best Sellers</a></div>
+        </div>
+      </div>
+      <div class="nav-item">
+        <a>Collections</a>
+        <div class="mega">
+          <div><h4>Fabric</h4><a href="epacific-category.html?fabric=cotton">100% Cotton</a><a href="epacific-category.html?fabric=cvc">60/40 CVC Blend</a><a href="epacific-category.html?fabric=tri">Tri-Blend</a><a href="epacific-category.html?fabric=htr">Heather</a><a href="epacific-category.html?fabric=pfd">PFD</a><a href="epacific-category.html?fabric=perf">Performance</a></div>
+          <div><h4>Featured</h4><a href="epacific-category.html">All Styles</a></div>
+        </div>
+      </div>
+      <div class="nav-item"><a href="epacific-category.html?sale=1" class="nav-clr">Sale</a></div>
+    </nav>
+    <div class="h-icons">
+      <button id="searchBtn">Search</button>
+      <div id="searchInline" style="display:none;position:relative;align-items:center">
+        <span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:13px;pointer-events:none;opacity:.55">🔍</span>
+        <input id="searchInput" type="text" placeholder="Style # or name…" autocomplete="off"
+          style="width:250px;border:1px solid var(--line-2);border-radius:999px;padding:9px 32px 9px 32px;font-family:var(--body);font-size:14px;outline:none;background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(28,28,26,.05)">
+        <button id="searchClose" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:none;font-size:17px;cursor:pointer;color:var(--faint);line-height:1">×</button>
+        <div id="searchResults" style="display:none;position:absolute;top:calc(100% + 8px);right:0;width:380px;max-height:60vh;overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 50px -18px rgba(28,28,26,.4);padding:6px;z-index:300"></div>
+      </div>
+      <button id="hdAcct" style="display:none" onclick="location.href='epacific-account.html'">My Account</button>
+      <button id="hdLogin" style="display:none" onclick="location.href='epacific-login.html'">Log in</button>
+      <button id="hdOut" style="display:none" onclick="pacLogout()" title="Log out">Log out</button>
+      <button class="primary">Cart<span class="cart-c" id="cartCount">0</span></button>
+    </div>
+  </div>
+</header>
+
+<!-- 직원 바: 로그인한 직원에게만 표시 -->
+<div id="homeStaffBar" style="display:none;background:#243425;color:#e8e6df;padding:10px 24px;font-size:13.5px;align-items:center;gap:14px;flex-wrap:wrap">
+  <b id="homeStaffName">Staff</b>
+  <span style="opacity:.65">· Manage the shop</span>
+  <span style="flex:1"></span>
+  <!-- 직원이 웹사이트에서 하는 일은 딱 두 가지다: **스타일 수정**과 **사진**.
+       나머지(웹주문·가입승인·웹가격·재고업로드·매출분석)는 전부 psflowx 에서 한다.
+       그래서 이 바가 웹사이트 관리의 **유일한 입구**다 — 예전엔 사진 화면으로 가려면
+       Dashboard 를 거쳐야 했는데, 그 Dashboard 를 안 쓰기로 해서 Photos 를 여기로 꺼냈다. -->
+  <button onclick="location.href='epacific-category.html'" style="border:1px solid #4a5d4b;background:transparent;color:#e8e6df;padding:7px 16px;border-radius:8px;cursor:pointer;font-size:13px">Manage styles</button>
+  <button onclick="location.href='admin-photos.html'" style="border:1px solid #4a5d4b;background:transparent;color:#e8e6df;padding:7px 16px;border-radius:8px;cursor:pointer;font-size:13px">Photos</button>
+  <!-- BNREDIT-1 - 배너는 이 페이지에서 바로 고친다 (사진·상품설명과 같은 자리). -->
+  <button id="homeStaffBnr" onclick="bnrOpen()" style="border:1px solid #4a5d4b;background:transparent;color:#e8e6df;padding:7px 16px;border-radius:8px;cursor:pointer;font-size:13px">Banner</button>
+  <!-- ADMINOFF-1 (2026-12-11) Staff button removed.
+       [stated] Hyun: orders, signups, prices and staff accounts all live in psflowx.
+       The website keeps only what the website itself needs: Manage styles, Photos, Banner.
+       That staff screen is now a one-line notice page pointing at psflowx. -->
+  <!-- FABEDIT-1 (2026-12-21) - Shop by Fabric tiles get a pencil while this is on.
+       Same idea as Edit on the product page: nothing is editable until it is switched on,
+       so a warehouse login browsing the site cannot change a tile by accident. -->
+  <button id="homeEditTgl" onclick="fabEditToggle()" style="border:1px solid #4a5d4b;background:transparent;color:#e8e6df;padding:7px 16px;border-radius:8px;cursor:pointer;font-size:13px">Edit</button>
+  <button id="homeStaffLogout" style="border:none;background:none;color:#b9b6ab;cursor:pointer;font-size:13px">Log out</button>
+</div>
+<script>
+(function(){
+  async function initStaffBar(){
+    try{
+      if(!window.PacificAuth) return;
+      const st=await PacificAuth.currentStaff();   // 직원(owner/accounting/sales)만 — 거래처에겐 안 보임
+      if(!st) return;
+      const bar=document.getElementById('homeStaffBar');
+      bar.style.display='flex';
+      const n=document.getElementById('homeStaffName');
+      if(n) n.textContent=(st.name||st.email)+' ('+st.role+')';
+      const lo=document.getElementById('homeStaffLogout');
+      if(lo) lo.addEventListener('click',()=>{ PacificAuth.logout(); location.reload(); });
+    }catch(e){}
+  }
+  // 아래쪽 스크립트(admin-auth)가 로드된 뒤에 실행
+  if(document.readyState==='complete'||document.readyState==='interactive') setTimeout(initStaffBar,0);
+  else document.addEventListener('DOMContentLoaded',initStaffBar);
+})();
+</script>
+
+
+
+<!-- 🎞 메인 배너 — 내용은 psflowx → Website 탭 → 🎞 Banner 에서 고친다.
+     여기 마크업은 껍데기뿐이고, 아래 스크립트가 슬라이드를 만들어 넣는다.
+     예전의 고정 hero 문구는 스크립트 안 HS_FALLBACK 첫 장으로 그대로 살아 있다. -->
+<div class="hs" id="hs" tabindex="0" aria-roledescription="carousel" aria-label="Pacific Sports 소식">
+  <div class="hs-track" id="hsTrack"></div>
+  <button class="hs-arw hs-prev" id="hsPrev" type="button" aria-label="이전 배너">&lsaquo;</button>
+  <button class="hs-arw hs-next" id="hsNext" type="button" aria-label="다음 배너">&rsaquo;</button>
+  <div class="hs-dots" id="hsDots"></div>
+  <div class="hs-bar"><i id="hsBar"></i></div>
+</div>
+<script>
+(function(){
+  /* ⚠⚠ pacific-config.js 는 이 배너 마크업보다 **훨씬 아래**(문서 끝)에서 불린다.
+     그래서 여기서 window.PACIFIC_CONFIG 를 지금 읽으면 아직 없어서 {} 가 되고,
+     슬라이드도 사진도 영원히 못 불러온다(항상 기본 3장만 뜬다).
+     설정은 init() 안에서, DOMContentLoaded 뒤에 읽는다 — 그때는 확실히 들어와 있다. */
+  var CFG = {}, IMGBASE = '';
+  var DUR = 6800;                 // 한 장이 머무는 시간(ms)
+  var HEX = null;                 // 색 이름 → 실제 색 (pr_config 의 web_color_hex)
+  var slides = [], idx = 0, timer = null, paused = false, imgsByStyle = null;
+  var host = document.getElementById('hsTrack'), hs = document.getElementById('hs');
+  if(!host || !hs) return;
+
+  /* 서버에 배너가 하나도 없을 때 보여줄 기본 3장.
+     첫 장은 예전 hero 문구 그대로 — 배너 기능을 켜다가 홈이 갑자기 낯설어지지 않게. */
+  var HS_FALLBACK = [
+    { eyebrow:'Premium blank apparel · since 1992',
+      title:'Blanks made to <i>be made into</i> something.',
+      sub:'Premium blank tees, tanks, long sleeves, and hooded long sleeves built for print — across cotton, blends, heathers, and performance.',
+      btn:'Shop all styles', href:'epacific-category.html',   /* HOMEDEL-1 */
+      btn2:'Become a reseller', href2:'epacific-login.html',
+      bg:'#fbfbf9', fg:'#1c1c1a', mosaic:60 },   /* 10칸 x 6줄 딱 맞게 */
+    { eyebrow:'Colour, not compromise',
+      title:'One tee. <i>Fifty-seven</i> colours.',
+      sub:'Pick the shade the job needs — heathers, brights, naturals and PFD, all off the same blank.',
+      btn:'See the colours', href:'epacific-product.html?style=8368',   /* NOCOLORPG-1 - Shop by Color 페이지를 내렸다. 그 스타일 페이지가 색을 다 보여 준다 */
+      btn2:'Shop all styles', href2:'epacific-category.html',
+      bg:'#1f2420', fg:'#f3f2ec', style:'8368' },
+    { eyebrow:'Sumter, SC · Eastvale, CA',
+      title:'By the piece. Or <i>by the case.</i>',
+      sub:'Fill in the sizes you want and order either way in one step — shipped from whichever warehouse is closer to you.',
+      btn:'Start an order', href:'epacific-category.html',   /* HOMEDEL-1 */
+      btn2:'Talk to us', href2:'mailto:sales@peacepacificsports.com',
+      bg:'#eceae2', fg:'#1c1c1a', style:'1348' }
+  ];
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){
+    return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
+  /* 제목만 <i> 를 살려둔다 — 기울임 강조를 쓰고 싶어서. 그 밖의 태그는 다 글자로 만든다. */
+  function titleHtml(s){ return esc(s).replace(/&lt;i&gt;/g,'<i>').replace(/&lt;\/i&gt;/g,'</i>'); }
+  /* 링크는 우리 사이트 안이나 http(s)/mailto 만 통과시킨다 — 배너 글은 직원이 넣는 값이라
+     javascript: 같은 게 들어오면 안 된다. */
+  /* BNKIND-1 - 「사진 장인가」 판정은 여기 한 군데에서만 한다.
+     편집기(isPic)와 손님 화면(slideHtml)이 따로 판정해서 어긋났다:
+     Text 를 눌러도 sl.pic 이 남아 있으면 배너가 계속 사진으로 그려졌다. */
+  window.hsIsPic = window.hsIsPic || function(s){
+    if(!s) return false;
+    if(s.kind === 'pic')  return true;
+    if(s.kind === 'text') return false;
+    return !!s.pic;
+  };
+  function safeHref(h){
+    h = String(h==null?'':h).trim();
+    if(!h) return '';
+    if(/^(https?:\/\/|mailto:|#|\/)/i.test(h)) return h;
+    if(/^[A-Za-z0-9._~-]+\.html(\?[^"'<>\s]*)?$/.test(h)) return h;
+    return '';
+  }
+  function safeColor(c){
+    c = String(c==null?'':c).trim();
+    return /^#[0-9a-fA-F]{3,8}$/.test(c) ? c : '';
+  }
+
+  /* 색 이름 → 실제 색. 상품 사진에서 한 번 뽑아 pr_config 에 넣어둔 것이라
+     새 색이 들어오면 그때 다시 뽑아 넣어야 한다 (없는 색은 모음판에서 그냥 빠진다). */
+  async function loadHex(){
+    if(HEX) return HEX;
+    HEX = {};
+    try{
+      var r = await fetch(CFG.SUPABASE_URL + '/rest/v1/pr_config?select=v&k=eq.web_color_hex',
+        { headers:{ apikey:CFG.SUPABASE_ANON_KEY, Authorization:'Bearer ' + CFG.SUPABASE_ANON_KEY } });
+      if(r.ok){ var j = await r.json(); var raw = (j[0]||{}).v;
+        if(typeof raw === 'string'){ try{ raw = JSON.parse(raw); }catch(e){ raw = null; } }
+        if(raw && typeof raw === 'object') HEX = raw;
+      }
+    }catch(e){}
+    return HEX;
+  }
+  /* 밝은 색과 어두운 색을 섞어 늘어놓는다 — 이름순(알파벳)으로 깔면 비슷한 색이 뭉쳐서
+     '색이 많다' 가 아니라 '얼룩' 처럼 보인다. 밝기로 정렬한 뒤 앞뒤에서 번갈아 집는다. */
+  function mosaicColors(n){
+    var all = Object.keys(HEX||{}).map(function(k){ return HEX[k]; })
+      .filter(function(v){ return /^#[0-9a-fA-F]{6}$/.test(String(v)); });
+    if(!all.length) return [];
+    var lum = function(h){ return 0.2126*parseInt(h.substr(1,2),16)
+      + 0.7152*parseInt(h.substr(3,2),16) + 0.0722*parseInt(h.substr(5,2),16); };
+    all.sort(function(a,b){ return lum(a) - lum(b); });
+    var out = [], lo = 0, hi = all.length - 1;
+    while(out.length < Math.min(n, all.length) && lo <= hi){
+      out.push(all[lo++]);
+      if(out.length < n && lo <= hi) out.push(all[hi--]);
+    }
+    return out;
+  }
+  function mosaicHtml(sl){
+    var n = Number(sl.mosaic) || 0; if(n < 1) return '';
+    var cols = mosaicColors(n); if(!cols.length) return '';
+    var dark = (function(){ var b = safeColor(sl.bg) || '#fbfbf9';
+      return (0.2126*parseInt(b.substr(1,2),16) + 0.7152*parseInt(b.substr(3,2),16)
+            + 0.0722*parseInt(b.substr(5,2),16)) < 128; })();
+    return '<div class="hs-mos' + (dark ? ' lite' : '') + '" aria-hidden="true">'
+      + cols.map(function(c){ return '<i style="background:' + esc(c) + '"></i>'; }).join('')
+      + '</div>';
+  }
+
+  async function loadImgs(){
+    if(imgsByStyle) return imgsByStyle;
+    imgsByStyle = {};
+    var need = slides.some(function(s){ return s && s.style; });
+    if(!need) return imgsByStyle;
+    try{
+      var r = await fetch(CFG.SUPABASE_URL + '/rest/v1/product_images?select=style_number,color,image_path&order=sort_order,color',
+        { headers:{ apikey:CFG.SUPABASE_ANON_KEY, Authorization:'Bearer ' + CFG.SUPABASE_ANON_KEY } });
+      if(r.ok){ (await r.json()).forEach(function(x){
+        var k = String(x.style_number);
+        (imgsByStyle[k] = imgsByStyle[k] || []).push({ color:String(x.color||''), path:x.image_path });
+      }); }
+    }catch(e){}
+    return imgsByStyle;
+  }
+  /* 슬라이드에 쓸 사진 고르기 — 색을 적어놨으면 그 색, 안 적었으면 목록에서 골고루 3장.
+     앞에서 3장만 뽑으면 알파벳 순서라 비슷한 색만 나온다. */
+  function pickImgs(sl){
+    var list = (imgsByStyle && imgsByStyle[String(sl.style||'')]) || [];
+    if(!list.length) return [];
+    var want = (sl.colors||[]).map(function(c){ return String(c).trim().toLowerCase(); }).filter(Boolean);
+    var out = [];
+    if(want.length) want.forEach(function(w){
+      var hit = list.filter(function(x){ return x.color.toLowerCase() === w; })[0];
+      if(hit) out.push(hit);
+    });
+    if(!out.length){
+      var step = Math.max(1, Math.floor(list.length / 3));
+      for(var i=0; i<list.length && out.length<3; i+=step) out.push(list[i]);
+    }
+    return out.slice(0,3);
+  }
+
+  /* PICBNR-1 - 손님 화면에 나갈 만한 장인가. **이 판정은 여기 하나뿐이다.**
+     편집기도 `hsAdmin.has` 로 이 함수를 부른다 (두 군데 적으면 반드시 어긋난다). */
+  function hsHasContent(s){
+    return !!(s && (s.pic || s.title || s.eyebrow));
+  }
+  function artHtml(sl){
+    var im = pickImgs(sl);
+    if(!im.length) return '';
+    var tag = function(x){ return '<img src="' + esc(IMGBASE + x.path) + '" alt="" loading="lazy">'; };
+    if(im.length === 1) return '<div class="hs-art one">' + tag(im[0]) + '</div>';
+    /* CSS 가 3번째 칸을 가운데·제일 크게 그린다. 그래서 가운데에 놓고 싶은 장을 마지막에 넣는다. */
+    var order = im.length === 3 ? [im[1], im[2], im[0]] : im;
+    return '<div class="hs-art">' + order.map(tag).join('') + '</div>';
+  }
+
+  function slideHtml(sl, i){
+    /* PICBNR-1 - 사진이 올려져 있으면 그 사진 한 장이 배너 전체다 (글자칸은 아예 안 그린다).
+       ⚠ 핸드폰 사진이 있으면 그걸 쓰고, 없으면 가로 사진이 양옆만 조금 잘린다. */
+    if(sl && sl.pic && window.hsIsPic(sl)){
+      var w = esc(IMGBASE + sl.pic);
+      var m = sl.picM ? esc(IMGBASE + sl.picM) : '';
+      var inner = '<picture>'
+        + (m ? '<source media="(max-width:760px)" srcset="' + m + '">' : '')
+        + '<img src="' + w + '" alt="' + esc(sl.title || '') + '">'
+        + '</picture>';
+      var ph = safeHref(sl.href);
+      /* PICCTA-1 - ctaX / ctaY 는 **칸 기준 %** 다 (사진 기준이 아니다 - 사진은 위아래가 잘린다) */
+      var cta = '';
+      if (ph && sl.btn){
+        var cx = Number(sl.ctaX); if (!(cx >= 0 && cx <= 95)) cx = 5;
+        var cy = Number(sl.ctaY); if (!(cy >= 0 && cy <= 95)) cy = 72;
+        var cf = safeColor(sl.ctaFg) || safeColor(sl.fg) || '#1c1c1a';
+        var cb = safeColor(sl.ctaBg) || safeColor(sl.bg) || '#fbfbf9';
+        cta = '<span class="hs-pcta" style="left:' + cx + '%;top:' + cy
+            + '%;--cfg:' + cf + ';--cbg:' + cb + ';">' + esc(sl.btn) + '</span>';
+      }
+      return '<div class="hs-slide pic" role="group" aria-roledescription="slide" aria-label="'
+        + (i+1) + ' / ' + slides.length + '" style="--sbg:' + (safeColor(sl.bg) || '#fbfbf9')
+        + ';--sfg:' + (safeColor(sl.fg) || '#1c1c1a') + ';">'
+        + (ph ? ('<a href="' + esc(ph) + '">' + inner + cta + '</a>') : inner)
+        + '</div>';
+    }
+    var right = mosaicHtml(sl) || artHtml(sl);
+    var h1 = safeHref(sl.href), h2 = safeHref(sl.href2);
+    var cta = ((h1 && sl.btn) || (h2 && sl.btn2))
+      ? '<div class="cta rise d4">'
+        + (h1 && sl.btn  ? '<a href="' + esc(h1) + '" class="btn">' + esc(sl.btn) + '</a>' : '')
+        + (h2 && sl.btn2 ? '<a href="' + esc(h2) + '" class="btn text"><span>' + esc(sl.btn2) + '</span></a>' : '')
+        + '</div>'
+      : '';
+    return '<div class="hs-slide' + (right ? '' : ' bare') + '" role="group" aria-roledescription="slide" aria-label="'
+      + (i+1) + ' / ' + slides.length + '" style="--sbg:' + (safeColor(sl.bg) || '#fbfbf9')
+      + ';--sfg:' + (safeColor(sl.fg) || '#1c1c1a') + ';">'
+      + '<div class="hs-in"><div class="hs-txt">'
+      + (sl.eyebrow ? '<div class="eyebrow rise d1"><span class="dot"></span>' + esc(sl.eyebrow) + '</div>' : '')
+      + (sl.title ? '<h2 class="rise d2">' + titleHtml(sl.title) + '</h2>' : '')
+      + (sl.sub ? '<p class="rise d3">' + esc(sl.sub) + '</p>' : '')
+      + cta + '</div>' + right + '</div></div>';
+  }
+
+  function paint(){
+    host.innerHTML = slides.map(slideHtml).join('');
+    var many = slides.length > 1;
+    var dots = document.getElementById('hsDots');
+    if(dots){
+      dots.innerHTML = many ? slides.map(function(s,i){
+        return '<button type="button" aria-label="' + (i+1) + '번째 배너"></button>'; }).join('') : '';
+      [].forEach.call(dots.children, function(b,i){
+        b.addEventListener('click', function(){ go(i, true); }); });
+    }
+    ['hsPrev','hsNext'].forEach(function(id){
+      var b = document.getElementById(id); if(b) b.style.display = many ? '' : 'none'; });
+    var bar = document.getElementById('hsBar');
+    if(bar) bar.style.display = many ? '' : 'none';
+    show(0);
+  }
+
+  function show(i){
+    idx = (i + slides.length) % slides.length;
+    var kids = host.children;
+    for(var k=0;k<kids.length;k++) kids[k].classList.toggle('on', k===idx);
+    var dots = document.getElementById('hsDots');
+    if(dots) [].forEach.call(dots.children, function(b,k){ b.classList.toggle('on', k===idx); });
+    /* 화살표·점·진행바가 어두운 장에서도 보이게 .hs 의 색까지 같이 바꾼다 */
+    var sl = slides[idx] || {};
+    hs.style.setProperty('--sbg', safeColor(sl.bg) || '#fbfbf9');
+    hs.style.setProperty('--sfg', safeColor(sl.fg) || '#1c1c1a');
+    /* 글자 등장 애니메이션 다시 재생 — 클래스를 떼었다 붙이면 브라우저가 다시 돌린다 */
+    var on = kids[idx];
+    if(on) [].forEach.call(on.querySelectorAll('.rise'), function(el){
+      el.style.animation = 'none'; void el.offsetHeight; el.style.animation = ''; });
+    tick();
+  }
+
+  function tick(){
+    if(timer){ clearTimeout(timer); timer = null; }
+    var bar = document.getElementById('hsBar');
+    if(bar){
+      bar.classList.remove('run'); void bar.offsetWidth;
+      bar.style.animationDuration = DUR + 'ms';
+      if(slides.length > 1 && !paused && !document.hidden) bar.classList.add('run');
+    }
+    if(slides.length < 2 || paused || document.hidden) return;
+    timer = setTimeout(function(){ show(idx + 1); }, DUR);
+  }
+  function go(i, byHand){ if(byHand) paused = false; show(i); }
+
+  var pv = document.getElementById('hsPrev'), nx = document.getElementById('hsNext');
+  if(pv) pv.addEventListener('click', function(){ go(idx-1, true); });
+  if(nx) nx.addEventListener('click', function(){ go(idx+1, true); });
+  hs.addEventListener('mouseenter', function(){
+    paused = true; if(timer){ clearTimeout(timer); timer = null; }
+    var b = document.getElementById('hsBar'); if(b) b.classList.remove('run'); });
+  hs.addEventListener('mouseleave', function(){ paused = false; tick(); });
+  hs.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowLeft') go(idx-1, true); else if(e.key === 'ArrowRight') go(idx+1, true); });
+  var x0 = null;
+  hs.addEventListener('touchstart', function(e){ x0 = e.touches[0].clientX; }, {passive:true});
+  hs.addEventListener('touchend', function(e){
+    if(x0 == null) return;
+    var dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if(Math.abs(dx) > 45) go(idx + (dx < 0 ? 1 : -1), true); }, {passive:true});
+  /* 다른 탭에 가 있는 동안 헛돌지 않게 */
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden){ if(timer){ clearTimeout(timer); timer = null; } } else { tick(); } });
+
+  async function init(){
+    CFG = window.PACIFIC_CONFIG || {};
+    IMGBASE = (CFG.SUPABASE_URL||'') + '/storage/v1/object/public/' + (CFG.IMAGE_BUCKET||'product-images') + '/';
+    var got = null;
+    if(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY) try{
+      var r = await fetch(CFG.SUPABASE_URL + '/rest/v1/pr_config?select=v&k=eq.web_banners',
+        { headers:{ apikey:CFG.SUPABASE_ANON_KEY, Authorization:'Bearer ' + CFG.SUPABASE_ANON_KEY } });
+      if(r.ok){
+        var j = await r.json(); var raw = (j[0]||{}).v;
+        if(typeof raw === 'string'){ try{ raw = JSON.parse(raw); }catch(e){ raw = null; } }
+        if(Array.isArray(raw)) got = raw.filter(function(s){
+          return s && s.on !== false && hsHasContent(s); });   /* PICBNR-1 */
+      }
+    }catch(e){}
+    slides = (got && got.length) ? got : HS_FALLBACK;
+    var jobs = [loadImgs()];
+    if(slides.some(function(s){ return s && Number(s.mosaic) > 0; })) jobs.push(loadHex());
+    await Promise.all(jobs);
+    paint();
+  }
+  /* BNREDIT-1 - 편집기가 쓸 손잡이. **손님 화면은 이걸 안 쓴다** (직원 편집기만 부른다).
+     ⚠ 슬라이드를 바꿔 끼울 때 사진 모음을 비워야 한다 - 스타일 번호가 바뀌었을 수 있다. */
+  window.hsAdmin = {
+    get: function(){ try{ return JSON.parse(JSON.stringify(slides)); }catch(e){ return []; } },
+    has: hsHasContent,                 /* PICBNR-1 - 편집기가 같은 판정을 쓰게 */
+    imgBase: function(){ return IMGBASE; },
+    fallback: function(){ return JSON.parse(JSON.stringify(HS_FALLBACK)); },
+    apply: async function(list){
+      slides = (list && list.length) ? list : HS_FALLBACK;
+      imgsByStyle = null;
+      var jobs = [loadImgs()];
+      if(slides.some(function(s){ return s && Number(s.mosaic) > 0; })) jobs.push(loadHex());
+      try{ await Promise.all(jobs); }catch(e){}
+      paint();
+    },
+    hold: function(p){
+      paused = !!p;
+      if(p){ if(timer){ clearTimeout(timer); timer = null; }
+             var b = document.getElementById('hsBar'); if(b) b.classList.remove('run'); }
+      else tick();
+    },
+    at: function(i){ go(i, true); }
+  };
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+
+<div class="marquee-soft">
+  <div class="row">
+    <span>Cotton &amp; Blends</span><i>✦</i><span>Tri-Blend &amp; Heather</span><i>✦</i><span>PFD</span><i>✦</i><span>Performance</span><i>✦</i><span>Since 1992</span><i>✦</i>
+    <span>Cotton &amp; Blends</span><i>✦</i><span>Tri-Blend &amp; Heather</span><i>✦</i><span>PFD</span><i>✦</i><span>Performance</span><i>✦</i><span>Since 1992</span><i>✦</i>
+  </div>
+</div>
+
+<section>
+  <div class="s-head">
+    <h2>Shop by Fabric</h2>
+    <a href="epacific-category.html">View all collections →</a>
+  </div>
+  <!-- FABPHOTO-1 (2026-12-10) - [stated] 하윤: 「여기에 사진 넣기로 하지 않았나」.
+       data-pref 의 스타일 중 **사진이 있는 첫 것**을 쓴다.
+       사진을 하나도 못 찾으면 지금처럼 글자 칸으로 남는다 (칸이 비지 않게). -->
+  <div class="cats">
+    <a class="cat" data-pref="1315,1210,1314,1322,1311" href="epacific-category.html?fabric=cotton" style="text-decoration:none;color:inherit;"><div class="ph">100%</div><div class="lbl">100% Cotton</div></a>
+    <a class="cat" data-pref="8368,1368,1388,1362,1364" href="epacific-category.html?fabric=cvc" style="text-decoration:none;color:inherit;"><div class="ph">CVC</div><div class="lbl">60/40 CVC Blend</div></a>
+    <a class="cat" data-pref="1530,1532,5230" href="epacific-category.html?fabric=tri" style="text-decoration:none;color:inherit;"><div class="ph">Tri</div><div class="lbl">Tri-Blend</div></a>
+    <a class="cat" data-pref="1360,1350,1352,2360" href="epacific-category.html?fabric=htr" style="text-decoration:none;color:inherit;"><div class="ph">Htr</div><div class="lbl">Color &amp; Snow Heather</div></a>
+    <a class="cat" data-pref="1390,1392,1290,1394" href="epacific-category.html?fabric=pfd" style="text-decoration:none;color:inherit;"><div class="ph">PFD</div><div class="lbl">PFD</div></a>
+    <a class="cat" data-pref="6535,9307,1580,1595" href="epacific-category.html?fabric=perf" style="text-decoration:none;color:inherit;"><div class="ph">Performance</div><div class="lbl">Performance</div></a>
+  </div>
+</section>
+
+<script>
+/* FABPHOTO-1 (2026-12-10) - Shop by Fabric tiles get a real photo.
+   Falls back to the lettered tile when a photo cannot be found.
+   Hidden styles are never used by the automatic pick (same rule as Shop by Garment).
+
+   FABEDIT-1 (2026-12-21) - staff can now choose the picture for each tile.
+   [stated] Hyun: "we want to change the photo here and there is no way to".
+   What is stored, in pr_config row 'web_fabric_photos', keyed by the fabric slug:
+       { "cotton": { "style": "1315" },  "cvc": { "url": "https://.../_fabric/cvc-173...png" } }
+   An entry wins over the automatic pick. No entry means automatic, exactly as before.
+   The row starts with web_ so the anon key can read it; writing needs a staff token
+   (same path the banner editor already uses). */
+(function(){
+  var FAB_KEY = 'web_fabric_photos';
+  var _ov = {};        /* what is stored */
+  var _thumbs = {};    /* style number -> photo url */
+  var _hide = {};
+  var _styles = [];    /* [{no, desc}] that have a photo */
+  var _slug = '';      /* the tile being edited */
+  var _busy = false;
+
+  function C(){ return window.PACIFIC_CONFIG || {}; }
+  function esc2(v){ return String(v == null ? '' : v)
+    .split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;'); }
+  function slugOf(el){
+    var h = String(el.getAttribute('href') || '');
+    var m = h.match(/fabric\u003d([a-z0-9_-]+)/i);
+    return m ? m[1] : '';
+  }
+  function msg(t, bad){
+    var m = document.getElementById('fabMsg'); if(!m) return;
+    m.style.display = t ? 'block' : 'none';
+    m.textContent = t || '';
+    m.style.color = bad ? '#a8463f' : 'var(--accent)';
+  }
+
+  async function hiddenSet(){
+    var c = C();
+    if(!c.SUPABASE_URL || !c.SUPABASE_ANON_KEY) throw new Error('no config');
+    var r = await fetch(c.SUPABASE_URL + '/rest/v1/style_settings?select=style_number,is_hidden&limit=100000',
+      { headers:{ apikey:c.SUPABASE_ANON_KEY, Authorization:'Bearer ' + c.SUPABASE_ANON_KEY } });
+    if(!r.ok) throw new Error('style_settings HTTP ' + r.status);
+    var out = {};
+    (await r.json() || []).forEach(function(x){ if(x && x.is_hidden) out[String(x.style_number)] = 1; });
+    return out;
+  }
+
+  /* what staff chose. Never throws - a bad read just means automatic. */
+  async function fabOvLoad(){
+    try{
+      var c = C();
+      var r = await fetch(c.SUPABASE_URL + '/rest/v1/pr_config?select=v&k=eq.' + FAB_KEY,
+        { headers:{ apikey:c.SUPABASE_ANON_KEY } });
+      var j = r.ok ? await r.json() : [];
+      _ov = (j && j[0] && j[0].v && typeof j[0].v === 'object') ? j[0].v : {};
+    }catch(e){ _ov = {}; }
+  }
+
+  /* one tile: put the right picture in, or leave the lettered tile alone */
+  function paintTile(el){
+    var old = el.querySelector('img');
+    if(old) old.remove();
+    el.classList.remove('has-img');
+    el.classList.remove('cat-up');
+    var sg = slugOf(el);
+    var ov = _ov[sg] || null;
+    var src = null;
+    var up = false;
+    if(ov && ov.url){ src = ov.url; up = true; }
+    else if(ov && ov.style && _thumbs[ov.style]) src = _thumbs[ov.style];
+    if(!src){
+      var list = String(el.dataset.pref || '').split(',');
+      for(var j = 0; j < list.length && !src; j++){
+        var n = list[j].trim();
+        if(n && !_hide[n] && _thumbs[n]) src = _thumbs[n];
+      }
+    }
+    if(!src) return;
+    var img = document.createElement('img');
+    img.src = src; img.alt = ''; img.loading = 'lazy';
+    el.insertBefore(img, el.firstChild);
+    el.classList.add('has-img');
+    /* FABLOOK-1 - an uploaded picture is a fabric close-up, so it fills the tile */
+    if(up) el.classList.add('cat-up');
+  }
+  function paintAll(){
+    var tiles = document.querySelectorAll('.cats .cat[data-pref]');
+    for(var i = 0; i < tiles.length; i++) paintTile(tiles[i]);
+  }
+
+  async function boot(){
+    var tiles = document.querySelectorAll('.cats .cat[data-pref]');
+    if(!tiles.length) return;
+    if(!(window.PacificData && PacificData.getStyleThumbs)){
+      console.error('FABPHOTO-1: PacificData missing - tiles stay as letters'); return; }
+    try{
+      _thumbs = await PacificData.getStyleThumbs();
+      _hide   = await hiddenSet();
+    }catch(e){
+      console.error('FABPHOTO-1: load failed - tiles stay as letters', e); return; }
+    await fabOvLoad();
+    paintAll();
+    /* a pencil on every tile. It stays hidden until Edit is switched on. */
+    for(var i = 0; i < tiles.length; i++){
+      (function(el){
+        var b = document.createElement('button');
+        b.className = 'fab-pen'; b.type = 'button'; b.textContent = '\u270E';
+        b.title = 'Change this picture';
+        b.addEventListener('click', function(ev){
+          ev.preventDefault(); ev.stopPropagation();
+          fabOpen(slugOf(el), (el.querySelector('.lbl') || {}).textContent || '');
+        });
+        el.appendChild(b);
+      })(tiles[i]);
+    }
+    try{
+      var st = window.PacificAuth ? await PacificAuth.currentStaff() : null;
+      var t = document.getElementById('homeEditTgl');
+      if(t && !st) t.style.display = 'none';
+    }catch(e){}
+  }
+
+  /* ---- the picker ---- */
+  window.fabEditToggle = function(){
+    var on = document.body.classList.toggle('fabedit');
+    var t = document.getElementById('homeEditTgl');
+    if(t){
+      t.textContent = on ? 'Edit \u25CF' : 'Edit';
+      t.style.background = on ? '#e8e6df' : 'transparent';
+      t.style.color = on ? '#243425' : '#e8e6df';
+    }
+  };
+  window.fabClose = function(){
+    var m = document.getElementById('fabModal'); if(m) m.style.display = 'none';
+  };
+  window.fabTab = function(which){
+    var a = document.getElementById('fabPaneStyle'), b = document.getElementById('fabPaneUp');
+    var ta = document.getElementById('fabTabStyle'), tb = document.getElementById('fabTabUp');
+    var on  = 'border:1.5px solid var(--accent);background:var(--accent);color:#fff;';
+    var off = 'border:1.5px solid var(--line-2);background:var(--paper);color:var(--ink);';
+    var rest = 'border-radius:9px;padding:8px 16px;font-size:13.5px;font-weight:600;cursor:pointer';
+    if(which === 'up'){ a.style.display = 'none'; b.style.display = 'block';
+      ta.style.cssText = off + rest; tb.style.cssText = on + rest; }
+    else { a.style.display = 'block'; b.style.display = 'none';
+      ta.style.cssText = on + rest; tb.style.cssText = off + rest; }
+  };
+
+  window.fabOpen = async function(sg, label){
+    if(!sg) return;
+    _slug = sg;
+    var t = document.getElementById('fabTitle'); if(t) t.textContent = String(label || sg).trim();
+    msg('');
+    fabTab('style');
+    var q = document.getElementById('fabQ'); if(q) q.value = '';
+    var f = document.getElementById('fabFile'); if(f) f.value = '';
+    var pv = document.getElementById('fabPrev'); if(pv) pv.innerHTML = '';
+    if(!_styles.length){
+      try{
+        var all = await PacificData.getStyles();
+        _styles = (all || []).filter(function(x){ return x && _thumbs[String(x.no)]; })
+                             .map(function(x){ return { no:String(x.no), desc:String(x.desc || '') }; });
+      }catch(e){ _styles = Object.keys(_thumbs).map(function(n){ return { no:n, desc:'' }; }); }
+    }
+    fabPaint();
+    var m = document.getElementById('fabModal'); if(m) m.style.display = 'flex';
+  };
+
+  window.fabPaint = function(){
+    var g = document.getElementById('fabGrid'); if(!g) return;
+    var q = String((document.getElementById('fabQ') || {}).value || '').trim().toLowerCase();
+    var tile = null;
+    var tiles = document.querySelectorAll('.cats .cat[data-pref]');
+    for(var i = 0; i < tiles.length; i++) if(slugOf(tiles[i]) === _slug) tile = tiles[i];
+    var pref = tile ? String(tile.dataset.pref || '').split(',').map(function(x){ return x.trim(); }) : [];
+    var ov = _ov[_slug] || {};
+    /* FABNOW-1 - "now" means the one actually on the tile, not every candidate.
+       With an override set, the check mark says which one, so nothing is "now". */
+    var autoNo = '';
+    for(var k = 0; k < pref.length && !autoNo; k++){
+      var pn = pref[k];
+      if(pn && !_hide[pn] && _thumbs[pn]) autoNo = pn;
+    }
+    var showNow = !ov.url && !ov.style;
+    var list = _styles.filter(function(x){
+      return !q || x.no.toLowerCase().indexOf(q) >= 0 || x.desc.toLowerCase().indexOf(q) >= 0;
+    });
+    /* the styles this tile was built from come first - they are the likely answers */
+    list.sort(function(a, b){
+      var pa = pref.indexOf(a.no), pb = pref.indexOf(b.no);
+      if(pa >= 0 && pb < 0) return -1;
+      if(pb >= 0 && pa < 0) return 1;
+      if(pa >= 0 && pb >= 0) return pa - pb;
+      return a.no.localeCompare(b.no);
+    });
+    g.innerHTML = list.slice(0, 120).map(function(x){
+      var sel = (ov.style === x.no);
+      return '<button type="button" onclick="fabPick(\'' + esc2(x.no) + '\')" title="' + esc2(x.desc) + '"'
+        + ' style="border:' + (sel ? '2px solid var(--accent)' : '1px solid var(--line)') + ';background:#faf9f5;'
+        + 'border-radius:11px;padding:8px 6px 6px;cursor:pointer;display:block">'
+        + '<img src="' + esc2(_thumbs[x.no]) + '" alt="" loading="lazy" style="width:100%;height:92px;object-fit:contain;display:block">'
+        + '<div style="margin-top:5px;font-size:11.5px;font-weight:700;color:' + (sel ? 'var(--accent)' : 'var(--soft-ink)') + '">'
+        + (sel ? '\u2713 ' : '') + esc2(x.no) + (showNow && x.no === autoNo ? ' \u00b7 now' : '') + '</div></button>';
+    }).join('') || '<div style="color:var(--faint);font-size:13px;padding:10px">No style matches that.</div>';
+  };
+
+  window.fabPick = function(no){ fabSave({ style: String(no) }); };
+
+  /* null = back to automatic */
+  window.fabSave = async function(val){
+    if(_busy) return;
+    var st = null;
+    try{ st = window.PacificAuth ? await PacificAuth.currentStaff() : null; }catch(e){}
+    if(!st){ msg('Please log in again.', true); return; }
+    _busy = true; msg('Saving...');
+    var next = JSON.parse(JSON.stringify(_ov || {}));
+    if(val) next[_slug] = val; else delete next[_slug];
+    try{
+      var c = C();
+      var r = await fetch(c.SUPABASE_URL + '/rest/v1/pr_config', {
+        method:'POST',
+        headers:{ apikey:c.SUPABASE_ANON_KEY, Authorization:'Bearer ' + st.token,
+                  'Content-Type':'application/json',
+                  Prefer:'return=representation,resolution=merge-duplicates' },
+        body: JSON.stringify([{ k:FAB_KEY, v:next }]) });
+      /* a row count of zero still comes back as 2xx - count what came back */
+      if(!r.ok){ msg('Could not save (' + r.status + '). Nothing was changed.', true); _busy = false; return; }
+      var back = await r.json();
+      if(!Array.isArray(back) || !back.length){ msg('Could not save - the server saved nothing.', true); _busy = false; return; }
+      _ov = next;
+      paintAll();
+      /* FABNOW-1 - the picker stays open, so its check mark and "now" must move too */
+      try{ fabPaint(); }catch(e){}
+      msg(val ? 'Saved. The tile shows it now.' : 'Back to picking it automatically.');
+    }catch(e){ msg('Could not save (' + String(e && e.message || e) + ').', true); }
+    _busy = false;
+  };
+
+  window.fabUpload = async function(){
+    if(_busy) return;
+    var f = document.getElementById('fabFile');
+    var file = f && f.files && f.files[0];
+    if(!file){ msg('Pick a picture file first.', true); return; }
+    if(!/^image\//.test(file.type || '')){ msg('That is not a picture file.', true); return; }
+    if(file.size > 8 * 1024 * 1024){ msg('That picture is over 8 MB - please use a smaller one.', true); return; }
+    var st = null;
+    try{ st = window.PacificAuth ? await PacificAuth.currentStaff() : null; }catch(e){}
+    if(!st){ msg('Please log in again.', true); return; }
+    _busy = true; msg('Uploading...');
+    try{
+      var c = C();
+      var bucket = c.IMAGE_BUCKET || 'product-images';
+      var ext = (String(file.name || '').split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '');
+      /* a fresh name every time - an old picture can stay cached in a browser for days */
+      var path = '_fabric/' + _slug + '-' + Date.now() + '.' + (ext || 'png');
+      var up = await fetch(c.SUPABASE_URL + '/storage/v1/object/' + bucket + '/' + encodeURI(path), {
+        method:'POST',
+        headers:{ apikey:c.SUPABASE_ANON_KEY, Authorization:'Bearer ' + st.token,
+                  'Content-Type': file.type || 'image/png', 'x-upsert':'true' },
+        body: file });
+      if(!up.ok){
+        var tx = '';
+        try{ tx = (await up.text()).slice(0, 120); }catch(e){}
+        msg('Upload failed (' + up.status + ') ' + tx, true); _busy = false; return;
+      }
+      var url = c.SUPABASE_URL + '/storage/v1/object/public/' + bucket + '/' + encodeURI(path);
+      _busy = false;
+      await fabSave({ url: url });
+    }catch(e){ msg('Upload failed (' + String(e && e.message || e) + ').', true); _busy = false; }
+  };
+
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+
+
+<!-- FABEDIT-1 - picker for one Shop by Fabric tile. Staff only, and only while Edit is on. -->
+<div id="fabModal" style="display:none;position:fixed;inset:0;background:rgba(28,28,26,.55);z-index:400;align-items:center;justify-content:center;padding:20px">
+  <div style="background:var(--paper);border-radius:16px;width:720px;max-width:100%;max-height:90vh;overflow:hidden;box-shadow:0 24px 70px rgba(28,28,26,.35);display:flex;flex-direction:column">
+    <div style="padding:20px 24px 0">
+      <h2 style="font-family:var(--display);font-weight:400;font-size:26px;line-height:1.1">Picture for <span id="fabTitle">this tile</span></h2>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <button id="fabTabStyle" onclick="fabTab('style')" style="border:1.5px solid var(--accent);background:var(--accent);color:#fff;border-radius:9px;padding:8px 16px;font-size:13.5px;font-weight:600;cursor:pointer">From a style</button>
+        <button id="fabTabUp" onclick="fabTab('up')" style="border:1.5px solid var(--line-2);background:var(--paper);color:var(--ink);border-radius:9px;padding:8px 16px;font-size:13.5px;font-weight:600;cursor:pointer">Upload my own</button>
+        <span style="flex:1"></span>
+        <button id="fabReset" onclick="fabSave(null)" style="border:1px solid var(--line-2);background:var(--paper);color:var(--soft-ink);border-radius:9px;padding:8px 14px;font-size:13px;cursor:pointer" title="Go back to picking the photo automatically">Automatic</button>
+      </div>
+    </div>
+
+    <div id="fabPaneStyle" style="padding:14px 24px 0;overflow-y:auto;flex:1">
+      <input id="fabQ" type="text" placeholder="Search a style number" oninput="fabPaint()"
+             style="width:100%;font-size:14px;padding:10px 12px;border:1px solid var(--line-2);border-radius:9px;margin-bottom:12px">
+      <div id="fabGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px"></div>
+    </div>
+
+    <div id="fabPaneUp" style="display:none;padding:18px 24px 0;overflow-y:auto;flex:1">
+      <input id="fabFile" type="file" accept="image/*" style="width:100%;font-size:14px">
+      <div style="margin-top:10px;font-size:12.5px;color:var(--faint);line-height:1.6">
+        A tall picture of one shirt on a plain background works best &mdash; the tiles are
+        portrait shaped. PNG with a see-through background looks cleanest.
+      </div>
+      <div id="fabPrev" style="margin-top:14px"></div>
+      <button onclick="fabUpload()" style="margin-top:14px;border:1.5px solid var(--accent);background:var(--accent);color:#fff;border-radius:10px;padding:11px 20px;font-size:14px;font-weight:600;cursor:pointer">Upload and use it</button>
+    </div>
+
+    <div id="fabMsg" style="display:none;margin:12px 24px 0;font-size:13.5px;font-weight:600"></div>
+    <div style="display:flex;justify-content:flex-end;padding:16px 24px 20px">
+      <button onclick="fabClose()" style="border:1px solid var(--line-2);background:var(--paper);color:var(--ink);border-radius:10px;padding:11px 22px;font-size:14px;font-weight:600;cursor:pointer">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- HOMEDEL-1 (2026-09-27) - 홈의 주문표 시연 블록을 없앴다.
+     [stated] 하윤: "경쟁업체들은 이미 다 저런식으로 오더가 되거든 저게 우리의 장점이 아니야"
+     ⓘ 그 기능 자체는 상품페이지에 그대로 있다 - 없앤 건 홈의 시연 블록뿐이다.
+     ⓘ 같이 지운 것: 알림 말풍선(#toast) · 이 블록만 쓰던 스크립트.
+        배너 1장·3장의 버튼이 여기(#order)를 가리키고 있어서 카탈로그로 돌렸다. -->
+
+<!-- GARMENT-1 (2026-09-27) - 옷 종류로 고르는 진열.
+     바깥 흰 띠는 지운 주문표가 쓰던 것을 새로 만들지 않고 그대로 다시 썼다.
+     사진이나 숨김 설정을 못 읽으면 아래 스크립트가 이 띠를 통째로 지운다. -->
+<div class="order" id="gmWrap" style="display:none">
+  <div class="order-wrap">
+    <div class="s-head">
+      <h2>Shop by Garment</h2>
+      <a href="epacific-category.html">View all styles &rarr;</a>
+    </div>
+    <div class="gmt" id="gmGrid"></div>
+  </div>
+</div>
+
+<!-- COTTON-1 (2026-09-27) - 기본부터 신경 쓴다 밴드 (옷 종류 진열 바로 아래).
+     [stated] 하윤: "cotton sourcing 부터 엄청 신경을 써서 부드러움과 comfort 를 완성시킨다"
+     ⚠ 인증·산지·수치는 넣지 않았다 - 확인된 것만 말한다.
+     오른쪽 사진은 아래 스크립트가 넣는다. 못 넣으면 사진 쪽을 접고 색 판만 폭 전체로 쓴다. -->
+<div class="cot" id="cotWrap">
+  <div class="cot-txt">
+    <div class="cot-eye"><span class="cd"></span>Where the comfort comes from</div>
+    <h2>
+      <span><em>the</em>cotton</span>
+      <span><em>the</em>spin</span>
+      <span><em>the</em>dye</span>
+      <span><em>the</em>hand</span>
+    </h2>
+    <p>Soft is not something you add at the end. It begins with the cotton we choose, and it
+       has to survive every step after it &mdash; how the yarn is spun, how the colour is dyed,
+       how the cloth is finished. We fuss over the plain parts, because that is where comfort
+       is either built in or lost for good.</p>
+  </div>
+  <div class="cot-img" id="cotImg"></div>
+</div>
+
+<footer>
+  <div class="f-in">
+    <div class="fb">
+      <a href="/" class="logo"><img src="logo-pacific-white.png" alt="Pacific Sports" class="logo-img"></a>
+      <p>Headquartered in Sumter, South Carolina. Founded 1992. Premium blanks for decorators, shipped nationwide from two distribution centers.</p>
+      <div class="f-loc"><span><b>West Coast</b><em>14129 The Merge Street, Unit B</em><em>Eastvale, CA 92880</em><a href="tel:8034470012">(CA) 803-447-0012</a></span><span><b>East Coast</b><em>1605 South Guignard Parkway</em><em>Sumter, SC 29150</em><a href="tel:8037732177">(SC) 803-773-2177</a></span></div>
+    </div>
+    <div><h4>Shop</h4><a href="epacific-category.html?cat=Adult%20S%2FS">Adult</a><a href="epacific-category.html?cat=Youth%20S%2FS">Kids &amp; Youth</a><a href="epacific-category.html">Collections</a></div>
+    <div><h4>Company</h4><a href="epacific-about.html">About Us</a><a href="epacific-info.html">Information</a><a href="epacific-contact.html">Contact Us</a></div>
+    <div><h4>Customer Service</h4><a href="epacific-how-to-order.html">How to Order</a><a href="epacific-shipping.html">Shipping</a><a href="epacific-returns.html">Return Policy</a><a href="epacific-terms.html">Terms &amp; Conditions</a><a href="epacific-privacy.html">Privacy Policy</a></div>
+    <div><h4>Account</h4><a href="epacific-login.html?pane=reg">Register (Reseller)</a><a href="epacific-login.html">Login</a></div>
+  </div>
+  <div class="f-bot"><span>© <span class="f-yr">2026</span> Pacific Sports. All rights reserved.</span><span class="f-legal"><a href="epacific-privacy.html">Privacy Policy</a><a href="epacific-terms.html">Terms &amp; Conditions</a></span><span class="f-pay" aria-label="Cards we accept"><svg viewBox="0 0 38 24" role="img" aria-label="Visa"><rect width="38" height="24" rx="3" fill="#fff"/><text x="19" y="16.2" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="10.5" font-weight="700" font-style="italic" letter-spacing=".6" fill="#1434CB">VISA</text></svg><svg viewBox="0 0 38 24" role="img" aria-label="Mastercard"><rect width="38" height="24" rx="3" fill="#fff"/><circle cx="15.4" cy="12" r="6.6" fill="#EB001B"/><circle cx="22.6" cy="12" r="6.6" fill="#F79E1B"/><path d="M19 6.9a6.6 6.6 0 0 0 0 10.2 6.6 6.6 0 0 0 0-10.2z" fill="#FF5F00"/></svg><svg viewBox="0 0 38 24" role="img" aria-label="American Express"><rect width="38" height="24" rx="3" fill="#006FCF"/><text x="19" y="15.6" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="7.2" font-weight="700" letter-spacing=".5" fill="#fff">AMEX</text></svg></span></div>
+</footer>
+
+
+
+
+<script src="pacific-config.js"></script>
+<script src="pacific-admin-auth.js"></script>
+<script src="pacific-data.js"></script>
+
+<script>
+/* COTTON-1 (2026-09-27) - 밴드 오른쪽에 원단 사진을 넣는다.
+   ⚠ 8368 만 쓴다. 다른 사진은 모델 자세·구도가 달라서 자른 자리가 얼굴에 걸릴 수 있다.
+   ⚠ 8368 이 없거나 숨겨져 있으면 사진 쪽을 접고 색 판만 폭 전체로 쓴다 (밴드는 남는다). */
+(function(){
+  var USE = '8368';
+
+  function flat(){
+    var w = document.getElementById('cotWrap');
+    var i = document.getElementById('cotImg');
+    if(i) i.remove();
+    if(w) w.style.gridTemplateColumns = '1fr';
+  }
+
+  async function isHidden(n){
+    var C = window.PACIFIC_CONFIG || {};
+    if(!C.SUPABASE_URL || !C.SUPABASE_ANON_KEY) throw new Error('no config');
+    var r = await fetch(C.SUPABASE_URL + '/rest/v1/style_settings?select=is_hidden&style_number=eq.'
+      + encodeURIComponent(n), { headers:{ apikey:C.SUPABASE_ANON_KEY,
+        Authorization:'Bearer ' + C.SUPABASE_ANON_KEY } });
+    if(!r.ok) throw new Error('style_settings HTTP ' + r.status);
+    var d = await r.json();
+    return !!(d && d[0] && d[0].is_hidden);
+  }
+
+  async function boot(){
+    var box = document.getElementById('cotImg');
+    if(!box) return;
+    if(!(window.PacificData && PacificData.getStyleThumbs)){
+      console.error('COTTON-1: PacificData missing - band shown without the photo'); flat(); return; }
+    try{
+      if(await isHidden(USE)){ flat(); return; }
+      var t = await PacificData.getStyleThumbs();
+      var u = t && t[USE];
+      if(!u){ console.error('COTTON-1: no photo for ' + USE); flat(); return; }
+      var im = new Image();
+      im.onload = function(){ box.style.backgroundImage = 'url("' + u + '")'; };
+      im.onerror = function(){ console.error('COTTON-1: photo did not load'); flat(); };
+      im.src = u;
+    }catch(e){
+      console.error('COTTON-1: load failed - band shown without the photo', e); flat(); }
+  }
+
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+
+<script>
+/* GARMENT-1 (2026-09-27) - 옷 종류 진열을 그린다.
+   ⚠ 개수는 적지 않는다 (Hoodie 가 2개뿐이라 적으면 없어 보인다).
+   ⚠ 가격은 그리지 않는다. 도매라 로그인해야 가격이 보인다.
+   ⚠ 링크는 머리글 메뉴에 이미 있는 주소 그대로다. */
+(function(){
+  /* cats = 이 칸이 묶는 카테고리들 (앞에서부터 대표 사진을 찾는다)
+     pref = 대표로 쓰고 싶은 스타일. 사진이 없으면 같은 카테고리에서 아무거나 고른다.
+     ⓘ 바탕색을 칸마다 다르게 해봤다가 없앴다 - 사진 안에 스튜디오 배경 얼룩이 있어서
+        색 판에 얹으면 사진 네모가 드러났다. 지금은 한 가지 색이다.
+     ⚠ 1348 은 사진 배경이 흰색이 아니라 흰회색(248)이라 네모가 드러났다.
+        그래서 Hoodies 대표를 1248 (252~254, 깨끗함) 으로 바꿨다. 나머지는 전부 깨끗하다. */
+  var TILES = [
+    { key:'ss',  name:'Short Sleeve',  big:true,
+      cats:['Adult S/S'],          pref:'8368',
+      href:'epacific-category.html?cat=Adult%20S%2FS' },
+    { key:'ls',  name:'Long Sleeve',
+      cats:['Adult L/S'],          pref:'1362',
+      href:'epacific-category.html?cat=Adult%20L%2FS' },
+    { key:'tk',  name:'Tank Tops',
+      cats:['Adult Tank Top'],     pref:'1364',
+      href:'epacific-category.html?cat=Adult%20Tank%20Top' },
+    { key:'hd',  name:'Hoodies',
+      cats:['Adult Hoodie L/S'],   pref:'1248',
+      href:'epacific-category.html?cat=Adult%20Hoodie%20L%2FS' },
+    { key:'kd',  name:'Kids &amp; Youth',
+      cats:['Kids S/S','Youth S/S','Youth L/S','Toddler S/S','Juvy S/S'],
+      pref:'2388',
+      href:'epacific-category.html?cat=Kids%20S%2FS' }
+  ];
+  var MIN = 3;   /* 세 칸도 못 채우면 진열을 아예 안 보여준다 */
+
+  function bye(){ var w = document.getElementById('gmWrap'); if(w) w.remove(); }
+  function esc3(t){ return String(t == null ? '' : t)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  async function hiddenSet(){
+    /* WEBSAFE-1 과 같은 규칙: 못 읽으면 삼키지 않고 위로 올려보낸다.
+       삼키면 숨겨둔 스타일 사진이 홈 첫 화면에 걸릴 수 있다. */
+    var C = window.PACIFIC_CONFIG || {};
+    if(!C.SUPABASE_URL || !C.SUPABASE_ANON_KEY) throw new Error('no config');
+    var r = await fetch(C.SUPABASE_URL + '/rest/v1/style_settings?select=style_number,is_hidden&limit=100000',
+      { headers:{ apikey:C.SUPABASE_ANON_KEY, Authorization:'Bearer ' + C.SUPABASE_ANON_KEY } });
+    if(!r.ok) throw new Error('style_settings HTTP ' + r.status);
+    var out = {};
+    (await r.json() || []).forEach(function(x){ if(x && x.is_hidden) out[String(x.style_number)] = 1; });
+    return out;
+  }
+
+  async function boot(){
+    var grid = document.getElementById('gmGrid');
+    var wrap = document.getElementById('gmWrap');
+    if(!grid || !wrap) return;
+    if(!(window.PacificData && PacificData.getStyles && PacificData.getStyleThumbs)){
+      console.error('GARMENT-1: PacificData missing - shelf not shown'); bye(); return; }
+
+    var styles, thumbs, hide;
+    try{
+      styles = await PacificData.getStyles();
+      thumbs = await PacificData.getStyleThumbs();
+      hide   = await hiddenSet();
+    }catch(e){
+      console.error('GARMENT-1: load failed - shelf not shown', e); bye(); return; }
+
+    /* 카테고리별 명단 (숨긴 것·사진 없는 것은 빼고) */
+    var pool = {};
+    (styles || []).forEach(function(x){
+      if(!x || !x.no) return;
+      var n = String(x.no);
+      if(hide[n] || !thumbs[n]) return;
+      var c = String(x.cat || '');
+      (pool[c] = pool[c] || []).push(n);
+    });
+    Object.keys(pool).forEach(function(c){
+      pool[c].sort(function(a,b){ return a.localeCompare(b, undefined, {numeric:true}); }); });
+
+    var html = '', made = 0;
+    TILES.forEach(function(t){
+      var pick = null;
+      /* 원하는 스타일이 쓸 수 있으면 그것으로 */
+      for(var i = 0; i < t.cats.length && !pick; i++){
+        var lst = pool[t.cats[i]] || [];
+        if(t.pref && lst.indexOf(t.pref) >= 0) pick = t.pref;
+      }
+      /* 아니면 그 칸이 묶는 카테고리에서 앞에 있는 것 */
+      for(var j = 0; j < t.cats.length && !pick; j++){
+        var l2 = pool[t.cats[j]] || [];
+        if(l2.length) pick = l2[0];
+      }
+      if(!pick) return;                  /* 사진이 하나도 없는 종류는 칸을 만들지 않는다 */
+      made++;
+      html += '<a class="gm-tile ' + (t.big ? 'big' : 'sm') + '" href="' + t.href + '"'
+            + ' aria-label="' + esc3(t.name.replace('&amp;','and')) + '">'
+            + '<img src="' + esc3(thumbs[pick]) + '" alt="" loading="lazy">'
+            + '<span class="gl"><b>' + t.name + '</b><i>View styles &rarr;</i></span></a>';
+    });
+
+    if(made < MIN){
+      console.error('GARMENT-1: only ' + made + ' garment types have a photo - shelf not shown');
+      bye(); return; }
+    grid.innerHTML = html;
+    wrap.style.display = '';
+  }
+
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+
+
+
+
+<script>
+(function(){
+  function boot(){
+  /* ===== 사이트 검색 (헤더 줄에서 입력칸 확장) ===== */
+  (function(){
+    const btn=document.getElementById('searchBtn');
+    const box=document.getElementById('searchInline');
+    const inp=document.getElementById('searchInput');
+    const res=document.getElementById('searchResults');
+    if(!btn||!box||!inp) return;
+    let allStyles=[];
+    async function ensureStyles(){
+      if(allStyles.length) return;
+      try{ allStyles = await PacificData.getStyles(); }catch(e){ allStyles=[]; }
+    }
+    function openSearch(){
+      btn.style.display='none'; box.style.display='inline-flex';
+      document.body.classList.add('searching');   /* 메뉴를 접고 검색칸에 자리를 준다 */
+      ensureStyles(); setTimeout(()=>inp.focus(),30);
+    }
+    function closeSearch(){
+      box.style.display='none'; btn.style.display='';
+      document.body.classList.remove('searching');
+      inp.value=''; res.style.display='none'; res.innerHTML='';
+    }
+    function render(q){
+      q=q.trim().toLowerCase();
+      if(!q){ res.style.display='none'; return; }
+      const list=allStyles.filter(s=>
+        String(s.no).toLowerCase().includes(q) ||
+        String(s.desc||'').toLowerCase().includes(q) ||
+        String(s.cat||'').toLowerCase().includes(q));
+      res.style.display='block';
+      if(!list.length){ res.innerHTML='<div style="padding:14px;color:var(--faint);font-size:13.5px">No styles found.</div>'; return; }
+      res.innerHTML = list.slice(0,30).map(s=>
+        `<a href="epacific-product.html?style=${encodeURIComponent(s.no)}" style="display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:8px;text-decoration:none;color:var(--ink)" onmouseover="this.style.background='var(--accent-soft)'" onmouseout="this.style.background='none'">`+
+        `<b style="min-width:50px;font-size:13.5px">#${s.no}</b>`+
+        `<span style="font-size:13px;color:var(--soft-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.desc||''}</span></a>`
+      ).join('');
+    }
+    btn.addEventListener('click',openSearch);
+    document.getElementById('searchClose').addEventListener('click',closeSearch);
+    inp.addEventListener('input',()=>render(inp.value));
+    // Enter → 정확히 일치하는 스타일, 없으면 맨 위 결과로 바로 이동
+    inp.addEventListener('keydown',e=>{
+      if(e.key!=='Enter') return;
+      const q=inp.value.trim().toLowerCase(); if(!q) return;
+      let target=allStyles.find(s=>String(s.no).toLowerCase()===q);  // 번호 정확 일치
+      if(!target){
+        const list=allStyles.filter(s=>
+          String(s.no).toLowerCase().includes(q) ||
+          String(s.desc||'').toLowerCase().includes(q) ||
+          String(s.cat||'').toLowerCase().includes(q));
+        target=list[0];
+      }
+      if(target) location.href='epacific-product.html?style='+encodeURIComponent(target.no);
+    });
+    document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeSearch(); });
+    // 바깥 클릭하면 결과만 닫기
+    document.addEventListener('click',e=>{ if(box.style.display!=='none' && !box.contains(e.target) && e.target!==btn){ res.style.display='none'; } });
+  })();
+  }
+  if(window.PacificData && document.getElementById("searchBtn")) boot();
+  else document.addEventListener("DOMContentLoaded",()=>setTimeout(boot,200));
+})();
+</script>
+<script src="pacific-nav.js"></script>
+<script>
+/* 상단바 계정 버튼 — 예전 utility 바에 있던 My Account / Login 을 여기로 옮겼다 (2026-09-06).
+   로그인 상태면 My Account, 아니면 Log in 하나만 보인다. */
+(function(){
+  var on=false;
+  try{ var s=JSON.parse(localStorage.getItem("pacific_user")||"null"); on=!!(s&&s.token); }catch(e){}
+  var a=document.getElementById("hdAcct"), l=document.getElementById("hdLogin");
+  if(a) a.style.display = on ? "" : "none";
+  if(l) l.style.display = on ? "none" : "";
+  var o=document.getElementById("hdOut");
+  if(o) o.style.display = on ? "" : "none";
+})();
+function pacLogout(){
+  try{ localStorage.removeItem("pacific_user"); localStorage.removeItem("pacific_customer"); }catch(e){}
+  location.href="/";
+}
+</script>
+
+<!-- ══════════ BNREDIT-1 - 배너 편집기 (직원에게만) ══════════
+     [stated] 하윤: "메인페이지 배너 우리 직원이 쉽게 바꿀수있게 만들어줘"
+     위에 진짜 배너가 돌아가는 채로 아래에서 고친다 - 한 글자 치면 바로 위에 비친다. -->
+<style>
+  #bnrPanel{display:none;background:#fbfbf9;border-top:3px solid #243425;
+    font:400 14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1c1c1a}
+  #bnrPanel .bw{max-width:1100px;margin:0 auto;padding:18px 24px 34px}
+  #bnrPanel h3{font:800 17px/1.3 system-ui;margin:0 0 2px}
+  #bnrPanel .sub{font-size:12.5px;color:#6b6a63;margin-bottom:16px}
+  #bnrPanel .sl{border-top:1px solid #e3e1d9;padding:16px 0 4px}
+  #bnrPanel .sl:first-of-type{border-top:1px solid #243425}
+  #bnrPanel .hd{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+  #bnrPanel .no{font:800 13px/1 system-ui;color:#243425;background:#e8ebe4;border-radius:20px;padding:5px 11px}
+  #bnrPanel .sp{flex:1}
+  #bnrPanel button{font:600 13px/1 system-ui;border:1px solid #c9c7bf;background:#fff;color:#1c1c1a;
+    border-radius:7px;padding:7px 12px;cursor:pointer}
+  #bnrPanel button:hover{border-color:#243425}
+  #bnrPanel button[disabled]{opacity:.35;cursor:default}
+  #bnrPanel button.danger{color:#9b1c1c;border-color:#e4c4c4}
+  #bnrPanel button.go{background:#243425;color:#fff;border-color:#243425;font-weight:800;padding:10px 22px}
+  #bnrPanel button.off{background:#f1efe8;color:#8a887f}
+  #bnrPanel .gr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}
+  #bnrPanel label{display:block;font:700 10.5px/1.4 system-ui;letter-spacing:.07em;
+    text-transform:uppercase;color:#8a887f;margin-bottom:3px}
+  #bnrPanel input[type=text],#bnrPanel textarea,#bnrPanel select{width:100%;box-sizing:border-box;
+    font:400 13.5px/1.45 system-ui;color:#1c1c1a;background:#fff;border:1px solid #d8d6ce;
+    border-radius:7px;padding:8px 10px}
+  #bnrPanel textarea{resize:vertical;min-height:54px}
+  #bnrPanel input:focus,#bnrPanel textarea:focus,#bnrPanel select:focus{outline:2px solid #243425;outline-offset:-1px}
+  #bnrPanel .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #bnrPanel .col{display:flex;align-items:center;gap:8px}
+  #bnrPanel input[type=color]{width:42px;height:32px;padding:0;border:1px solid #d8d6ce;
+    border-radius:6px;background:#fff;cursor:pointer}
+  #bnrPanel .wide{grid-column:1/-1}
+  #bnrPanel .foot{display:flex;align-items:center;gap:12px;margin-top:22px;
+    padding-top:18px;border-top:1px solid #243425;flex-wrap:wrap}
+  #bnrPanel .msg{font-size:13px;font-weight:700}
+  #bnrPanel .hint{font-size:11.5px;color:#8a887f;margin-top:4px}
+  #bnrPanel .warn{font-size:11.5px;color:#9b1c1c;font-weight:700;margin-top:6px;
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  #bnrPanel .warn button{font-size:11.5px;padding:4px 9px;color:#9b1c1c;border-color:#e4c4c4}
+  #bnrPanel .dim{opacity:.45}
+  /* PICBNR-1 */
+  #bnrPanel .kind{display:flex;gap:8px;margin:0 0 12px}
+  /* ⚠ 모드 단추는 `.go` 를 쓰지 않는다 - Save 단추가 `.go` 라서 둘이 섞인다 */
+  #bnrPanel .kind button.kon{background:#243425;color:#fff;border-color:#243425;font-weight:800}
+  #bnrPanel .shot{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+  #bnrPanel .shot img{width:132px;height:50px;object-fit:cover;border:1px solid #d8d6ce;border-radius:4px;background:#fff}
+  #bnrPanel input[type=file]{font:600 12px/1.4 system-ui;width:100%;box-sizing:border-box;
+    border:1px dashed #c9c7bf;border-radius:5px;padding:9px;background:#fff;cursor:pointer}
+  #bnrPanel input[type=file]:hover{border-color:#243425}
+  @media(max-width:760px){ #bnrPanel .gr{grid-template-columns:1fr} }
+</style>
+<div id="bnrPanel"><div class="bw">
+  <h3>Home banner</h3>
+  <div class="sub">Edit the slides below &mdash; the banner above updates as you type. Nothing is public until you press <b>Save</b>.</div>
+  <div id="bnrList"></div>
+  <div class="foot">
+    <button onclick="bnrAdd()">+ Add slide</button>
+    <button onclick="bnrReset()">Start over from the built-in slides</button>
+    <span class="sp" style="flex:1"></span>
+    <span id="bnrMsg" class="msg"></span>
+    <button onclick="bnrCancel()">Cancel</button>
+    <button class="go" onclick="bnrSave()">Save</button>
+  </div>
+</div></div>
+<script>
+/* BNREDIT-1 - 배너 편집기. 직원 바의 Banner 단추가 연다.
+   ⚠ 슬라이드 모양은 **슬라이더가 이미 읽는 그 모양 그대로**다 (새 형식을 만들지 않는다):
+      { eyebrow, title, sub, btn, href, btn2, href2, bg, fg, mosaic | style, on }
+   ⚠ 손님 화면은 `on !== false` 인 것만 그린다 - 그 규칙은 원래 있던 것이고 안 건드렸다. */
+(function(){
+  var KEY = 'web_banners';
+  var work = null;          /* 고치는 중인 사본 */
+  var saved = null;         /* 열었을 때의 모습 - Cancel 로 돌아갈 자리 */
+  var busy = false;
+
+  function cfg(){ return window.PACIFIC_CONFIG || {}; }
+  function esc(v){ return String(v == null ? '' : v)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function msg(t, bad){
+    var el = document.getElementById('bnrMsg'); if(!el) return;
+    el.textContent = t || ''; el.style.color = bad ? '#9b1c1c' : '#2f5d3a';
+  }
+  function clone(v){ return JSON.parse(JSON.stringify(v)); }
+  /* PICBNR-1 - 「손님에게 보이나」 는 슬라이더의 함수를 그대로 쓴다. 없으면 같은 뜻으로 물러난다. */
+  function hsOk(s){
+    if(window.hsAdmin && window.hsAdmin.has) return !!window.hsAdmin.has(s);
+    return !!(s && (s.pic || s.title || s.eyebrow));
+  }
+  function imgBase(){
+    if(window.hsAdmin && window.hsAdmin.imgBase) return window.hsAdmin.imgBase();
+    var C = cfg();
+    return (C.SUPABASE_URL||'') + '/storage/v1/object/public/' + (C.IMAGE_BUCKET||'product-images') + '/';
+  }
+  /* ⚠ kind 가 적혀 있으면 **그것이 이긴다**. `|| s.pic` 로만 보면 사진이 남아 있는 한
+     Text 로 못 바꾼다 (시험에서 잡혔다). kind 가 없는 옛 줄만 사진 유무로 가른다. */
+  function isPic(s){
+    /* BNKIND-1 - 판정은 슬라이더 쪽 window.hsIsPic 하나뿐이다. 여기에 또 적지 않는다. */
+    return window.hsIsPic ? window.hsIsPic(s) : (!!s && (s.kind === 'pic' || (s.kind !== 'text' && !!s.pic)));
+  }
+
+  /* 위 배너에 지금 고치는 내용을 비춘다. 꺼둔 장도 **편집 중에는 보여준다** -
+     안 보이면 뭘 고치고 있는지 알 수가 없다. */
+  var paintT = null;
+  function reflect(now){
+    if(paintT){ clearTimeout(paintT); paintT = null; }
+    var run = function(){
+      var list = work.filter(function(s){ return hsOk(s); });
+      if(window.hsAdmin) window.hsAdmin.apply(clone(list));
+    };
+    if(now) run(); else paintT = setTimeout(run, 260);
+  }
+
+  /* BNRCONTRAST-1 - 읽히는지 재는 도구 (WCAG 와 같은 식).
+     ⚠ 눈대중으로 「어두우면 흰 글자」 로 가르면 중간 색(회색·올리브)에서 틀린다 - 비율로 잰다. */
+  var FG_ON_DARK = '#f3f2ec', FG_ON_LIGHT = '#1c1c1a';
+  function hex3(h){
+    h = String(h || '').trim();
+    if(/^#[0-9a-fA-F]{3}$/.test(h)) h = '#' + h[1]+h[1] + h[2]+h[2] + h[3]+h[3];
+    return /^#[0-9a-fA-F]{6}$/.test(h) ? h.toLowerCase() : null;
+  }
+  function lum(h){
+    h = hex3(h); if(!h) return null;
+    var c = [1,3,5].map(function(i){
+      var v = parseInt(h.substr(i,2),16)/255;
+      return v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4);
+    });
+    return 0.2126*c[0] + 0.7152*c[1] + 0.0722*c[2];
+  }
+  function ratio(a, b){
+    var x = lum(a), y = lum(b);
+    if(x == null || y == null) return null;
+    return (Math.max(x,y) + 0.05) / (Math.min(x,y) + 0.05);
+  }
+  function bestFg(bg){ var l = lum(bg); return (l != null && l < 0.42) ? FG_ON_DARK : FG_ON_LIGHT; }
+  function isDefaultFg(fg){
+    var h = hex3(fg);
+    return !h || h === FG_ON_DARK || h === FG_ON_LIGHT || h === '#000000' || h === '#ffffff';
+  }
+
+  function pic(s){
+    if(Number(s.mosaic) > 0) return 'colors';
+    if(String(s.style||'').trim()) return 'style';
+    return 'none';
+  }
+
+  /* BNRCONTRAST-1 - 읽기 힘든 조합이면 한 줄 말해 주고, 한 번 눌러 고치게 한다. */
+  function warnHtml(s, i){
+    var r = ratio(s.bg || '#fbfbf9', s.fg || '#1c1c1a');
+    if(r == null || r >= 4.5) return '';
+    return '<div class="warn">Hard to read on this background. '
+      + '<button type="button" onclick="bnrFix(' + i + ')">Fix the text colour</button></div>';
+  }
+
+  /* PICBNR-1 - 사진 장의 칸은 셋뿐이다: 가로 사진 · 핸드폰 사진 · 누르면 갈 곳 */
+  function shot(s, i, which){
+    var key = (which === 'm') ? 'picM' : 'pic';
+    var v = s[key] || '';
+    var lab = (which === 'm') ? 'Picture for phones' : 'Picture (wide)';
+    var tip = (which === 'm')
+      ? 'Optional. About 1200 x 1400. Leave it empty and the wide one is used, cropped a little on the sides.'
+      : 'About 2480 x 940 (JPG or PNG, under 6 MB).';
+    return '<div><label>' + lab + '</label>'
+      + (v ? ('<div class="shot"><img src="' + esc(imgBase() + v) + '" alt="">'
+              + '<button class="danger" onclick="bnrClear(' + i + ',\'' + key + '\')">Remove</button></div>') : '')
+      + '<input type="file" accept="image/*" onchange="bnrUp(' + i + ',\'' + which + '\',this)">'
+      + '<div class="hint">' + tip + '</div></div>';
+  }
+  function picHtml(s, i){
+    return '<div class="gr">'
+      + shot(s, i, 'w')
+      + shot(s, i, 'm')
+      + '<div class="wide"><label>Clicking the picture goes to</label>'
+        + '<input type="text" value="' + esc(s.href) + '" oninput="bnrSet(' + i + ',\'href\',this.value)">'
+        + '<div class="hint">A page on this site (epacific-category.html), a full https:// link, or leave it empty for no link.</div></div>'
+    + '</div>';
+  }
+  function slHtml(s, i, n){
+    var p = pic(s), off = (s.on === false);
+    return '<div class="sl' + (off ? ' dim' : '') + '">'
+      + '<div class="hd">'
+        + '<span class="no">Slide ' + (i+1) + ' of ' + n + '</span>'
+        + '<button onclick="bnrMove(' + i + ',-1)"' + (i === 0 ? ' disabled' : '') + ' title="Move up">Up</button>'
+        + '<button onclick="bnrMove(' + i + ',1)"' + (i === n-1 ? ' disabled' : '') + ' title="Move down">Down</button>'
+        + '<button class="' + (off ? 'off' : '') + '" onclick="bnrToggle(' + i + ')">'
+        + (off ? 'Hidden &mdash; click to show' : 'Showing') + '</button>'
+        + '<span class="sp"></span>'
+        + '<button onclick="bnrShow(' + i + ')">Preview this one</button>'
+        + '<button class="danger" onclick="bnrDel(' + i + ')">Delete</button>'
+      + '</div>'
+      /* PICBNR-1 - 무엇으로 만들 장인지 고른다. 기본은 **사진**이다. */
+      + '<div class="kind">'
+        + '<button class="' + (isPic(s) ? 'kon' : '') + '" onclick="bnrKind(' + i + ',\'pic\')">\u{1F4F7} Picture</button>'
+        + '<button class="' + (isPic(s) ? '' : 'kon') + '" onclick="bnrKind(' + i + ',\'text\')">\u270D Text</button>'
+      + '</div>'
+      + (isPic(s) ? picHtml(s, i) : '')
+      + '<div class="gr"' + (isPic(s) ? ' style="display:none"' : '') + '>'
+        + '<div class="wide"><label>Small line above the headline</label>'
+          + '<input type="text" value="' + esc(s.eyebrow) + '" oninput="bnrSet(' + i + ',\'eyebrow\',this.value)"></div>'
+        + '<div class="wide"><label>Headline</label>'
+          + '<input type="text" value="' + esc(s.title) + '" oninput="bnrSet(' + i + ',\'title\',this.value)">'
+          + '<div class="hint">Put &lt;i&gt; &lt;/i&gt; around words you want in italic.</div></div>'
+        + '<div class="wide"><label>Sentence under the headline</label>'
+          + '<textarea oninput="bnrSet(' + i + ',\'sub\',this.value)">' + esc(s.sub) + '</textarea></div>'
+        + '<div><label>Button 1 &mdash; text</label>'
+          + '<input type="text" value="' + esc(s.btn) + '" oninput="bnrSet(' + i + ',\'btn\',this.value)"></div>'
+        + '<div><label>Button 1 &mdash; goes to</label>'
+          + '<input type="text" value="' + esc(s.href) + '" oninput="bnrSet(' + i + ',\'href\',this.value)">'
+          + '<div class="hint">A page on this site (epacific-category.html), a full https:// link, or mailto:</div></div>'
+        + '<div><label>Button 2 &mdash; text</label>'
+          + '<input type="text" value="' + esc(s.btn2) + '" oninput="bnrSet(' + i + ',\'btn2\',this.value)"></div>'
+        + '<div><label>Button 2 &mdash; goes to</label>'
+          + '<input type="text" value="' + esc(s.href2) + '" oninput="bnrSet(' + i + ',\'href2\',this.value)"></div>'
+        + '<div><label>Background colour</label><div class="col">'
+          + '<input type="color" value="' + esc(s.bg || '#fbfbf9') + '" oninput="bnrBg(' + i + ',this.value)">'
+          + '<input type="text" value="' + esc(s.bg || '#fbfbf9') + '" oninput="bnrSet(' + i + ',\'bg\',this.value)"></div>'
+          + warnHtml(s, i) + '</div>'
+        + '<div><label>Text colour</label><div class="col">'
+          + '<input type="color" value="' + esc(s.fg || '#1c1c1a') + '" oninput="bnrSet(' + i + ',\'fg\',this.value)">'
+          + '<input type="text" value="' + esc(s.fg || '#1c1c1a') + '" oninput="bnrSet(' + i + ',\'fg\',this.value)"></div></div>'
+        + '<div><label>Picture on the right</label>'
+          + '<select onchange="bnrPic(' + i + ',this.value)">'
+            + '<option value="none"' + (p === 'none' ? ' selected' : '') + '>Nothing (wide text)</option>'
+            + '<option value="colors"' + (p === 'colors' ? ' selected' : '') + '>Colour squares</option>'
+            + '<option value="style"' + (p === 'style' ? ' selected' : '') + '>Photos of one style</option>'
+          + '</select></div>'
+        + '<div>' + (p === 'style'
+            ? ('<label>Style number</label><input type="text" value="' + esc(s.style)
+               + '" oninput="bnrSet(' + i + ',\'style\',this.value)">'
+               + '<div class="hint">Three photos of that style, if it has photos.</div>')
+            : (p === 'colors'
+               ? ('<label>How many squares</label><input type="text" value="' + esc(s.mosaic || 60)
+                  + '" oninput="bnrSet(' + i + ',\'mosaic\',this.value)">'
+                  + '<div class="hint">60 fills the block neatly.</div>')
+               : '<label>&nbsp;</label><div class="hint">The headline gets the full width.</div>'))
+        + '</div>'
+      + '</div></div>';
+  }
+
+  function draw(){
+    var host = document.getElementById('bnrList'); if(!host) return;
+    host.innerHTML = work.length
+      ? work.map(function(s, i){ return slHtml(s, i, work.length); }).join('')
+      : '<div class="sl" style="color:#8a887f">No slides yet &mdash; press <b>+ Add slide</b>.</div>';
+  }
+
+  window.bnrSet = function(i, k, v){
+    if(!work[i]) return;
+    if(k === 'mosaic'){ var n = parseInt(String(v).replace(/\D/g,''), 10); work[i].mosaic = n > 0 ? n : 0; }
+    else work[i][k] = v;
+    reflect();
+  };
+  /* BNRCONTRAST-1 - 색동그라미로 배경을 바꿀 때만 글자색을 따라 바꾼다.
+     ⚠ 글자로 치는 칸은 `bnrSet` 그대로다 - 치는 중에 다시 그리면 자리를 잃는다. */
+  window.bnrBg = function(i, v){
+    if(!work[i]) return;
+    work[i].bg = v;
+    if(isDefaultFg(work[i].fg)) work[i].fg = bestFg(v);
+    draw(); reflect(true);
+  };
+  window.bnrFix = function(i){
+    if(!work[i]) return;
+    work[i].fg = bestFg(work[i].bg);
+    draw(); reflect(true);
+  };
+  window.bnrPic = function(i, mode){
+    if(!work[i]) return;
+    if(mode === 'colors'){ work[i].mosaic = Number(work[i].mosaic) > 0 ? Number(work[i].mosaic) : 60; work[i].style = ''; }
+    else if(mode === 'style'){ work[i].mosaic = 0; work[i].style = work[i].style || ''; }
+    else { work[i].mosaic = 0; work[i].style = ''; }
+    draw(); reflect(true);
+  };
+  /* PICBNR-1 - 사진 올리기. 직원 사진 올리기와 **같은 길**(product-images 버킷).
+     ⚠ 200 을 성공으로 믿지 않는다 - 공개 주소로 **되읽어서** 확인한다. */
+  window.bnrUp = async function(i, which, inp){
+    var f = inp && inp.files && inp.files[0];
+    if(!f){ return; }
+    inp.value = '';
+    if(!work[i]) return;
+    if(!/^image\//.test(f.type)){ msg('Pick an image file (JPG or PNG).', true); return; }
+    if(f.size > 6*1024*1024){ msg('That picture is too big \u2014 keep it under 6 MB.', true); return; }
+    var st = null;
+    try{ st = window.PacificAuth ? await PacificAuth.currentStaff() : null; }catch(e){}
+    if(!st || !st.token){ msg('Please log in again.', true); return; }
+    var C = cfg();
+    var bucket = C.IMAGE_BUCKET || 'product-images';
+    var ext = (String(f.name).split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g,'') || 'jpg';
+    var path = 'banner/' + Date.now() + '-' + (which === 'm' ? 'phone' : 'wide') + '.' + ext;
+    msg('Uploading the picture\u2026');
+    try{
+      var up = await fetch(C.SUPABASE_URL + '/storage/v1/object/' + bucket + '/' + encodeURI(path), {
+        method:'POST',
+        headers:{ apikey:C.SUPABASE_ANON_KEY, Authorization:'Bearer ' + st.token,
+                  'Content-Type': f.type || 'image/jpeg', 'x-upsert':'true' },
+        body: f });
+      if(!up.ok) throw new Error('upload ' + up.status + ' ' + (await up.text()).slice(0,110));
+      var back = await fetch(imgBase() + encodeURI(path) + '?t=' + Date.now(), { cache:'no-store' });
+      if(!back.ok) throw new Error('the picture did not land (' + back.status + ')');
+      work[i][which === 'm' ? 'picM' : 'pic'] = path;
+      work[i].kind = 'pic';
+      msg('Picture added \u2014 press Save to put it on the website.');
+      draw(); reflect(true);
+    }catch(e){ msg('Could not upload: ' + String(e && e.message || e), true); }
+  };
+  window.bnrClear = function(i, key){
+    if(!work[i]) return;
+    work[i][key] = '';
+    draw(); reflect(true); msg('');
+  };
+  /* 사진 <-> 글자. ⚠ 어느 쪽도 상대방의 값을 지우지 않는다 - 다시 눌러 돌아올 수 있다. */
+  window.bnrKind = function(i, k){
+    if(!work[i]) return;
+    work[i].kind = (k === 'pic') ? 'pic' : 'text';
+    draw(); reflect(true); msg('');
+  };
+  window.bnrMove = function(i, d){
+    var j = i + d; if(j < 0 || j >= work.length) return;
+    var t = work[i]; work[i] = work[j]; work[j] = t;
+    draw(); reflect(true);
+  };
+  window.bnrDel = function(i){
+    if(!confirm('Delete slide ' + (i+1) + '?')) return;
+    work.splice(i, 1); draw(); reflect(true);
+  };
+  window.bnrToggle = function(i){
+    work[i].on = (work[i].on === false);
+    draw(); reflect(true);
+  };
+  window.bnrShow = function(i){
+    var vis = work.filter(function(s){ return hsOk(s); });
+    var at = vis.indexOf(work[i]);
+    if(at >= 0 && window.hsAdmin) window.hsAdmin.at(at);
+    var hs = document.getElementById('hs'); if(hs) hs.scrollIntoView({ block:'center', behavior:'smooth' });
+  };
+  window.bnrAdd = function(){
+    /* PICBNR-1 - 새 장은 **사진 장**으로 시작한다. 글자는 \u270D Text 로 바꾸면 된다 */
+    work.push({ kind:'pic', pic:'', picM:'', href:'',
+                eyebrow:'', title:'', sub:'', btn:'', btn2:'', href2:'',
+                bg:'#fbfbf9', fg:'#1c1c1a', mosaic:0, style:'', on:true });
+    draw(); reflect(true);
+    var host = document.getElementById('bnrList');
+    if(host && host.lastElementChild) host.lastElementChild.scrollIntoView({ block:'center', behavior:'smooth' });
+  };
+  window.bnrReset = function(){
+    if(!confirm('Replace what is on screen with the three built-in slides?\n\nNothing is saved until you press Save.')) return;
+    work = window.hsAdmin ? window.hsAdmin.fallback() : [];
+    work.forEach(function(s){ if(s.on === undefined) s.on = true; });
+    draw(); reflect(true); msg('');
+  };
+
+  window.bnrCancel = function(){
+    var p = document.getElementById('bnrPanel'); if(p) p.style.display = 'none';
+    work = clone(saved || []);
+    if(window.hsAdmin){ window.hsAdmin.apply(clone(work.filter(function(s){ return s.on !== false && hsOk(s); }))); window.hsAdmin.hold(false); }
+    msg('');
+  };
+
+  window.bnrSave = async function(){
+    if(busy) return;
+    var bad = work.filter(function(s){ return !hsOk(s); }).length;   /* PICBNR-1 */
+    if(bad && !confirm(bad + ' slide(s) are empty (no picture, no headline), so they will not show. Save anyway?')) return;
+    var st = null;
+    try{ st = await PacificAuth.currentStaff(); }catch(e){}
+    if(!st){ msg('Please log in again.', true); return; }
+    busy = true; msg('Saving...');
+    try{
+      var C = cfg();
+      var r = await fetch(C.SUPABASE_URL + '/rest/v1/pr_config', {
+        method:'POST',
+        headers:{ apikey:C.SUPABASE_ANON_KEY, Authorization:'Bearer ' + st.token,
+                  'Content-Type':'application/json',
+                  Prefer:'return=representation,resolution=merge-duplicates' },
+        body: JSON.stringify([{ k:KEY, v:work }])
+      });
+      /* ⚠ 204 를 성공으로 읽으면 안 된다 - 줄이 0개여도 204 가 온다. 돌려받아서 센다. */
+      if(!r.ok){ msg('Could not save (' + r.status + '). Nothing was changed.', true); busy = false; return; }
+      var back = await r.json();
+      if(!Array.isArray(back) || !back.length){ msg('Could not save - the server saved nothing.', true); busy = false; return; }
+      saved = clone(work);
+      msg('Saved. The website shows it now.');
+      if(window.hsAdmin) window.hsAdmin.apply(clone(work.filter(function(s){ return s.on !== false && hsOk(s); })));
+    }catch(e){ msg('Could not save (' + String(e && e.message || e) + ').', true); }
+    busy = false;
+  };
+
+  window.bnrOpen = async function(){
+    var p = document.getElementById('bnrPanel'); if(!p) return;
+    if(p.style.display === 'block'){ bnrCancel(); return; }
+    var live = [];
+    try{
+      var C = cfg();
+      var r = await fetch(C.SUPABASE_URL + '/rest/v1/pr_config?select=v&k=eq.' + KEY,
+        { headers:{ apikey:C.SUPABASE_ANON_KEY, Authorization:'Bearer ' + C.SUPABASE_ANON_KEY } });
+      if(r.ok){
+        var j = await r.json(); var raw = (j[0]||{}).v;
+        if(typeof raw === 'string'){ try{ raw = JSON.parse(raw); }catch(e){ raw = null; } }
+        if(Array.isArray(raw)) live = raw;
+      }
+    }catch(e){}
+    /* 저장된 게 하나도 없으면 **지금 화면에 도는 기본 3장**을 들고 시작한다 -
+       빈 화면에서 처음부터 쓰게 하면 아무도 안 쓴다. 저장을 눌러야 공개된다. */
+    if(!live.length) live = window.hsAdmin ? window.hsAdmin.fallback() : [];
+    live.forEach(function(s){ if(s.on === undefined) s.on = true;
+                              if(s.mosaic === undefined) s.mosaic = 0;
+                              if(s.style === undefined) s.style = '';
+                              if(s.pic === undefined) s.pic = '';      /* PICBNR-1 */
+                              if(s.picM === undefined) s.picM = '';
+                              if(!s.kind) s.kind = s.pic ? 'pic' : 'text'; });
+    saved = clone(live);
+    work = clone(live);
+    draw();
+    p.style.display = 'block';
+    if(window.hsAdmin) window.hsAdmin.hold(true);   /* 고치는 동안 저절로 안 넘어가게 */
+    reflect(true);
+    msg('');
+    p.scrollIntoView({ block:'start', behavior:'smooth' });
+  };
+})();
+</script>
 </body>
 </html>

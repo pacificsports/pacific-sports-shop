@@ -261,7 +261,7 @@
 
 <header>
   <div class="header-in">
-    <a href="epacific-timeless.html" class="logo"><img src="logo-pacific.png" alt="Pacific Sports" class="logo-img"></a>
+    <a href="/" class="logo"><img src="logo-pacific.png" alt="Pacific Sports" class="logo-img"></a>
     <nav class="main">
       <div class="nav-item">
         <a class="active">Adult</a>
@@ -349,7 +349,7 @@
 <footer>
   <div class="f-in">
     <div class="fb">
-      <a href="epacific-timeless.html" class="logo"><img src="logo-pacific-white.png" alt="Pacific Sports" class="logo-img"></a>
+      <a href="/" class="logo"><img src="logo-pacific-white.png" alt="Pacific Sports" class="logo-img"></a>
       <p>Headquartered in Sumter, South Carolina. Founded 1992. Premium blanks for decorators, shipped nationwide from two distribution centers.</p>
       <div class="f-loc"><span><b>West Coast</b><em>14129 The Merge Street, Unit B</em><em>Eastvale, CA 92880</em><a href="tel:8034470012">(CA) 803-447-0012</a></span><span><b>East Coast</b><em>1605 South Guignard Parkway</em><em>Sumter, SC 29150</em><a href="tel:8037732177">(SC) 803-773-2177</a></span></div>
     </div>
@@ -1178,7 +1178,7 @@
     if(!_hdOrig) _hdOrig={ h1:h1?h1.textContent:'', cr:cr?cr.innerHTML:'', sub:sub?sub.textContent:'' };
     if(clearOn){
       if(h1) h1.textContent='Sale';
-      if(cr) cr.innerHTML='<a href="epacific-timeless.html">Home</a><span>/</span>'
+      if(cr) cr.innerHTML='<a href="/">Home</a><span>/</span>'
         + '<a href="epacific-category.html">Shop All</a><span>/</span>Sale';
       if(sub) sub.textContent='Sale prices on discontinued styles and broken size runs \u2014 while they last.';
     } else if(_hdOrig){
@@ -1304,12 +1304,12 @@
         clearOn=true; activeCat=CLR_KEY; }
       const gp=params.get('group'); if(gp && GROUPS[gp]){ groupKey=gp; activeCat='All';
         const h1=document.querySelector('h1.rise'); if(h1) h1.textContent=GROUPS[gp].label;
-        const cr=document.querySelector('.crumb'); if(cr) cr.innerHTML='<a href="epacific-timeless.html">Home</a><span>/</span><a href="epacific-category.html">Shop All</a><span>/</span>'+GROUPS[gp].label;
+        const cr=document.querySelector('.crumb'); if(cr) cr.innerHTML='<a href="/">Home</a><span>/</span><a href="epacific-category.html">Shop All</a><span>/</span>'+GROUPS[gp].label;
         const sub=document.querySelector('h1.rise + p.rise'); if(sub) sub.textContent=GROUPS[gp].sub;
       }
       const fb=params.get('fabric'); if(fb && FABRIC_MATCH[fb]){ fabricKey=fb;
         const h1=document.querySelector('h1.rise'); if(h1) h1.textContent=FABRIC_MATCH[fb].label;
-        const cr=document.querySelector('.crumb'); if(cr) cr.innerHTML='<a href="epacific-timeless.html">Home</a><span>/</span><a href="epacific-category.html">Shop All</a><span>/</span>'+FABRIC_MATCH[fb].label;
+        const cr=document.querySelector('.crumb'); if(cr) cr.innerHTML='<a href="/">Home</a><span>/</span><a href="epacific-category.html">Shop All</a><span>/</span>'+FABRIC_MATCH[fb].label;
         const sub=document.querySelector('h1.rise + p.rise'); if(sub) sub.textContent='All '+FABRIC_MATCH[fb].label+' styles.';
       }
       clrHead();                                        /* CLEARANCE-1 */
@@ -1435,7 +1435,7 @@
 })();
 function pacLogout(){
   try{ localStorage.removeItem("pacific_user"); localStorage.removeItem("pacific_customer"); }catch(e){}
-  location.href="epacific-timeless.html";
+  location.href="/";
 }
 </script>
 </body>

@@ -259,7 +259,7 @@
 
 <header>
   <div class="header-in">
-    <a href="epacific-timeless.html" class="logo"><img src="logo-pacific.png" alt="Pacific Sports" class="logo-img"></a>
+    <a href="/" class="logo"><img src="logo-pacific.png" alt="Pacific Sports" class="logo-img"></a>
     <nav class="main">
       <div class="nav-item">
         <a>Adult</a>
@@ -301,7 +301,7 @@
   </div>
 </header>
 
-<div class="crumb"><a href="epacific-timeless.html">Home</a><span>/</span>My Account</div>
+<div class="crumb"><a href="/">Home</a><span>/</span>My Account</div>
 
 <div class="page">
   <h1 class="rise">My Account</h1>
@@ -836,7 +836,7 @@
 
   function acLogout(){
     try{ localStorage.removeItem('pacific_user'); localStorage.removeItem('pacific_customer'); }catch(e){}
-    location.href='epacific-timeless.html';
+    location.href='/';
   }
   window.acLogout=acLogout;
 </script>
@@ -1438,7 +1438,7 @@ function closeReorder(oid){ var s=document.getElementById('resum-'+oid); var pan
 })();
 function pacLogout(){
   try{ localStorage.removeItem("pacific_user"); localStorage.removeItem("pacific_customer"); }catch(e){}
-  location.href="epacific-timeless.html";
+  location.href="/";
 }
 </script>
 </body>

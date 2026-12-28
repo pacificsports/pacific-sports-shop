@@ -85,7 +85,7 @@
 
 <header>
   <div class="header-in">
-    <a href="epacific-timeless.html" class="logo"><img src="logo-pacific.png" alt="Pacific Sports" class="logo-img"></a>
+    <a href="/" class="logo"><img src="logo-pacific.png" alt="Pacific Sports" class="logo-img"></a>
     <a href="index.html" class="back">← Back to demo</a>
   </div>
 </header>
@@ -281,7 +281,7 @@
       }catch(e){}
       lmsg('✓ Logged in.'+pendingNote+' Redirecting…','ok');
       const next = new URLSearchParams(location.search).get('next');
-      setTimeout(()=>{ location.href = next || 'epacific-timeless.html'; }, pendingNote?2200:1000);
+      setTimeout(()=>{ location.href = next || '/'; }, pendingNote?2200:1000);
     }catch(e){
       const _t = niceAuthErr(e && e.message);          /* LOGINMSG-1 */
       lmsg(_t, 'err', authHint(_t));                   /* MOVEDHINT-1 */

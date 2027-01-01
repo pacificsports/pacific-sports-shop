@@ -4,6 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pacific Sports</title>
+<!-- SEOTAG-1 (2026-12-31) - 구글과 공유 카드가 읽는 자리. 값은 아래 JS 가 스타일 자료로 채운다.
+     이게 없을 때 상품 190장의 제목이 전부 "Pacific Sports" 로 같아서, 구글이 한 장만 남기고 버렸다. -->
+<meta name="description" content="Wholesale blank apparel from Pacific Sports - our own mill, shipped from Sumter SC and Eastvale CA.">
+<link rel="canonical" href="https://epacificsports.com/epacific-product.html">
+<meta property="og:type" content="product">
+<meta property="og:site_name" content="Pacific Sports">
+<meta property="og:title" content="Pacific Sports">
+<meta property="og:description" content="Wholesale blank apparel from Pacific Sports.">
+<meta property="og:url" content="https://epacificsports.com/epacific-product.html">
+<meta property="og:image" content="https://epacificsports.com/logo-pacific.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -3056,6 +3067,60 @@
       renderSpecChips();
       applyDescription();
       renderSizeGuide();
+      /* SEOTAG-1 - 여기서 채운다. 위 renderSpecChips/renderSwatches 가 끝나서
+         원단 칩과 색 개수가 화면에 이미 들어와 있다 - 그걸 그대로 쓴다.
+         ⚠ 화면 글자는 하나도 안 바꾼다. <head> 안의 값만 바꾼다. */
+      (function seoApply(){
+        try{
+          var put = function(sel, attr, val){
+            var el = document.head.querySelector(sel);
+            if(el && val) el.setAttribute(attr, val);
+          };
+          var txt = function(id){
+            var el = document.getElementById(id);
+            return el ? String(el.textContent || '').replace(/\s+/g, ' ').trim() : '';
+          };
+          var chips  = txt('specChips');                  /* 4.3 oz / 145 gram · 100% Cotton ... */
+          var colors = txt('colorCountChip');             /* 28 colors */
+          var sizes  = txt('csumSizes');                  /* XS-3XL */
+
+          /* 제목: 번호 + 이름 + 원단. 프린터가 구글에 치는 말이 그대로 들어가야 한다. */
+          var head = STYLE + (_nm ? (' ' + _nm) : '');
+          var tail = _sp || chips.split('\u00b7')[0] || '';
+          var title = head + (tail ? (' \u2014 ' + tail) : '') + ' | Pacific Sports Wholesale Blanks';
+          if(title.length > 105) title = head + ' | Pacific Sports Wholesale Blanks';
+          document.title = title;
+
+          /* 설명: 원단 + 색 수 + 사이즈 + 창고. 검색 결과에 그대로 뜬다. */
+          var bits = [];
+          if(chips)  bits.push(chips.replace(/\s*\u00b7\s*/g, ', '));
+          if(colors) bits.push(colors);
+          if(sizes)  bits.push('sizes ' + sizes);
+          var desc = 'Style ' + STYLE + (_nm ? (' ' + _nm) : '') + '. '
+                   + (bits.length ? (bits.join('. ') + '. ') : '')
+                   + 'Wholesale blanks direct from our own mill, stocked in Sumter SC and Eastvale CA.';
+          if(desc.length > 300) desc = desc.slice(0, 297) + '...';
+
+          var url = 'https://epacificsports.com/epacific-product.html?style=' + encodeURIComponent(STYLE);
+          var img = '';
+          try{
+            var mi = document.querySelector('#mainImg img');
+            if(mi && mi.src) img = mi.src;
+            if(!img){
+              var bg = document.getElementById('mainImg');
+              var m = bg ? String(bg.style.backgroundImage || '').match(/url\(["']?([^"')]+)/) : null;
+              if(m) img = m[1];
+            }
+          }catch(e){}
+
+          put('meta[name\u003d"description"]', 'content', desc);
+          put('link[rel\u003d"canonical"]', 'href', url);
+          put('meta[property\u003d"og:title"]', 'content', title);
+          put('meta[property\u003d"og:description"]', 'content', desc);
+          put('meta[property\u003d"og:url"]', 'content', url);
+          if(img) put('meta[property\u003d"og:image"]', 'content', img);
+        }catch(e){}
+      })();
       // 자동 칩 = 바로가기: 색상 칩 → 색칩으로, 사이즈 칩 → Size Guide로
       const ccChip=document.getElementById('colorCountChip');
       if(ccChip){ ccChip.style.cursor='pointer'; ccChip.title='See all colors';

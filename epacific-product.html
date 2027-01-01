@@ -3080,7 +3080,20 @@
             var el = document.getElementById(id);
             return el ? String(el.textContent || '').replace(/\s+/g, ' ').trim() : '';
           };
-          var chips  = txt('specChips');                  /* 4.3 oz / 145 gram · 100% Cotton ... */
+          /* 원단칸은 <dl><dt>Weight</dt><dd>4.7 oz</dd>... 모양이라
+             textContent 로 통째로 읽으면 "Weight4.7 oz" 처럼 붙어 버린다.
+             dt(이름)와 dd(값)를 따로 읽어서 "Weight 4.7 oz" 로 이어 붙인다. */
+          var chips = (function(){
+            var dl = document.querySelector('#specChips dl');
+            if(!dl) return txt('specChips');
+            var out = [], label = '';
+            [].slice.call(dl.children).forEach(function(n){
+              var v = String(n.textContent || '').replace(/\s+/g, ' ').trim();
+              if(n.tagName === 'DT'){ label = v; }
+              else if(n.tagName === 'DD' && v){ out.push(label ? (label + ' ' + v) : v); label = ''; }
+            });
+            return out.join(' \u00b7 ');
+          })();
           var colors = txt('colorCountChip');             /* 28 colors */
           var sizes  = txt('csumSizes');                  /* XS-3XL */
 
